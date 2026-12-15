@@ -698,39 +698,40 @@ fn Cell(
         AnimeColumn::Actions => {
             let in_watchlist = anime.plan_to_watch;
             let syncing = access.syncing == Some(id);
-            let act = move |a: AnimeAction| {
-                move |e: MouseEvent| {
-                    e.stop_propagation();
-                    on_action.call((a, id));
-                }
-            };
+            let act = move |a: AnimeAction| move |_: MouseEvent| on_action.call((a, id));
             let wl_disabled = !access.logged_in || in_watchlist;
             rsx! {
+                // Düğmelerin tıklaması satıra gitmez (satırı açıp kapamasın); odaklanamayan bir öğeye
+                // tıklanınca odak boşa düşer, kısayollar çalışsın diye kabuğa geri verilir
                 div { class: "cell-actions",
+                    onclick: move |e: MouseEvent| {
+                        e.stop_propagation();
+                        if let Some(ui) = try_consume_context::<crate::state::ui::Ui>() { ui.focus_shell(); }
+                    },
                     Tooltip { text: if in_watchlist { "Already in Watchlist" } else { "Add to Watchlist" }, placement: TooltipPlacement::Top,
                         div { class: if wl_disabled { "act act-watchlist disabled" } else { "act act-watchlist" }, role: "button", id: "act-watchlist-{id}",
                             aria_disabled: if wl_disabled { "true" } else { "false" },
-                            onclick: move |e: MouseEvent| { e.stop_propagation(); if !wl_disabled { on_action.call((AnimeAction::AddToWatchlist, id)) } },
+                            onclick: move |_: MouseEvent| { if !wl_disabled { on_action.call((AnimeAction::AddToWatchlist, id)) } },
                             Icon { name: IconName::ListAdd, class: "icon-s".to_string() }
                         }
                     }
                     Tooltip { text: "Update Anime", placement: TooltipPlacement::Top,
                         div { class: if access.logged_in { "act act-edit" } else { "act act-edit disabled" }, role: "button", id: "act-edit-{id}",
-                            onclick: move |e: MouseEvent| { e.stop_propagation(); if access.logged_in { on_action.call((AnimeAction::Edit, id)) } },
+                            onclick: move |_: MouseEvent| { if access.logged_in { on_action.call((AnimeAction::Edit, id)) } },
                             Icon { name: IconName::Edit, class: "icon-s".to_string() }
                         }
                     }
                     if access.admin && access.sync {
                         Tooltip { text: "AniList ile senkronize et", placement: TooltipPlacement::Top,
                             div { class: if syncing { "act act-sync disabled" } else { "act act-sync" }, role: "button", id: "act-sync-{id}",
-                                onclick: move |e: MouseEvent| { e.stop_propagation(); if !syncing { act(AnimeAction::Sync)(e) } },
+                                onclick: move |e: MouseEvent| { if !syncing { act(AnimeAction::Sync)(e) } },
                                 Icon { name: IconName::Sync, class: if syncing { "icon-s spin".to_string() } else { "icon-s".to_string() } }
                             }
                         }
                     }
                     Tooltip { text: "Delete Anime", placement: TooltipPlacement::Top,
                         div { class: if access.admin { "act act-delete" } else { "act act-delete disabled" }, role: "button", id: "act-delete-{id}",
-                            onclick: move |e: MouseEvent| { e.stop_propagation(); if access.admin { on_action.call((AnimeAction::Delete, id)) } },
+                            onclick: move |_: MouseEvent| { if access.admin { on_action.call((AnimeAction::Delete, id)) } },
                             Icon { name: IconName::Trash, class: "icon-s".to_string() }
                         }
                     }

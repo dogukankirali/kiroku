@@ -104,6 +104,7 @@ Faz 2 kabuğuyla (kenar çubuğu, üst çubuk, sayfa başlığı, sekmeler, ara�
 | L15 | CSS `text-transform: uppercase` Türkçe değil ("İSIM") | Büyük harfli etiketler | `utils::text::tr_upper` (i→İ, ı→I) metinde uygulanır |
 | L16 | Üst çubuğun içindeki `position: absolute` açılır menü, kardeşi olan `position: fixed` tıklama yakalayıcının altında kalıyor (z-index'i daha yüksek olsa da) | Hesap menüsü tıklanamıyordu (e2e'de bulundu) | Menü de `position: fixed` (bağlam menüsü gibi). e2e regresyon adımı: `e2e-auth-linux.sh` menüden çıkış |
 | L17 | Hata ayıklama derlemesi + yazılım çizimi (lavapipe) sürekli animasyonda (giriş ekranı mozaiği) girdiyi geciktiriyor | Yalnızca geliştirme ortamı | Sürüm derlemesi akıcı; e2e betikleri sürüm ikilisiyle çalıştırılır. "Hareketi azalt" tercihi animasyonu kapatır |
+| L18 | Odaklanamayan bir öğeye tıklamak odağı boşa düşürür; tıklama yayılımı durdurulmuşsa kabuk odağı geri alamaz ve klavye kısayolları ölür | Orta | Satır/kart işlem düğmelerinin kapsayıcısı yayılımı kendisi durdurur ve odağı kabuğa geri verir (`cell-actions`, `acard-actions`) |
 
 ## 5. Native oynatma seçenekleri (Salon, Faz 7)
 

@@ -19,6 +19,12 @@ pub fn SearchInput(
     #[props(default, into)] id: Option<String>,
     #[props(default)] on_mounted: EventHandler<Rc<MountedData>>,
     #[props(default)] width: Option<f64>,
+    /// Odak alınınca `true`, bırakılınca `false`
+    #[props(default)]
+    on_focus_change: EventHandler<bool>,
+    /// Tuşlar önce buraya gelir (ör. öneri listesinde ↑/↓/Enter); işleyen yayılımı durdurur
+    #[props(default)]
+    on_key: EventHandler<KeyboardEvent>,
 ) -> Element {
     let mut ui = use_ui();
     let style = width.map(|w| format!("width: {w}px;")).unwrap_or_default();
@@ -38,9 +44,13 @@ pub fn SearchInput(
                     value: "{value}",
                     onmounted: move |e: MountedEvent| on_mounted.call(e.data()),
                     oninput: move |e: FormEvent| on_input.call(e.value()),
-                    onfocus: move |_| ui.text_input_focused.set(true),
-                    onblur: move |_| ui.text_input_focused.set(false),
+                    onfocus: move |_| { ui.text_input_focused.set(true); on_focus_change.call(true) },
+                    onblur: move |_| { ui.text_input_focused.set(false); on_focus_change.call(false) },
                     onkeydown: move |e: KeyboardEvent| {
+                        on_key.call(e.clone());
+                        if !e.propagates() {
+                            return;
+                        }
                         // Esc önce metni temizler, ikinci Esc odağı kabuğa bırakır (kabuk yakalar)
                         if e.key() == Key::Named(NamedKey::Escape) && !empty {
                             e.stop_propagation();

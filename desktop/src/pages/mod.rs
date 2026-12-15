@@ -6,13 +6,14 @@ pub mod account;
 pub mod anime;
 pub mod design_system;
 pub mod pending;
+pub mod search;
 pub mod settings;
 
 use dioxus::prelude::*;
 
 use crate::router::Route;
 
-pub const STYLES: &[&str] = &[crate::app::CSS, design_system::CSS, settings::CSS, pending::CSS, account::CSS, anime::CSS];
+pub const STYLES: &[&str] = &[crate::app::CSS, design_system::CSS, settings::CSS, pending::CSS, account::CSS, anime::CSS, search::CSS];
 
 #[component]
 pub fn PageView(route: Route) -> Element {

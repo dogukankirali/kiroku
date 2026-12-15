@@ -446,3 +446,15 @@ fn anime_page_has_web_controls() {
         assert!(inner.get_element_by_id(id).is_some(), "{id} yok");
     }
 }
+
+#[test]
+fn anime_search_is_in_top_bar_on_every_page_like_web() {
+    let rt = tokio::runtime::Runtime::new().unwrap();
+    let _guard = rt.enter();
+    for route in [Route::Home, Route::Watchlist, Route::Settings, Route::Account] {
+        let doc = build(props(route));
+        let inner = doc.inner.borrow();
+        assert!(inner.get_element_by_id("anime-search").is_some(), "{route:?}: üst çubukta anime araması yok");
+        assert!(text_of(&inner).contains("Anime ara…"), "{route:?}: yer tutucu yok");
+    }
+}

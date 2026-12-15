@@ -41,6 +41,10 @@ pub struct Ui {
     pub text_input_focused: Signal<bool>,
     /// Üst çubuktaki arama metni; her sayfa kendi listesine uygular
     pub search_query: Signal<String>,
+    /// Anime sayfasına uygulanan arama (web `/anime?q=`): Enter ya da "Tüm sonuçları göster"
+    pub anime_query: Signal<String>,
+    /// Aramadan seçilen anime; Anime sayfası ayrıntısını açar (web `/anime/detail?id=`)
+    pub open_anime: Signal<Option<i64>>,
 }
 
 impl Ui {
@@ -56,6 +60,8 @@ impl Ui {
             search: Signal::new_in_scope(None, root),
             text_input_focused: Signal::new_in_scope(false, root),
             search_query: Signal::new_in_scope(String::new(), root),
+            anime_query: Signal::new_in_scope(String::new(), root),
+            open_anime: Signal::new_in_scope(None, root),
         }
     }
 

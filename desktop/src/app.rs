@@ -52,13 +52,6 @@ pub struct AppProps {
     pub signed_in: Option<User>,
 }
 
-impl Route {
-    /// Üst çubukta arama kutusu gösterilen sayfalar. Veri sayfaları Faz 3+'ta eklenir.
-    pub fn has_search(self) -> bool {
-        matches!(self, Route::DesignSystem | Route::Anime)
-    }
-}
-
 #[component]
 pub fn App(props: AppProps) -> Element {
     let mut ui = use_context_provider(Ui::new);
@@ -113,8 +106,19 @@ pub fn App(props: AppProps) -> Element {
         if route != Route::DesignSystem && prefs.peek().last_route != route {
             prefs.write().last_route = route;
         }
-        if !ui.search_query.peek().is_empty() {
-            ui.search_query.set(String::new());
+        // Web gibi: arama metni yalnızca Anime sayfasında kutuda kalır (`/anime?q=`)
+        if route == Route::Anime {
+            let q = ui.anime_query.peek().clone();
+            if *ui.search_query.peek() != q {
+                ui.search_query.set(q);
+            }
+        } else {
+            if !ui.anime_query.peek().is_empty() {
+                ui.anime_query.set(String::new());
+            }
+            if !ui.search_query.peek().is_empty() {
+                ui.search_query.set(String::new());
+            }
         }
         // Önceki sayfadaki odaklı öğe kalktı; kısayollar çalışsın diye odağı kabuğa ver
         ui.focus_shell();
@@ -181,15 +185,12 @@ pub fn App(props: AppProps) -> Element {
         let ctrl = m.ctrl() || m.meta();
         let alt = m.alt();
         let typing = *ui.text_input_focused.peek();
-        let route = nav.current();
         match e.key() {
             Key::Character(c) if ctrl && c.eq_ignore_ascii_case("k") => {
                 e.prevent_default();
-                if route.has_search() {
-                    ui.focus_search();
-                }
+                ui.focus_search();
             }
-            Key::Character(c) if c == "/" && !typing && !ctrl && route.has_search() => {
+            Key::Character(c) if c == "/" && !typing && !ctrl => {
                 e.prevent_default();
                 ui.focus_search();
             }
@@ -223,19 +224,22 @@ pub fn App(props: AppProps) -> Element {
         }
     };
 
-    let search = route.has_search().then(|| {
+    // Üst çubukta her sayfada anime araması (web Navbar `SearchBox`). Tasarım sistemi sayfası
+    // örnek kayıtlarını canlı süzer.
+    let search = Some(if route == Route::DesignSystem {
         rsx! {
             SearchInput {
                 id: "search",
                 value: ui.search_query.read().clone(),
-                placeholder: if route == Route::Anime { "Anime ara…" } else { "Örnek kayıtlarda ara" },
+                placeholder: "Örnek kayıtlarda ara",
                 shortcut: "Ctrl K",
                 on_input: move |v| ui.search_query.set(v),
                 on_mounted: move |el| ui.register_search(el),
             }
         }
+    } else {
+        rsx! { crate::pages::search::AnimeSearchBox {} }
     });
-
     rsx! {
         style { {stylesheet.read().clone()} }
         div {

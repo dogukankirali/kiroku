@@ -142,12 +142,7 @@ fn AnimeCard(
     let mal = anime.mal_score;
     let in_watchlist = anime.plan_to_watch;
     let syncing = access.syncing == Some(id);
-    let act = move |a: AnimeAction| {
-        move |e: MouseEvent| {
-            e.stop_propagation();
-            on_action.call((a, id))
-        }
-    };
+    let act = move |a: AnimeAction| move |_: MouseEvent| on_action.call((a, id));
     rsx! {
         div { class: "agrid-cell", width: "{width}px",
             div { class: "acard", id: "acard-{id}", role: "gridcell", aria_label: "{anime.name}",
@@ -176,12 +171,13 @@ fn AnimeCard(
                     span { class: if small { "acard-title small" } else { "acard-title" }, "{anime.name}" }
                     span { class: "acard-status", style: "color: {color}; background: {alpha(color, 0.18)};", "{status}" }
                 }
-                div { class: "acard-actions", onclick: move |e: MouseEvent| e.stop_propagation(),
+                // Tıklama karta gitmez (ayrıntı açılmasın); odak kabuğa döner (bkz. tablo işlemleri)
+                div { class: "acard-actions", onclick: move |_| { if let Some(ui) = try_consume_context::<crate::state::ui::Ui>() { ui.focus_shell(); } },
                     div {
                         class: if !access.logged_in || in_watchlist { "act act-wl disabled" } else { "act act-wl" },
                         role: "button", id: "card-wl-{id}",
                         title: if in_watchlist { "Already in Watchlist" } else { "Add to Watchlist" },
-                        onclick: move |e: MouseEvent| { e.stop_propagation(); if access.logged_in && !in_watchlist { on_action.call((AnimeAction::AddToWatchlist, id)) } },
+                        onclick: move |_| { if access.logged_in && !in_watchlist { on_action.call((AnimeAction::AddToWatchlist, id)) } },
                         Icon { name: IconName::ListAdd, class: "icon-s".to_string() }
                     }
                     div { class: "act act-edit", role: "button", id: "card-edit-{id}", title: "Update Anime", onclick: act(AnimeAction::Edit),
@@ -189,12 +185,12 @@ fn AnimeCard(
                     }
                     if access.admin && access.sync {
                         div { class: "act act-sync", role: "button", id: "card-sync-{id}", title: "AniList ile senkronize et",
-                            onclick: move |e: MouseEvent| { e.stop_propagation(); if !syncing { on_action.call((AnimeAction::Sync, id)) } },
+                            onclick: move |_| { if !syncing { on_action.call((AnimeAction::Sync, id)) } },
                             Icon { name: IconName::Sync, class: if syncing { "icon-s spin".to_string() } else { "icon-s".to_string() } }
                         }
                     }
                     div { class: if access.admin { "act act-delete" } else { "act act-delete disabled" }, role: "button", id: "card-delete-{id}", title: "Delete Anime",
-                        onclick: move |e: MouseEvent| { e.stop_propagation(); if access.admin { on_action.call((AnimeAction::Delete, id)) } },
+                        onclick: move |_| { if access.admin { on_action.call((AnimeAction::Delete, id)) } },
                         Icon { name: IconName::Trash, class: "icon-s".to_string() }
                     }
                 }

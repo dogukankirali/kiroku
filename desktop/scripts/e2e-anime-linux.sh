@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Anime sayfasını gerçek pencerede ve yerel Worker'a karşı dener: giriş, kart ızgarası (sonsuz
-# kaydırma), ayrıntı, tablo görünümü, sıralama, filtre, düzenleme (tam kayıtla güncelleme).
+# kaydırma), ayrıntı, tablo görünümü, sıralama, filtre, düzenleme (tam kayıtla güncelleme),
+# watchlist'e ekleme ve üst çubuk araması (öneri listesi, klavye, fare, tüm sonuçlar).
 # Önce `wrangler dev` (8787) çalışmalı, test kullanıcısı ve birkaç anime kaydı olmalı.
 # Kullanım: DISPLAY=:99 scripts/e2e-anime-linux.sh <binary> <çıktı> <kullanıcı> <şifre>
 set -euo pipefail
@@ -51,4 +52,21 @@ xdotool mousemove 654 330 click 1; sleep 0.5
 xdotool mousemove 1055 765 click 1; shot 09-kaydedildi 2.5
 # İlk satırdaki "Watchlist'e ekle"
 xdotool mousemove 1225 214 click 1; shot 10-watchlist 2.5
+# Üst çubuk araması (web SearchBox): Ana Sayfa'da Ctrl+K, yaz, öneri listesi
+xdotool key Escape; sleep 0.5
+xdotool key alt+1; sleep 1
+xdotool key ctrl+k; sleep 0.5
+xdotool type --delay 60 "Yerel Anime 3"; shot 11-arama-listesi 1.5
+xdotool key Down Down; shot 12-arama-secim 0.8
+xdotool key Return; shot 13-aramadan-ayrinti 2.5
+xdotool key Escape; sleep 0.8
+# Seçim yokken Enter: Anime sayfası aramayla süzülür
+xdotool key ctrl+k; sleep 0.5
+xdotool key ctrl+a BackSpace; xdotool type --delay 60 "Anime 4"; sleep 1.2
+xdotool key Return; shot 14-tum-sonuclar 2.5
+# Fareyle öneri seçimi
+xdotool key alt+1; sleep 1
+xdotool mousemove 1100 33 click 1; sleep 0.4
+xdotool type --delay 60 "Yerel Anime 6"; sleep 1.5
+xdotool mousemove 1100 "${HIT_Y:-80}" click 1; shot 15-fareyle-secim 2.5
 echo "tamam"

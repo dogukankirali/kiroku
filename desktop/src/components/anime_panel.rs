@@ -37,7 +37,14 @@ pub fn open_external(url: &str) {
 }
 
 #[component]
-pub fn AnimeDetailPanel(anime: Anime, cover_origin: String, on_open: EventHandler<i64>, on_genre: EventHandler<String>) -> Element {
+pub fn AnimeDetailPanel(
+    anime: Anime,
+    cover_origin: String,
+    /// "Detay sayfası"; verilmezse düğme gösterilmez (ör. zaten ayrıntı modalındayken)
+    #[props(default)]
+    on_open: Option<EventHandler<i64>>,
+    on_genre: EventHandler<String>,
+) -> Element {
     let a = anime;
     let cover = if a.cover.is_empty() { String::new() } else { a.cover_url(&cover_origin) };
     let (status_label, status_color) = status_info(&a);
@@ -101,7 +108,9 @@ pub fn AnimeDetailPanel(anime: Anime, cover_origin: String, on_open: EventHandle
                     div { class: "panel-notes", "{a.notes}" }
                 }
                 div { class: "row gap-2 wrap",
-                    div { class: "panel-link primary", role: "button", id: "panel-open-{id}", onclick: move |e: MouseEvent| { e.stop_propagation(); on_open.call(id) }, "Detay sayfası" }
+                    if let Some(on_open) = on_open {
+                        div { class: "panel-link primary", role: "button", id: "panel-open-{id}", onclick: move |e: MouseEvent| { e.stop_propagation(); on_open.call(id) }, "Detay sayfası" }
+                    }
                     for (label, url) in links {
                         div {
                             key: "{label}",

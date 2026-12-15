@@ -13,7 +13,8 @@ Kaynak: `frontend/src/app/**` (sayfalar), `frontend/src/components/**`, `fronten
 | Hesap menüsünde yönetici öğeleri (Notlardan içe aktar, Açık sekmelerden watchlist'e) | `Navbar.tsx`, `NotesImportDialog` | Özellikleri gelince menüye eklenir | 4 | ⬜ |
 | Bildirim zili | `NotificationBell.tsx` | Üst çubukta, avatarın solunda | 6 | ⬜ |
 | Kenar çubuğu alt kısmı | `Sidebar.tsx` UserCard + sürüm + « / » | Kullanıcı kartı (kullanıcı adı, Yönetici / Kullanıcı) → Profil; altında sürüm ve daraltma düğmesi (Ctrl+B) | 3 | ✅ |
-| Komut paleti (`Ctrl K`) | `CommandPalette.tsx` (cmdk) | Global arama + komutlar | 4 | ⬜ (prototipte Ctrl+K arama odağı) |
+| Üst çubuk araması (`SearchBox`): 2+ karakterde 200 ms sonra ilk 8 anime, kapak ve "Film / N bölüm · durum", ↑/↓, Enter, "Tüm sonuçları göster" | `Navbar.tsx`, `CommandPalette.tsx` `useAnimeSearch` | Aynı (`pages/search.rs`), her sayfada. Enter seçili animenin ayrıntısını açar (ayrı ayrıntı sayfası gelene kadar Anime sayfasında modal), seçim yoksa Anime sayfası aramayla süzülür | 4 | ✅ |
+| Komut paleti (`Ctrl K`) | `CommandPalette.tsx` (cmdk) | Global arama + komutlar | 4 | ⬜ (şimdilik Ctrl K üst çubuk aramasına odaklanır) |
 | Tema: aydınlık/karanlık, 20 vurgu rengi | `profile/AppearanceSettings.tsx`, `theme/customTheme.ts`, `localStorage` | Karanlık öncelikli; vurgu seçimi yerel tercih | 6 | ⬜ |
 | Ana sayfa (sayaçlar, watchlist önizleme) | `app/page.tsx` | Ev ekranı | 4 | ⬜ |
 
@@ -23,7 +24,7 @@ Kaynak: `frontend/src/app/**` (sayfalar), `frontend/src/components/**`, `fronten
 | --- | --- | --- | --- | --- |
 | Grid + tablo görünümü, ızgara boyutu | `app/anime/page.tsx`, `AnimeGrid.tsx`, `CollapsibleTableV2/*`; görünüm `localStorage` | Kart ızgarası (`components/anime_grid.rs`: 5–10 sütun, sanal pencere, puan ve MAL rozetleri, watchlist işareti, üstüne gelince işlemler) ve `AnimeTable`; görünüm ve sütun sayısı tercihlerde | 4 | ✅ |
 | Sonsuz kaydırma / sayfalama | `get-anime-table` `page/count` | Izgarada 24'lük sayfalarla sonsuz kaydırma, tabloda sayfalama; ikisi de `get-anime-table` | 4 | ✅ |
-| Arama, filtre (tür, format, durum, puan, bölüm, seri), sıralama | `TableFilters/*`; filtreler sunucuda (`filterArray`) | Aynı `filterArray` sözleşmesi (`api/anime.rs`); filtre paneli (yayın durumu, format, watchlist, puan, bölüm sayısı, türler); üst çubuk araması ad filtresine bağlı. Seri filtresi ve canlı arama listesi henüz yok | 4 | 🟡 |
+| Arama, filtre (tür, format, durum, puan, bölüm, seri), sıralama | `TableFilters/*`; filtreler sunucuda (`filterArray`) | Aynı `filterArray` sözleşmesi (`api/anime.rs`); filtre paneli (yayın durumu, format, watchlist, puan, bölüm sayısı, türler); üst çubuk araması (Enter) ad filtresine bağlı. Seri filtresi henüz yok | 4 | 🟡 |
 | Sütun gizleme / satır sayısı | `TableViewSettings.tsx`, `localStorage` | Yerel tercih | 4 | ✅ |
 | Ayrıntı, düzenleme, silme (admin) | `anime/detail`, `AnimeDetailPanel/Modal`, `AnimeEditorDialog`, `AnimeForm` | Ayrıntı modalı, düzenleyici (tam kayıtla `update-anime-table`, yönetici değilse katalog alanları kilitli), silme onayı (admin). Ayrı ayrıntı sayfası henüz yok | 4 | 🟡 |
 | İzleme tarihleri | `WatchDates.tsx` → `/my-anime/dates` | Tarih alanları (yerel tarih seçici yazılacak) | 4 | ⬜ |

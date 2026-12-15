@@ -81,6 +81,8 @@ pub fn AnimePage() -> Element {
     let mut editing = use_signal(|| None::<Anime>);
     let mut deleting = use_signal(|| None::<Anime>);
     let mut detail = use_signal(|| None::<i64>);
+    // Aramadan açılan anime listede olmayabilir: tek kayıt olarak alınır
+    let mut detail_fetched = use_signal(|| None::<Anime>);
     let mut busy = use_signal(|| false);
     let mut genre_list = use_signal(Vec::<String>::new);
     let mut series_list = use_signal(Vec::<String>::new);
@@ -106,8 +108,28 @@ pub fn AnimePage() -> Element {
         });
     });
 
-    // Üst çubuktaki arama ad filtresine yansır (web: ?q=)
-    let query = ui.search_query.read().clone();
+    // Üst çubuk aramasından seçilen anime (web `/anime/detail?id=`)
+    let open_req = *ui.open_anime.read();
+    let open_auth = auth.clone();
+    use_effect(use_reactive!(|open_req| {
+        let Some(id) = open_req else { return };
+        ui.open_anime.set(None);
+        detail.set(Some(id));
+        let auth = open_auth.clone();
+        spawn(async move {
+            match auth.api.anime_by_id(id).await {
+                Ok(a) => detail_fetched.set(Some(a)),
+                Err(e) => {
+                    auth.handle_error(&e);
+                    detail.set(None);
+                    ui.error(format!("Anime açılamadı: {}", e.user_message()));
+                }
+            }
+        });
+    }));
+
+    // Üst çubukta Enter ile gönderilen arama ad filtresine yansır (web: ?q=)
+    let query = ui.anime_query.read().clone();
     use_effect(use_reactive!(|query| {
         if filters.peek().name != query {
             filters.write().name = query.clone();
@@ -184,10 +206,14 @@ pub fn AnimePage() -> Element {
     let hidden = p.table_hidden_columns.clone();
     let hidden_for_merge = hidden.clone();
     let visible = table::visible_columns(&order(), &hidden);
-    let detail_item = detail().and_then(|id| items.iter().find(|a| a.id == id).cloned());
+    let detail_item =
+        detail().and_then(|id| items.iter().find(|a| a.id == id).cloned().or_else(|| detail_fetched().filter(|a| a.id == id)));
 
     // Bir kaydı yerinde güncelle (web refreshAfterMutation "update": yeniden istek yok)
     let mut replace = move |a: Anime| {
+        if detail_fetched.peek().as_ref().is_some_and(|d| d.id == a.id) {
+            detail_fetched.set(Some(a.clone()));
+        }
         if let Some(d) = data.write().as_mut()
             && let Some(x) = d.items.iter_mut().find(|x| x.id == a.id)
         {
@@ -290,7 +316,7 @@ pub fn AnimePage() -> Element {
             }
             if show_filters() {
                 AnimeFilterPanel { filters: f.clone(), genres: genre_list(), series: series_list(), on_change: move |nf: AnimeFilters| {
-                    if nf.name != f.name { ui.search_query.set(nf.name.clone()); }
+                    if nf.name != f.name { ui.anime_query.set(nf.name.clone()); ui.search_query.set(nf.name.clone()); }
                     filters.set(nf);
                 } }
             }
@@ -390,7 +416,7 @@ pub fn AnimePage() -> Element {
                     Button { label: "Düzenle", icon: IconName::Edit, onclick: { let a = a.clone(); move |_| { detail.set(None); editing.set(Some(a.clone())); } } }
                     Button { label: "Kapat", onclick: move |_| detail.set(None) }
                 },
-                AnimeDetailPanel { anime: a.clone(), cover_origin: cover_origin.clone(), on_open: move |_| {}, on_genre: move |g: String| {
+                AnimeDetailPanel { anime: a.clone(), cover_origin: cover_origin.clone(), on_genre: move |g: String| {
                     detail.set(None);
                     let mut nf = filters.peek().clone();
                     toggle(&mut nf.genres, &g);
