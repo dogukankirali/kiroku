@@ -45,6 +45,11 @@ pub struct Ui {
     pub anime_query: Signal<String>,
     /// Aramadan seçilen anime; Anime sayfası ayrıntısını açar (web `/anime/detail?id=`)
     pub open_anime: Signal<Option<i64>>,
+    /// Watchlist'teki "İzledim, tamamla": Anime sayfası düzenleyiciyi bu kayıtla açar
+    /// (web `/anime?id=&edit=true&fromWatchList=true`)
+    pub complete_from_watchlist: Signal<Option<i64>>,
+    /// Pencere her odak kazandığında artar; listeler sessizce yenilenir (web `focus` olayı)
+    pub window_focus: Signal<u64>,
 }
 
 impl Ui {
@@ -62,6 +67,8 @@ impl Ui {
             search_query: Signal::new_in_scope(String::new(), root),
             anime_query: Signal::new_in_scope(String::new(), root),
             open_anime: Signal::new_in_scope(None, root),
+            complete_from_watchlist: Signal::new_in_scope(None, root),
+            window_focus: Signal::new_in_scope(0, root),
         }
     }
 

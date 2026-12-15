@@ -9,6 +9,8 @@ pub mod design_system;
 pub mod pending;
 pub mod search;
 pub mod settings;
+pub mod waitlist;
+pub mod watchlist;
 
 use dioxus::prelude::*;
 
@@ -23,6 +25,8 @@ pub const STYLES: &[&str] = &[
     anime::CSS,
     anime_form::CSS,
     search::CSS,
+    watchlist::CSS,
+    waitlist::CSS,
     crate::state::sync::CSS,
 ];
 
@@ -33,6 +37,8 @@ pub fn PageView(route: Route) -> Element {
         Route::DesignSystem => rsx! { design_system::DesignSystemPage {} },
         Route::Account => rsx! { account::AccountPage {} },
         Route::Anime => rsx! { anime::AnimePage {} },
+        Route::Watchlist => rsx! { watchlist::WatchlistPage {} },
+        Route::Waitlist => rsx! { waitlist::WaitlistPage {} },
         other => rsx! { pending::PendingPage { route: other } },
     }
 }

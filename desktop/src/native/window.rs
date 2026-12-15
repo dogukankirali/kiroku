@@ -18,6 +18,7 @@ pub fn WindowBridge(prefs: Signal<LocalPrefs>, nav: Nav, prefs_file: Option<Path
     let window = dioxus_native::use_window();
     let mut nav = nav;
     let mut prefs = prefs;
+    let ui = crate::state::ui::use_ui();
     use_window_event(move |event, _| match event {
         WindowEvent::SurfaceResized(size) => {
             let scale = window.scale_factor().max(0.5);
@@ -44,6 +45,11 @@ pub fn WindowBridge(prefs: Signal<LocalPrefs>, nav: Nav, prefs_file: Option<Path
         }
         WindowEvent::PointerButton { state: ElementState::Pressed, button: ButtonSource::Mouse(MouseButton::Forward), .. } => {
             nav.forward();
+        }
+        WindowEvent::Focused(true) => {
+            let mut focus = ui.window_focus;
+            let n = *focus.peek();
+            focus.set(n + 1);
         }
         _ => {}
     });

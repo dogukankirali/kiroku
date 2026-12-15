@@ -33,7 +33,7 @@ Kural (Doğukan): özellikler ve davranış web'le birebir, görünüm masaüst�
 - [x] CI: `.github/workflows/desktop.yml` (Windows runner: fmt, clippy, test, GPU+CPU sürüm derlemesi, WebView denetimi, exe'ler artefakt). `ci.yml` değişmedi.
 - [ ] Font paketleme: Inter yerine sistem fontları (Segoe UI Variable) kullanılıyor; lisanslı bir font gömme kararı Faz 8'e kaldı
 
-Veri sayfaları (Ana Sayfa, Anime, Watchlist…) henüz API'ye bağlı değil; sahte veri yerine hangi fazda geleceğini söyleyen durum ekranı gösterir. Örnek veri yalnızca "Tasarım sistemi" sayfasında ve etiketli.
+Kalan veri sayfaları (Ana Sayfa, Diziler, Filmler…) henüz API'ye bağlı değil; sahte veri yerine hangi fazda geleceğini söyleyen durum ekranı gösterir. Örnek veri yalnızca "Tasarım sistemi" sayfasında ve etiketli.
 
 ## Faz 3 — Kimlik ve API
 
@@ -64,12 +64,15 @@ Anime arşivi (sanal ızgara + tablo, sunucu tarafı filtre/sıralama), ayrınt�
 - ✅ Üst çubukta canlı anime araması (web `SearchBox`): öneri listesi, klavye, "Tüm sonuçları göster".
 - ✅ Düzenleyici web `AnimeForm` ile birebir (kapak, çoklu tür, seri, takvimli izleme tarihleri, notlar); "Yeni anime" (AniList araması + ekleme) ve yöneticiye silme. `scripts/e2e-anime-admin-linux.sh` sahte AniList ile dener.
 - ✅ Yönetici senkronu: tümü (ilerleme kartı, durdurma) ve tek anime.
-- ⬜ Komut paleti, ayrıntı sayfası, Watchlist ve Waitlist sayfaları, 5 000+ kayıt testi.
+- ✅ Watchlist (sürükle-bırak ve klavyeyle sıralama, çıkarma, "İzledim, tamamla") ve Waitlist (yayınlanmamış anime ekleme, Watchlist'e taşıma) sayfaları. `scripts/e2e-lists-linux.sh` yerel Worker ve sahte AniList ile dener.
+- ⬜ Komut paleti, ayrıntı sayfası, 5 000+ kayıt testi.
 
 ![Kart ızgarası](img/faz4-kartlar.png)
 ![Tablo](img/faz4-tablo.png)
 ![Düzenleyici](img/faz4-duzenleyici.png)
 ![Yeni anime](img/faz4-yeni-anime.png)
+![Watchlist](img/faz4-watchlist.png)
+![Waitlist](img/faz4-waitlist.png)
 
 ## Faz 5 — Diğer medya
 

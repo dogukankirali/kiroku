@@ -597,7 +597,7 @@ fn SortableDemo() -> Element {
     rsx! {
         div { class: "content", id: "content",
             div { class: "ds-narrow col gap-3",
-                span { class: "muted", "Satırı tutup sürükle ya da listeye odaklanıp ↑/↓ ile seç, Alt+↑/↓ ile taşı. (Watchlist sırası Faz 5'te bununla yapılacak.)" }
+                span { class: "muted", "Satırı tutup sürükle ya da listeye odaklanıp ↑/↓ ile seç, Alt+↑/↓ ile taşı. (Watchlist sayfası da bununla sıralanır.)" }
                 SortableList { id: "sortable", items: items(), on_reorder: move |(from, to)| { move_item(&mut items.write(), from, to); last.set(Some((from, to))); } }
                 span { class: "t-meta faint", id: "sortable-last",
                     match last() { Some((f, t)) => format!("Son taşıma: {} → {}", f + 1, t + 1), None => "Henüz taşıma yok".to_string() }

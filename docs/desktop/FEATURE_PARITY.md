@@ -37,11 +37,11 @@ Kaynak: `frontend/src/app/**` (sayfalar), `frontend/src/components/**`, `fronten
 
 ## Watchlist / Waitlist
 
-| Özellik | Web'de | Masaüstü | Faz |
-| --- | --- | --- | --- |
-| Plan to Watch listesi, sürükle-bırak sıralama | `app/watchlist/page.tsx`, dnd-kit → `PUT /watchlist/order` (toplu) | İşaretçi olaylarıyla (pointerdown/move/up + pointer capture) kendi sürükle-bırak | 4 |
-| Trigger'larla PTW senkronu | D1 trigger'ları | Değişmez; istemci yalnızca yeniler | 4 |
-| Waitlist, yayın bilgisi | `app/waitlist/page.tsx`, `NextEpisodeAt` | Ayrı sayfa, geri sayım | 4 |
+| Özellik | Web'de | Masaüstü | Faz | Durum |
+| --- | --- | --- | --- | --- |
+| Plan to Watch listesi, sürükle-bırak sıralama | `app/watchlist/page.tsx`, dnd-kit → `PUT /watchlist/order` (toplu) | `pages/watchlist.rs`: aynı satırlar (sıra, kapak, çipler, ilerleme), `SortableList` ile fare sürükleme ve Alt+↑/↓; yalnızca değişen sıralar tek `PUT` ile; iyimser "Listeden çıkar"; "İzledim, tamamla" düzenleyiciyi web'deki gibi Watchlist modunda açar (`WatchStatus -1`, PTW kapalı); pencereye dönünce sessiz yenileme | 4 | ✅ |
+| Trigger'larla PTW senkronu | D1 trigger'ları | Değişmez; istemci yalnızca yeniler | 4 | ✅ |
+| Waitlist, yayın bilgisi | `app/waitlist/page.tsx`, `NextEpisodeAt` | `pages/waitlist.rs`: yayın durumu ve "N. bölüm · tarih" / "Başlangıç: …" / "Tarih belli değil"; AniList'te yayınlanmamışlarda arama (boşsa en çok beklenenler) ve "Ekle"; "Watchlist'e taşı", "Waitlist'ten çıkar" | 4 | ✅ |
 
 ## Diziler, filmler, kitaplar
 

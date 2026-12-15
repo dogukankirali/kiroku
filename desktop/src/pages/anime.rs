@@ -81,6 +81,8 @@ pub fn AnimePage() -> Element {
     let mut show_filters = use_signal(|| false);
     let mut show_view = use_signal(|| false);
     let mut editing = use_signal(|| None::<Anime>);
+    // Düzenleyici Watchlist'ten "İzledim, tamamla" ile açıldı: kayıtta izlendi (-1) ve listeden çıkar
+    let mut from_watchlist = use_signal(|| false);
     let mut deleting = use_signal(|| None::<Anime>);
     let mut creating = use_signal(|| false);
     let mut syncing = use_signal(|| None::<i64>);
@@ -112,6 +114,27 @@ pub fn AnimePage() -> Element {
             }
         });
     });
+
+    // Watchlist'ten "İzledim, tamamla" (web fromWatchList: WatchStatus -1, PlanToWatch false)
+    let complete_req = *ui.complete_from_watchlist.read();
+    let complete_auth = auth.clone();
+    use_effect(use_reactive!(|complete_req| {
+        let Some(id) = complete_req else { return };
+        ui.complete_from_watchlist.set(None);
+        let auth = complete_auth.clone();
+        spawn(async move {
+            match auth.api.anime_by_id(id).await {
+                Ok(a) => {
+                    from_watchlist.set(true);
+                    editing.set(Some(Anime { watch_status: -1, plan_to_watch: false, ..a }));
+                }
+                Err(e) => {
+                    auth.handle_error(&e);
+                    ui.error(format!("Anime bilgisi bulunamadı, güncellenemedi: {}", e.user_message()));
+                }
+            }
+        });
+    }));
 
     // Üst çubuk aramasından seçilen anime (web `/anime/detail?id=`)
     let open_req = *ui.open_anime.read();
@@ -234,6 +257,7 @@ pub fn AnimePage() -> Element {
                 Ok(()) => {
                     replace(a);
                     editing.set(None);
+                    from_watchlist.set(false);
                     ui.success(msg);
                 }
                 Err(e) => {
@@ -472,8 +496,11 @@ pub fn AnimePage() -> Element {
                 genres: genre_list(),
                 series: series_list(),
                 cover_origin: cover_origin.clone(),
-                on_close: move |_| editing.set(None),
-                on_save: move |a: Anime| save.call((a, "Anime güncellendi")),
+                on_close: move |_| { editing.set(None); from_watchlist.set(false); },
+                on_save: move |a: Anime| {
+                    let a = if from_watchlist() { Anime { watch_status: -1, plan_to_watch: false, ..a } } else { a };
+                    save.call((a, "Anime güncellendi"));
+                },
                 on_delete: admin.then_some(EventHandler::new(move |a: Anime| { editing.set(None); deleting.set(Some(a)); })),
             }
         }

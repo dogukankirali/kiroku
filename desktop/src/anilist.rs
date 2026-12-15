@@ -329,6 +329,117 @@ pub async fn search_anime(search: &str, page: u32) -> Result<Vec<AniListHit>, An
     Ok(data.page.media.into_iter().map(to_hit).collect())
 }
 
+const UPCOMING_QUERY: &str = r#"
+  query ($search: String) {
+    Page(perPage: 20) {
+      media(type: ANIME, status: NOT_YET_RELEASED, search: $search, sort: [POPULARITY_DESC]) {
+        id idMal title { romaji english } format episodes status genres coverImage { extraLarge large } startDate { year month day }
+      }
+    }
+  }"#;
+
+#[derive(Debug, Clone, PartialEq, Default, Deserialize)]
+#[serde(default)]
+pub struct FuzzyDate {
+    pub year: Option<i32>,
+    pub month: Option<u32>,
+    pub day: Option<u32>,
+}
+
+impl FuzzyDate {
+    /// "2027", "2027-01" ya da "2027-01-10"; yıl yoksa "" (web `fuzzyDate`)
+    pub fn to_iso(&self) -> String {
+        let Some(y) = self.year else { return String::new() };
+        let mut out = format!("{y:04}");
+        if let Some(m) = self.month.filter(|m| *m > 0) {
+            out.push_str(&format!("-{m:02}"));
+            if let Some(d) = self.day.filter(|d| *d > 0) {
+                out.push_str(&format!("-{d:02}"));
+            }
+        }
+        out
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Default, Deserialize)]
+#[serde(default)]
+pub struct UpcomingTitle {
+    pub romaji: Option<String>,
+    pub english: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Default, Deserialize)]
+#[serde(default)]
+pub struct UpcomingCover {
+    #[serde(rename = "extraLarge")]
+    pub extra_large: Option<String>,
+    pub large: Option<String>,
+}
+
+/// AniList'te henüz yayınlanmamış anime (web waitlist `UpcomingMedia`)
+#[derive(Debug, Clone, PartialEq, Default, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct UpcomingMedia {
+    pub id: i64,
+    pub id_mal: Option<i64>,
+    pub title: UpcomingTitle,
+    pub format: Option<String>,
+    pub episodes: Option<i64>,
+    pub status: Option<String>,
+    pub genres: Vec<String>,
+    pub cover_image: Option<UpcomingCover>,
+    pub start_date: Option<FuzzyDate>,
+}
+
+impl UpcomingMedia {
+    pub fn name(&self) -> String {
+        self.title.romaji.clone().filter(|t| !t.is_empty()).or(self.title.english.clone()).unwrap_or_default()
+    }
+
+    pub fn start_iso(&self) -> String {
+        self.start_date.as_ref().map(FuzzyDate::to_iso).unwrap_or_default()
+    }
+
+    pub fn thumb(&self) -> String {
+        self.cover_image.as_ref().and_then(|c| c.large.clone()).unwrap_or_default()
+    }
+
+    /// Waitlist'e ekleme kaydı (web `AddDialog.add`): durum "Not yet aired", WaitList açık
+    pub fn to_anime(&self) -> Anime {
+        Anime {
+            name: self.name(),
+            english_name: self.title.english.clone().unwrap_or_default(),
+            anime_status: "Not yet aired".into(),
+            total_episodes: self.episodes.unwrap_or(0),
+            is_movie: self.format.as_deref() == Some("MOVIE"),
+            genre: self.genres.join(", "),
+            cover: self.cover_image.as_ref().and_then(|c| c.extra_large.clone().or(c.large.clone())).unwrap_or_default(),
+            mal_anime_link: self.id_mal.map(|id| format!("https://myanimelist.net/anime/{id}")).unwrap_or_default(),
+            start_date: self.start_iso(),
+            wait_list: true,
+            ..Default::default()
+        }
+    }
+}
+
+#[derive(Deserialize)]
+struct UpcomingData {
+    #[serde(rename = "Page")]
+    page: UpcomingPage,
+}
+#[derive(Deserialize)]
+struct UpcomingPage {
+    media: Vec<UpcomingMedia>,
+}
+
+/// Yayınlanmamış animeler; arama boşsa en çok beklenenler (popülerliğe göre 20)
+pub async fn upcoming_anime(search: &str) -> Result<Vec<UpcomingMedia>, AniListError> {
+    let search = search.trim();
+    let vars = if search.is_empty() { serde_json::json!({}) } else { serde_json::json!({ "search": search }) };
+    let data: UpcomingData = query(UPCOMING_QUERY, vars).await?;
+    Ok(data.page.media)
+}
+
 fn to_item(m: Media) -> MediaItem {
     let title = m.title.romaji.clone().or(m.title.english.clone()).unwrap_or_default();
     MediaItem {
@@ -343,6 +454,31 @@ fn to_item(m: Media) -> MediaItem {
         genres: m.genres,
         poster: m.cover_image.and_then(|c| c.large).unwrap_or_default(),
         status: WatchState::Planning,
+    }
+}
+
+#[cfg(test)]
+mod upcoming_tests {
+    use super::*;
+
+    #[test]
+    fn upcoming_maps_to_waitlist_record_like_web() {
+        let m: UpcomingMedia = serde_json::from_str(
+            r#"{"id":1,"idMal":59,"title":{"romaji":"Kaiju","english":"Kaiju EN"},"format":"MOVIE","episodes":null,
+               "status":"NOT_YET_RELEASED","genres":["Action","Drama"],"coverImage":{"extraLarge":"https://x/xl.jpg","large":"https://x/l.jpg"},
+               "startDate":{"year":2027,"month":1,"day":null}}"#,
+        )
+        .unwrap();
+        let a = m.to_anime();
+        assert_eq!((a.name.as_str(), a.english_name.as_str(), a.anime_status.as_str()), ("Kaiju", "Kaiju EN", "Not yet aired"));
+        assert!(a.is_movie && a.wait_list);
+        assert_eq!(a.genre, "Action, Drama");
+        assert_eq!(a.cover, "https://x/xl.jpg");
+        assert_eq!(a.mal_anime_link, "https://myanimelist.net/anime/59");
+        assert_eq!(a.start_date, "2027-01");
+        assert_eq!(m.thumb(), "https://x/l.jpg");
+        assert_eq!(FuzzyDate { year: Some(2027), month: Some(3), day: Some(9) }.to_iso(), "2027-03-09");
+        assert_eq!(FuzzyDate::default().to_iso(), "");
     }
 }
 

@@ -112,6 +112,38 @@ pub fn format_next_episode_at(episode: i64, at: chrono::NaiveDateTime) -> String
     format!("{episode}. bölüm · {} {month} {:02}:{:02}", at.day(), at.hour(), at.minute())
 }
 
+const MONTHS_LONG_TR: [&str; 12] =
+    ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+
+/// "2027" → "2027", "2027-01" → "Ocak 2027", "2027-01-10…" → "10 Ocak 2027" (web waitlist `formatDate`)
+pub fn format_fuzzy_date(value: &str) -> String {
+    let day = value.get(..10).unwrap_or(value);
+    let mut parts = day.split('-').map(|p| p.parse::<u32>().unwrap_or(0));
+    let y = parts.next().unwrap_or(0);
+    let m = parts.next().unwrap_or(0);
+    let d = parts.next().unwrap_or(0);
+    if value.is_empty() || y == 0 {
+        return String::new();
+    }
+    match (m, d) {
+        (1..=12, 0) => format!("{} {y}", MONTHS_LONG_TR[m as usize - 1]),
+        (1..=12, d) => format!("{d} {} {y}", MONTHS_LONG_TR[m as usize - 1]),
+        _ => y.to_string(),
+    }
+}
+
+/// Waitlist satırındaki zaman bilgisi (web `whenText`)
+pub fn wait_when_text(a: &Anime) -> String {
+    if !a.next_episode_at.is_empty() {
+        let ep = if a.next_episode > 0 { format!("{}. bölüm · ", a.next_episode) } else { String::new() };
+        return format!("{ep}{}", format_fuzzy_date(&a.next_episode_at));
+    }
+    if !a.start_date.is_empty() {
+        return format!("Başlangıç: {}", format_fuzzy_date(&a.start_date));
+    }
+    "Tarih belli değil".into()
+}
+
 /// Tür çiplerinin renkleri (web `GenreChip` HUES)
 const HUES: [&str; 10] = ["#A78BFA", "#60A5FA", "#34D399", "#FBBF24", "#F472B6", "#F87171", "#22D3EE", "#FB923C", "#A3E635", "#C084FC"];
 
@@ -174,6 +206,21 @@ mod tests {
         assert_eq!(episode_cell(&anime(3, 12, true)), EpisodeCell::Progress { watched: 3, total: 12, percent: 25.0 });
         // Bölüm sayısı bilinmiyor: çubuk yok
         assert_eq!(episode_cell(&anime(5, 0, false)), EpisodeCell::Progress { watched: 5, total: 0, percent: 0.0 });
+    }
+
+    #[test]
+    fn waitlist_dates_like_web() {
+        assert_eq!(format_fuzzy_date("2027"), "2027");
+        assert_eq!(format_fuzzy_date("2027-01"), "Ocak 2027");
+        assert_eq!(format_fuzzy_date("2027-01-10"), "10 Ocak 2027");
+        assert_eq!(format_fuzzy_date("2026-12-20T15:00:00.000Z"), "20 Aralık 2026");
+        let mut a = Anime::default();
+        assert_eq!(wait_when_text(&a), "Tarih belli değil");
+        a.start_date = "2027-04".into();
+        assert_eq!(wait_when_text(&a), "Başlangıç: Nisan 2027");
+        a.next_episode_at = "2027-04-05T10:00:00Z".into();
+        a.next_episode = 1;
+        assert_eq!(wait_when_text(&a), "1. bölüm · 5 Nisan 2027");
     }
 
     #[test]

@@ -9,6 +9,7 @@
 
 pub mod anime;
 pub mod auth;
+pub mod lists;
 pub mod showcase;
 pub mod sync;
 
@@ -73,6 +74,10 @@ impl ApiClient {
 
     pub async fn post<B: Serialize + ?Sized, T: DeserializeOwned>(&self, path: &str, body: &B) -> Result<T, AppError> {
         self.send(Method::POST, path, &[], Some(body)).await
+    }
+
+    pub async fn put<B: Serialize + ?Sized, T: DeserializeOwned>(&self, path: &str, body: &B) -> Result<T, AppError> {
+        self.send(Method::PUT, path, &[], Some(body)).await
     }
 
     pub async fn delete<T: DeserializeOwned>(&self, path: &str, query: &[(&str, String)]) -> Result<T, AppError> {

@@ -62,6 +62,9 @@ pub enum IconName {
     Calendar,
     Hourglass,
     DoneAll,
+    PlayCircle,
+    CheckCircle,
+    BookmarkAdd,
 }
 
 #[component]
@@ -154,6 +157,9 @@ pub fn Icon(name: IconName, #[props(default = "icon".to_string())] class: String
             rsx! { path { d: "M6.5 3.5h11M6.5 20.5h11M7.5 3.5c0 5 9 5 9 8.5s-9 3.5-9 8.5M16.5 3.5c0 5-9 5-9 8.5s9 3.5 9 8.5" } }
         }
         IconName::DoneAll => rsx! { path { d: "M2.5 12.5l4.5 4.5L16.5 7.5M12 16.5l.5.5L22 7.5" } },
+        IconName::PlayCircle => rsx! { path { d: "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM10 8.5v7l5.5-3.5z" } },
+        IconName::CheckCircle => rsx! { path { d: "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM8 12.5l2.7 2.7L16 9.5" } },
+        IconName::BookmarkAdd => rsx! { path { d: "M6 3.5h7M6 3.5v17l6-4 6 4v-8M18 2.5v6M15 5.5h6" } },
         IconName::EyeOff => {
             rsx! { path { d: "M4 4l16 16M10.6 6A9.6 9.6 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-2.9 3.7M6.6 7.5A16.6 16.6 0 0 0 2.5 12S6 18.5 12 18.5c1.6 0 3-.4 4.2-1" } path { d: "M9.9 9.9a3 3 0 0 0 4.2 4.2" } }
         }
