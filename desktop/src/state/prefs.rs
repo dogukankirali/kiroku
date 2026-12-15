@@ -45,6 +45,51 @@ pub struct LocalPrefs {
     pub movies_grid_view: bool,
     /// Kitaplar kart görünümünde mi (web `localStorage.kirokuBooksView`)
     pub books_grid_view: bool,
+    /// Manga kart görünümünde mi (web `localStorage.kirokuMangaView`)
+    pub manga_grid_view: bool,
+    /// Manga kütüphanem: tür, adres, kullanıcı, yerel klasör (şifre kimlik deposunda; web
+    /// `localStorage.kirokuMangaLibrary`)
+    pub manga_library: crate::manga_library::LibraryConfig,
+    /// Okuyucu ayarları (web `localStorage.kirokuReader`)
+    pub reader: ReaderSettings,
+    /// Bölüm kimliğine göre kalınan sayfa (web `kirokuReaderPos:<id>`); en fazla 500 kayıt
+    pub reader_positions: std::collections::BTreeMap<i64, usize>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct ReaderSettings {
+    /// Dikey (webtoon) mu, sayfa sayfa mı
+    pub vertical: bool,
+    /// Sağdan sola
+    pub rtl: bool,
+    /// Genişliğe (true) ya da yüksekliğe sığdır
+    pub fit_width: bool,
+}
+
+impl Default for ReaderSettings {
+    fn default() -> Self {
+        Self { vertical: true, rtl: false, fit_width: true }
+    }
+}
+
+/// Kalınan sayfa kaydının üst sınırı
+pub const MAX_READER_POSITIONS: usize = 500;
+
+impl LocalPrefs {
+    /// Okuyucu konumunu yazar; ilk ve son sayfada kayıt silinir (web: `page > 0 && page < count - 1`)
+    pub fn set_reader_position(&mut self, chapter_id: i64, page: usize, count: usize) {
+        if page > 0 && page + 1 < count {
+            self.reader_positions.insert(chapter_id, page);
+            while self.reader_positions.len() > MAX_READER_POSITIONS {
+                // En eski (en küçük kimlikli) kayıt atılır
+                let first = *self.reader_positions.keys().next().expect("boş değil");
+                self.reader_positions.remove(&first);
+            }
+        } else {
+            self.reader_positions.remove(&chapter_id);
+        }
+    }
 }
 
 impl Default for LocalPrefs {
@@ -67,6 +112,10 @@ impl Default for LocalPrefs {
             series_grid_view: true,
             movies_grid_view: true,
             books_grid_view: true,
+            manga_grid_view: true,
+            manga_library: Default::default(),
+            reader: ReaderSettings::default(),
+            reader_positions: Default::default(),
         }
     }
 }
@@ -129,7 +178,13 @@ impl LocalPrefs {
         }
         if matches!(
             self.last_route,
-            Route::DesignSystem | Route::Account | Route::SeriesDetail(_) | Route::MovieDetail(_) | Route::BookDetail(_)
+            Route::DesignSystem
+                | Route::Account
+                | Route::SeriesDetail(_)
+                | Route::MovieDetail(_)
+                | Route::BookDetail(_)
+                | Route::MangaDetail(_)
+                | Route::MangaRead(..)
         ) {
             self.last_route = Route::Home;
         }
@@ -181,6 +236,20 @@ mod tests {
         assert_eq!(p.table_rows_per_page, 10);
         let p = LocalPrefs { table_rows_per_page: 50, ..Default::default() }.sanitized();
         assert_eq!(p.table_rows_per_page, 50);
+    }
+
+    #[test]
+    fn reader_positions_are_bounded() {
+        let mut p = LocalPrefs::default();
+        p.set_reader_position(5, 3, 10);
+        assert_eq!(p.reader_positions.get(&5), Some(&3));
+        p.set_reader_position(5, 9, 10);
+        assert_eq!(p.reader_positions.get(&5), None);
+        for i in 0..(MAX_READER_POSITIONS as i64 + 5) {
+            p.set_reader_position(i + 100, 1, 10);
+        }
+        assert_eq!(p.reader_positions.len(), MAX_READER_POSITIONS);
+        assert!(!p.reader_positions.contains_key(&100));
     }
 
     #[test]

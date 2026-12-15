@@ -238,24 +238,31 @@ struct MediaData {
 /// Önce AniList kimliği, sonra MAL kimliği, en son adla arar (web `fetchMediaDetail`).
 /// İlk sorgunun hatası döner (ağ yoksa "AniList'e ulaşılamıyor" gösterilir); sonrakiler
 /// bulunamadı sayılır.
-pub async fn fetch_media_detail(anilist_id: Option<i64>, mal_id: Option<i64>, name: &str) -> Result<Option<MediaDetail>, AniListError> {
+/// `kind`: "ANIME" ya da "MANGA" (web `fetchMediaDetail({ type })`)
+pub async fn fetch_media_detail(
+    anilist_id: Option<i64>,
+    mal_id: Option<i64>,
+    name: &str,
+    kind: &str,
+) -> Result<Option<MediaDetail>, AniListError> {
+    let kind = if kind == "MANGA" { "MANGA" } else { "ANIME" };
     if let Some(id) = anilist_id.filter(|i| *i > 0) {
         let r: MediaData =
-            query(&format!("query($id:Int){{ Media(id:$id, type:ANIME){{ {FIELDS} }} }}"), serde_json::json!({ "id": id })).await?;
+            query(&format!("query($id:Int){{ Media(id:$id, type:{kind}){{ {FIELDS} }} }}"), serde_json::json!({ "id": id })).await?;
         if r.media.is_some() {
             return Ok(r.media);
         }
     }
     if let Some(id) = mal_id.filter(|i| *i > 0) {
         let r: Result<MediaData, _> =
-            query(&format!("query($id:Int){{ Media(idMal:$id, type:ANIME){{ {FIELDS} }} }}"), serde_json::json!({ "id": id })).await;
+            query(&format!("query($id:Int){{ Media(idMal:$id, type:{kind}){{ {FIELDS} }} }}"), serde_json::json!({ "id": id })).await;
         if let Ok(MediaData { media: Some(m) }) = r {
             return Ok(Some(m));
         }
     }
     if !name.trim().is_empty() {
         let r: Result<MediaData, _> =
-            query(&format!("query($s:String){{ Media(search:$s, type:ANIME){{ {FIELDS} }} }}"), serde_json::json!({ "s": name })).await;
+            query(&format!("query($s:String){{ Media(search:$s, type:{kind}){{ {FIELDS} }} }}"), serde_json::json!({ "s": name })).await;
         if let Ok(MediaData { media: Some(m) }) = r {
             return Ok(Some(m));
         }

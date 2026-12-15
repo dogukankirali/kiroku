@@ -9,7 +9,9 @@ use std::path::Path;
 use tracing_appender::non_blocking::WorkerGuard;
 use tracing_subscriber::{EnvFilter, fmt, prelude::*};
 
-const DEFAULT_FILTER: &str = "info,kiroku_desktop=debug,wgpu_core=warn,wgpu_hal=warn,naga=warn";
+// blitz_dom INFO düzeyinde yüklenen her görselin tam adresini (data adresleri dahil, sayfa başına
+// yüzlerce KB) ve odak değişimlerini yazıyor: yalnızca uyarılar tutulur.
+const DEFAULT_FILTER: &str = "info,kiroku_desktop=debug,blitz_dom=warn,wgpu_core=warn,wgpu_hal=warn,naga=warn";
 
 /// Dönüş değeri uygulama boyunca tutulmalı; düşürülünce dosyaya yazılmamış kayıtlar boşaltılır.
 pub fn init(log_dir: Option<&Path>) -> Option<WorkerGuard> {

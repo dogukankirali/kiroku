@@ -8,6 +8,9 @@ pub mod anime_detail;
 pub mod anime_form;
 pub mod books;
 pub mod design_system;
+pub mod manga;
+pub mod manga_detail;
+pub mod manga_reader;
 pub mod palette;
 pub mod pending;
 pub mod profile;
@@ -37,6 +40,9 @@ pub const STYLES: &[&str] = &[
     profile::CSS,
     screen::CSS,
     books::CSS,
+    manga::CSS,
+    manga_detail::CSS,
+    manga_reader::CSS,
     crate::state::sync::CSS,
 ];
 
@@ -68,6 +74,17 @@ pub fn PageView(route: Route) -> Element {
         Route::BookDetail(id) => rsx! {
             for i in [id] {
                 books::BookDetailPage { key: "{i}", id: i }
+            }
+        },
+        Route::Manga => rsx! { manga::MangaLibraryPage {} },
+        Route::MangaDetail(id) => rsx! {
+            for i in [id] {
+                manga_detail::MangaDetailPage { key: "{i}", id: i }
+            }
+        },
+        Route::MangaRead(m, c) => rsx! {
+            for (mi, ci) in [(m, c)] {
+                manga_reader::MangaReaderPage { key: "{mi}-{ci}", manga_id: mi, chapter_id: ci }
             }
         },
         Route::SeriesDetail(_) | Route::MovieDetail(_) => {

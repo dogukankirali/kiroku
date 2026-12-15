@@ -39,7 +39,10 @@ pub const CSS: &str = r#"
 .toast-host {
   position: fixed; right: 24px; bottom: 24px; z-index: 70; width: 380px;
   display: flex; flex-direction: column; gap: var(--space-2);
+  /* Boşken de isabet testinde alt kenarındaki tıklamaları yutuyordu (okuyucu kaydırıcısı) */
+  pointer-events: none;
 }
+.toast-host .toast { pointer-events: auto; }
 .toast {
   display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
   border-radius: var(--radius-m); background: var(--surface-3); border: 1px solid var(--hairline); color: var(--text);

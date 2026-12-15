@@ -148,6 +148,62 @@ impl CredentialStore {
         }
     }
 
+    /// Oturum dışı gizli değer (ör. manga kütüphanesi WebDAV şifresi). Hesap adı `secret:<anahtar>`;
+    /// değer loglara yazılmaz.
+    pub fn load_secret(&self, key: &str) -> Option<String> {
+        let account = format!("secret:{key}");
+        match self {
+            Self::System => match keyring::Entry::new(SERVICE, &account).and_then(|e| e.get_password()) {
+                Ok(v) => Some(v),
+                Err(keyring::Error::NoEntry) => None,
+                Err(err) => {
+                    tracing::warn!(%err, "kimlik deposundan gizli değer okunamadı");
+                    None
+                }
+            },
+            Self::Memory(m) => m.lock().ok()?.get(&account).cloned(),
+            Self::DevFile(p) => Self::read_file(p).get(&account).cloned(),
+        }
+    }
+
+    /// Boş değer kaydı siler
+    pub fn save_secret(&self, key: &str, value: &str) -> Result<(), AppError> {
+        let account = format!("secret:{key}");
+        match self {
+            Self::System => {
+                let entry =
+                    keyring::Entry::new(SERVICE, &account).map_err(|e| AppError::Config(format!("Kimlik deposu açılamadı: {e}")))?;
+                let res = if value.is_empty() {
+                    match entry.delete_credential() {
+                        Err(keyring::Error::NoEntry) => Ok(()),
+                        r => r,
+                    }
+                } else {
+                    entry.set_password(value)
+                };
+                res.map_err(|e| AppError::Config(format!("Şifre Windows Kimlik Bilgileri Yöneticisi'ne kaydedilemedi: {e}")))
+            }
+            Self::Memory(m) => {
+                let mut map = m.lock().expect("bellek deposu");
+                if value.is_empty() {
+                    map.remove(&account);
+                } else {
+                    map.insert(account, value.to_string());
+                }
+                Ok(())
+            }
+            Self::DevFile(p) => {
+                let mut map = Self::read_file(p);
+                if value.is_empty() {
+                    map.remove(&account);
+                } else {
+                    map.insert(account, value.to_string());
+                }
+                Self::write_file(p, &map)
+            }
+        }
+    }
+
     pub fn clear(&self, origin: &str) -> Result<(), AppError> {
         match self {
             Self::System => match keyring::Entry::new(SERVICE, &Self::account(origin)).and_then(|e| e.delete_credential()) {
@@ -183,6 +239,18 @@ mod tests {
         assert_eq!(store.load("http://127.0.0.1:8787"), None);
         store.clear("https://app.dogukankirali.com").unwrap();
         assert_eq!(store.load("https://app.dogukankirali.com"), None);
+    }
+
+    #[test]
+    fn secrets_round_trip_and_clear() {
+        let store = CredentialStore::memory();
+        assert_eq!(store.load_secret("manga-library"), None);
+        store.save_secret("manga-library", "gizli").unwrap();
+        assert_eq!(store.load_secret("manga-library").as_deref(), Some("gizli"));
+        // Oturum kaydını etkilemez
+        assert_eq!(store.load("manga-library"), None);
+        store.save_secret("manga-library", "").unwrap();
+        assert_eq!(store.load_secret("manga-library"), None);
     }
 
     #[test]

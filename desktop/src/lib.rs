@@ -5,6 +5,7 @@
 
 pub mod anilist;
 pub mod anilist_detail;
+pub mod anilist_manga;
 pub mod api;
 pub mod app;
 pub mod components;
@@ -13,6 +14,7 @@ pub mod discover;
 pub mod error;
 pub mod fixtures;
 pub mod logging;
+pub mod manga_library;
 pub mod models;
 pub mod native;
 pub mod pages;

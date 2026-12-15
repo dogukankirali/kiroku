@@ -34,6 +34,10 @@ pub enum Route {
     MovieDetail(i64),
     /// Kitap ayrıntı sayfası (web `/book/detail?id=`)
     BookDetail(i64),
+    /// Manga ayrıntı sayfası (web `/manga/detail?id=`)
+    MangaDetail(i64),
+    /// Manga okuyucu (web `/manga/read?id=&ch=`): manga ve bölüm kimliği; kabuk olmadan tam pencere
+    MangaRead(i64, i64),
 }
 
 pub struct NavSection {
@@ -70,6 +74,7 @@ impl Route {
             Route::SeriesDetail(_) => "Diziler",
             Route::MovieDetail(_) => "Filmler",
             Route::BookDetail(_) => "Kitaplar",
+            Route::MangaDetail(_) | Route::MangaRead(..) => "Manga",
         }
     }
 
@@ -82,7 +87,7 @@ impl Route {
             Route::Settings | Route::DesignSystem => "Ayarlar",
             Route::Account => "Sen",
             Route::AnimeDetail(_) => "Kütüphane",
-            Route::SeriesDetail(_) | Route::MovieDetail(_) | Route::BookDetail(_) => "Medya",
+            Route::SeriesDetail(_) | Route::MovieDetail(_) | Route::BookDetail(_) | Route::MangaDetail(_) | Route::MangaRead(..) => "Medya",
         }
     }
 
@@ -107,6 +112,7 @@ impl Route {
             Route::SeriesDetail(_) => IconName::Series,
             Route::MovieDetail(_) => IconName::Movie,
             Route::BookDetail(_) => IconName::Book,
+            Route::MangaDetail(_) | Route::MangaRead(..) => IconName::Manga,
         }
     }
 
@@ -117,6 +123,7 @@ impl Route {
             Route::SeriesDetail(_) => Route::Series,
             Route::MovieDetail(_) => Route::Movies,
             Route::BookDetail(_) => Route::Books,
+            Route::MangaDetail(_) | Route::MangaRead(..) => Route::Manga,
             r => r,
         }
     }

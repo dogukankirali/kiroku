@@ -273,6 +273,11 @@ pub fn App(props: AppProps) -> Element {
             },
             if let Some(signed_out) = gate {
                 if signed_out { AuthScreen {} } else { AuthSplash {} }
+            } else if matches!(route, Route::MangaRead(..)) {
+                // Okuyucu kabuksuz, tüm pencereyi kaplar (web'de tam ekran katman)
+                div { class: "page-body reader-host", key: "{route:?}", id: "page-reader",
+                    PageView { route }
+                }
             } else {
             Sidebar {
                 collapsed: p.sidebar_collapsed,
@@ -317,5 +322,6 @@ pub fn App(props: AppProps) -> Element {
 }
 
 pub const CSS: &str = r#"
+.reader-host { height: 100%; }
 .page-body { flex-grow: 1; display: flex; flex-direction: column; min-height: 0; min-width: 0; animation: k-fade-in var(--motion-base) ease-out; }
 "#;

@@ -11,6 +11,7 @@ pub mod anime;
 pub mod auth;
 pub mod books;
 pub mod lists;
+pub mod manga;
 pub mod profile;
 pub mod screen;
 pub mod showcase;
@@ -85,6 +86,30 @@ impl ApiClient {
 
     pub async fn delete<T: DeserializeOwned>(&self, path: &str, query: &[(&str, String)]) -> Result<T, AppError> {
         self.send(Method::DELETE, path, query, None::<&()>).await
+    }
+
+    /// Ham gövde ve içerik türü (görsel vekili gibi JSON olmayan yanıtlar)
+    pub async fn get_bytes(&self, path: &str, query: &[(&str, String)]) -> Result<(Vec<u8>, String), AppError> {
+        let url = format!("{}{}", self.base, path);
+        let token = self.token.read().ok().and_then(|t| t.clone());
+        let authed = token.is_some();
+        let mut req = self.http.get(&url).query(query);
+        if let Some(t) = token {
+            req = req.bearer_auth(t);
+        }
+        let res = req.send().await.map_err(|e| {
+            let e = e.without_url();
+            tracing::warn!(path, err = %e, "istek gönderilemedi");
+            AppError::Network(e.to_string())
+        })?;
+        let status = res.status();
+        tracing::debug!(method = "GET", path, status = status.as_u16(), "api (ham)");
+        let kind = res.headers().get(reqwest::header::CONTENT_TYPE).and_then(|v| v.to_str().ok()).unwrap_or("").to_string();
+        let bytes = res.bytes().await.map_err(|e| AppError::Network(e.without_url().to_string()))?;
+        if status.is_success() {
+            return Ok((bytes.to_vec(), kind));
+        }
+        Err(error_for(status, &bytes, authed))
     }
 
     async fn send<B: Serialize + ?Sized, T: DeserializeOwned>(

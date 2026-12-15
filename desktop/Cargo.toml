@@ -61,6 +61,11 @@ fastrand = "2"
 # Panoya kopyalama: Dioxus Native'in verdiği `ShellProvider` bağlamı (winit panosu)
 blitz-traits = "=0.3.0-beta.6"
 
+# Manga okuyucu: CBZ (zip) arşivleri; sayfalar yeniden kodlanmadan gösterilir
+zip = { version = "9", default-features = false, features = ["deflate-flate2"] }
+# WebDAV PROPFIND yanıtı ve ComicInfo.xml (usvg zaten aynı sürümü kullanıyor)
+roxmltree = "0.21"
+
 [dev-dependencies]
 # Headless testler: aynı Dioxus bileşen ağacı pencere açmadan Blitz ile yerleşimlenir ve CPU'da PNG'ye çizilir.
 dioxus-native-dom = "=0.8.0-alpha.4"

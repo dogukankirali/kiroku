@@ -130,7 +130,7 @@ pub fn AnimeDetailPage(id: i64) -> Element {
             };
             anime.set(Some(a.clone()));
             let mal = mal_id_from_link(&a.mal_anime_link);
-            match fetch_media_detail(Some(a.anilist_id), mal, &a.name).await {
+            match fetch_media_detail(Some(a.anilist_id), mal, &a.name, "ANIME").await {
                 Ok(Some(m)) => media.set(MediaState::Found(Box::new(m))),
                 Ok(None) => media.set(MediaState::Missing),
                 Err(e) => {
