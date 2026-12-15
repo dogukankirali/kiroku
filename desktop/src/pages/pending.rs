@@ -23,6 +23,7 @@ pub fn page_plan(route: Route) -> (&'static str, u8) {
         Route::Salon => ("Yerel video kütüphanesi ve oynatıcı", 7),
         Route::Stats => ("İzleme ve okuma istatistikleri", 6),
         Route::Settings | Route::DesignSystem | Route::Account => ("", 2),
+        Route::AnimeDetail(_) => ("Anime ayrıntı sayfası", 4),
     }
 }
 

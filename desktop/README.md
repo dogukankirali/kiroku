@@ -63,6 +63,7 @@ KIROKU_API_ORIGIN=http://127.0.0.1:8787 DISPLAY=:99 scripts/e2e-anime-linux.sh t
 KIROKU_ANILIST_URL=http://127.0.0.1:8001 DISPLAY=:99 scripts/e2e-anime-admin-linux.sh target/release/kiroku-desktop /tmp/e2e-admin <yönetici> <şifre>  # Yönetici: Yeni anime (sahte AniList), ekleme, silme, tek ve toplu senkron
 KIROKU_ANILIST_URL=http://127.0.0.1:8001 DISPLAY=:99 scripts/e2e-lists-linux.sh target/release/kiroku-desktop /tmp/e2e-lists <kullanıcı> <şifre>  # Watchlist sıralama, çıkarma, tamamla; Waitlist ekleme, taşıma
 KIROKU_API_ORIGIN=http://127.0.0.1:8787 DISPLAY=:99 scripts/e2e-palette-linux.sh target/release/kiroku-desktop /tmp/e2e-palette <yönetici> <şifre>  # Komut paleti: anime araması, sayfa süzme, Yeni anime, Ctrl+K ile açma/kapama
+KIROKU_ANILIST_URL=http://127.0.0.1:8001 DISPLAY=:99 scripts/e2e-detail-linux.sh target/release/kiroku-desktop /tmp/e2e-detail <kullanıcı> <şifre>  # Ayrıntı sayfası: AniList bilgileri, spoiler etiketleri, ilişkili animeye geçiş, geri
 KIROKU_TEST_API=http://127.0.0.1:8787 cargo test --test api_integration   # yerel wrangler dev'e karşı kayıt/giriş/profil/iptal
 ```
 

@@ -4,6 +4,7 @@
 
 pub mod account;
 pub mod anime;
+pub mod anime_detail;
 pub mod anime_form;
 pub mod design_system;
 pub mod palette;
@@ -25,6 +26,7 @@ pub const STYLES: &[&str] = &[
     account::CSS,
     anime::CSS,
     anime_form::CSS,
+    anime_detail::CSS,
     search::CSS,
     watchlist::CSS,
     waitlist::CSS,
@@ -39,6 +41,7 @@ pub fn PageView(route: Route) -> Element {
         Route::DesignSystem => rsx! { design_system::DesignSystemPage {} },
         Route::Account => rsx! { account::AccountPage {} },
         Route::Anime => rsx! { anime::AnimePage {} },
+        Route::AnimeDetail(id) => rsx! { anime_detail::AnimeDetailPage { key: "{id}", id } },
         Route::Watchlist => rsx! { watchlist::WatchlistPage {} },
         Route::Waitlist => rsx! { waitlist::WaitlistPage {} },
         other => rsx! { pending::PendingPage { route: other } },

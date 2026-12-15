@@ -43,8 +43,6 @@ pub struct Ui {
     pub search_query: Signal<String>,
     /// Anime sayfasına uygulanan arama (web `/anime?q=`): Enter ya da "Tüm sonuçları göster"
     pub anime_query: Signal<String>,
-    /// Aramadan seçilen anime; Anime sayfası ayrıntısını açar (web `/anime/detail?id=`)
-    pub open_anime: Signal<Option<i64>>,
     /// Watchlist'teki "İzledim, tamamla": Anime sayfası düzenleyiciyi bu kayıtla açar
     /// (web `/anime?id=&edit=true&fromWatchList=true`)
     pub complete_from_watchlist: Signal<Option<i64>>,
@@ -70,7 +68,6 @@ impl Ui {
             text_input_focused: Signal::new_in_scope(false, root),
             search_query: Signal::new_in_scope(String::new(), root),
             anime_query: Signal::new_in_scope(String::new(), root),
-            open_anime: Signal::new_in_scope(None, root),
             complete_from_watchlist: Signal::new_in_scope(None, root),
             window_focus: Signal::new_in_scope(0, root),
             palette_open: Signal::new_in_scope(false, root),

@@ -134,8 +134,7 @@ pub fn WatchlistPage() -> Element {
     };
 
     let open_detail = move |id: i64| {
-        ui.open_anime.set(Some(id));
-        nav.go(Route::Anime);
+        nav.go(Route::AnimeDetail(id));
     };
     let complete = move |id: i64| {
         ui.complete_from_watchlist.set(Some(id));

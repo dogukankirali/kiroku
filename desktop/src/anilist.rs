@@ -94,7 +94,7 @@ struct Cover {
     large: Option<String>,
 }
 
-async fn query<T: serde::de::DeserializeOwned>(query: &str, variables: serde_json::Value) -> Result<T, AniListError> {
+pub(crate) async fn query<T: serde::de::DeserializeOwned>(query: &str, variables: serde_json::Value) -> Result<T, AniListError> {
     let client = reqwest::Client::builder()
         .timeout(std::time::Duration::from_secs(15))
         .user_agent(concat!("Kiroku-Desktop/", env!("CARGO_PKG_VERSION")))

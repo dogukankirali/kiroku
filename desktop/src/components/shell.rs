@@ -77,7 +77,7 @@ pub fn Sidebar(
                     {
                         n += 1;
                         let shortcut = (n <= 9).then_some(n);
-                        rsx! { NavigationItem { key: "{route:?}", route, active: route == active, collapsed, on_navigate, shortcut } }
+                        rsx! { NavigationItem { key: "{route:?}", route, active: route == active.nav_root(), collapsed, on_navigate, shortcut } }
                     }
                 }
             }

@@ -26,6 +26,8 @@ pub enum Route {
     DesignSystem,
     /// Giriş / kayıt / şifre sıfırlama ve hesap özeti (kenar çubuğundaki profil alanından açılır)
     Account,
+    /// Anime ayrıntı sayfası (web `/anime/detail?id=`); kenar çubuğunda Anime seçili görünür
+    AnimeDetail(i64),
 }
 
 pub struct NavSection {
@@ -58,6 +60,7 @@ impl Route {
             Route::Settings => "Ayarlar",
             Route::DesignSystem => "Tasarım sistemi",
             Route::Account => "Profil",
+            Route::AnimeDetail(_) => "Anime",
         }
     }
 
@@ -69,6 +72,7 @@ impl Route {
             Route::Salon | Route::Stats => "Sen",
             Route::Settings | Route::DesignSystem => "Ayarlar",
             Route::Account => "Sen",
+            Route::AnimeDetail(_) => "Kütüphane",
         }
     }
 
@@ -89,6 +93,15 @@ impl Route {
             Route::Settings => IconName::Settings,
             Route::DesignSystem => IconName::Palette,
             Route::Account => IconName::User,
+            Route::AnimeDetail(_) => IconName::Anime,
+        }
+    }
+
+    /// Kenar çubuğunda seçili görünecek sayfa (ayrıntı sayfası → Anime)
+    pub fn nav_root(self) -> Route {
+        match self {
+            Route::AnimeDetail(_) => Route::Anime,
+            r => r,
         }
     }
 

@@ -87,8 +87,6 @@ pub fn AnimePage() -> Element {
     let mut creating = use_signal(|| false);
     let mut syncing = use_signal(|| None::<i64>);
     let mut detail = use_signal(|| None::<i64>);
-    // Aramadan açılan anime listede olmayabilir: tek kayıt olarak alınır
-    let mut detail_fetched = use_signal(|| None::<Anime>);
     let mut busy = use_signal(|| false);
     let mut genre_list = use_signal(Vec::<String>::new);
     let mut series_list = use_signal(Vec::<crate::api::anime::Series>::new);
@@ -142,26 +140,6 @@ pub fn AnimePage() -> Element {
                 Err(e) => {
                     auth.handle_error(&e);
                     ui.error(format!("Anime bilgisi bulunamadı, güncellenemedi: {}", e.user_message()));
-                }
-            }
-        });
-    }));
-
-    // Üst çubuk aramasından seçilen anime (web `/anime/detail?id=`)
-    let open_req = *ui.open_anime.read();
-    let open_auth = auth.clone();
-    use_effect(use_reactive!(|open_req| {
-        let Some(id) = open_req else { return };
-        ui.open_anime.set(None);
-        detail.set(Some(id));
-        let auth = open_auth.clone();
-        spawn(async move {
-            match auth.api.anime_by_id(id).await {
-                Ok(a) => detail_fetched.set(Some(a)),
-                Err(e) => {
-                    auth.handle_error(&e);
-                    detail.set(None);
-                    ui.error(format!("Anime açılamadı: {}", e.user_message()));
                 }
             }
         });
@@ -245,14 +223,10 @@ pub fn AnimePage() -> Element {
     let hidden = p.table_hidden_columns.clone();
     let hidden_for_merge = hidden.clone();
     let visible = table::visible_columns(&order(), &hidden);
-    let detail_item =
-        detail().and_then(|id| items.iter().find(|a| a.id == id).cloned().or_else(|| detail_fetched().filter(|a| a.id == id)));
+    let detail_item = detail().and_then(|id| items.iter().find(|a| a.id == id).cloned());
 
     // Bir kaydı yerinde güncelle (web refreshAfterMutation "update": yeniden istek yok)
     let mut replace = move |a: Anime| {
-        if detail_fetched.peek().as_ref().is_some_and(|d| d.id == a.id) {
-            detail_fetched.set(Some(a.clone()));
-        }
         if let Some(d) = data.write().as_mut()
             && let Some(x) = d.items.iter_mut().find(|x| x.id == a.id)
         {
@@ -494,7 +468,7 @@ pub fn AnimePage() -> Element {
                     access,
                     on_action,
                     on_genre: move |g: String| { let mut nf = filters.peek().clone(); toggle(&mut nf.genres, &g); filters.set(nf); },
-                    on_open: move |id| detail.set(Some(id)),
+                    on_open: move |id| nav.go(crate::router::Route::AnimeDetail(id)),
                     cover_origin: cover_origin.clone(),
                 }
             }
@@ -563,7 +537,9 @@ pub fn AnimePage() -> Element {
                     Button { label: "Düzenle", icon: IconName::Edit, onclick: { let a = a.clone(); move |_| { detail.set(None); editing.set(Some(a.clone())); } } }
                     Button { label: "Kapat", onclick: move |_| detail.set(None) }
                 },
-                AnimeDetailPanel { anime: a.clone(), cover_origin: cover_origin.clone(), on_genre: move |g: String| {
+                AnimeDetailPanel { anime: a.clone(), cover_origin: cover_origin.clone(),
+                    on_open: move |id| { detail.set(None); nav.go(crate::router::Route::AnimeDetail(id)) },
+                    on_genre: move |g: String| {
                     detail.set(None);
                     let mut nf = filters.peek().clone();
                     toggle(&mut nf.genres, &g);

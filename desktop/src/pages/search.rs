@@ -107,9 +107,8 @@ pub fn AnimeSearchBox() -> Element {
     // Bir animeyi aç (web `/anime/detail?id=`): Anime sayfası ayrıntısını açar
     let mut open_anime = move |id: i64| {
         dismissed.set(true);
-        ui.open_anime.set(Some(id));
         ui.focus_shell();
-        nav.go(Route::Anime);
+        nav.go(Route::AnimeDetail(id));
     };
 
     let key_hits = list.clone();

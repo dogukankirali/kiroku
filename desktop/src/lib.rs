@@ -4,6 +4,7 @@
 //! tarayıcı motoru ya da JavaScript kullanılmaz. Mimari: docs/desktop/ARCHITECTURE.md
 
 pub mod anilist;
+pub mod anilist_detail;
 pub mod api;
 pub mod app;
 pub mod components;
