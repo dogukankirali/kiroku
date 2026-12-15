@@ -14,8 +14,17 @@ use dioxus::prelude::*;
 
 use crate::router::Route;
 
-pub const STYLES: &[&str] =
-    &[crate::app::CSS, design_system::CSS, settings::CSS, pending::CSS, account::CSS, anime::CSS, anime_form::CSS, search::CSS];
+pub const STYLES: &[&str] = &[
+    crate::app::CSS,
+    design_system::CSS,
+    settings::CSS,
+    pending::CSS,
+    account::CSS,
+    anime::CSS,
+    anime_form::CSS,
+    search::CSS,
+    crate::state::sync::CSS,
+];
 
 #[component]
 pub fn PageView(route: Route) -> Element {

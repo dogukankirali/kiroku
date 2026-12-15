@@ -83,6 +83,7 @@ pub fn AnimePage() -> Element {
     let mut editing = use_signal(|| None::<Anime>);
     let mut deleting = use_signal(|| None::<Anime>);
     let mut creating = use_signal(|| false);
+    let mut syncing = use_signal(|| None::<i64>);
     let mut detail = use_signal(|| None::<i64>);
     // Aramadan açılan anime listede olmayabilir: tek kayıt olarak alınır
     let mut detail_fetched = use_signal(|| None::<Anime>);
@@ -206,7 +207,7 @@ pub fn AnimePage() -> Element {
     let has_more = loaded.as_ref().is_some_and(|d| d.page < d.pages);
     let f = filters();
     let active = f.active_count();
-    let access = ActionAccess { logged_in: true, admin, syncing: None, sync: false };
+    let access = ActionAccess { logged_in: true, admin, syncing: syncing(), sync: true };
     let hidden = p.table_hidden_columns.clone();
     let hidden_for_merge = hidden.clone();
     let visible = table::visible_columns(&order(), &hidden);
@@ -271,13 +272,56 @@ pub fn AnimePage() -> Element {
             busy.set(false);
         });
     });
+    // Tek anime senkronu (web syncOne, yönetici): AniList'teki güncel değerler zorla yazılır,
+    // ardından kayıt yeniden alınır; kullanıcıların puan, bölüm ve notları değişmez
+    let sync_auth = auth.clone();
+    let sync_one = use_callback(move |a: Anime| {
+        let auth = sync_auth.clone();
+        syncing.set(Some(a.id));
+        spawn(async move {
+            let id_mal = crate::anilist::mal_id_from_link(&a.mal_anime_link);
+            let result: Result<(Anime, Option<String>), String> = async {
+                let media = crate::anilist::media_for_single_sync(&a.name, id_mal).await.map_err(|e| e.to_string())?;
+                if media.is_empty() {
+                    return Err("AniList'te bulunamadı".to_string());
+                }
+                let res = auth.api.sync_batch(vec![crate::api::sync::SyncItem { id: a.id, media }], true).await.map_err(|e| {
+                    auth.handle_error(&e);
+                    e.user_message()
+                })?;
+                if res.updated == 0 {
+                    return Err(res.errors.first().cloned().unwrap_or_else(|| "Güncellenemedi".into()));
+                }
+                let fresh = auth.api.anime_by_id(a.id).await.map_err(|e| e.user_message())?;
+                Ok((fresh, res.messages.first().cloned()))
+            }
+            .await;
+            match result {
+                Ok((fresh, msg)) => {
+                    ui.success(match msg {
+                        Some(m) => format!("Senkronize edildi: {m}"),
+                        None => "Senkronize edildi".to_string(),
+                    });
+                    replace(fresh);
+                }
+                Err(e) => ui.error(e),
+            }
+            syncing.set(None);
+        });
+    });
+    // Toplu senkron bitince liste yeniden alınır
+    let sync_run = use_context::<crate::state::sync::SyncRun>();
+    let sync_done = *sync_run.finished.read();
+    use_effect(use_reactive!(|sync_done| if sync_done > 0 {
+        fetch.call((1, false));
+    }));
     let on_action = move |(action, id): (AnimeAction, i64)| {
         let Some(a) = data.peek().as_ref().and_then(|d| d.items.iter().find(|x| x.id == id).cloned()) else { return };
         match action {
             AnimeAction::AddToWatchlist => save.call((Anime { plan_to_watch: true, ..a }, "Watchlist'e eklendi")),
             AnimeAction::Edit => editing.set(Some(a)),
             AnimeAction::Delete => deleting.set(Some(a)),
-            AnimeAction::Sync => {}
+            AnimeAction::Sync => sync_one.call(a),
         }
     };
     let delete_auth = auth.clone();
@@ -303,6 +347,23 @@ pub fn AnimePage() -> Element {
                     label: if active > 0 { format!("Filtreler ({active})") } else { "Filtreler".to_string() },
                     icon: IconName::Filter,
                     onclick: move |_| show_filters.toggle(),
+                }
+                if admin {
+                    if sync_run.running() {
+                        Tooltip { text: "Senkronizasyonu durdur", placement: TooltipPlacement::Bottom,
+                            div { class: "head-icon danger", role: "button", id: "anime-sync-stop", aria_label: "Senkronizasyonu durdur",
+                                onclick: move |_| sync_run.stop(ui),
+                                Icon { name: IconName::Sync, class: "icon-s spin".to_string() }
+                            }
+                        }
+                    } else {
+                        Tooltip { text: "Tüm animeleri MAL ile senkronize et", placement: TooltipPlacement::Bottom,
+                            div { class: "head-icon", role: "button", id: "anime-sync-all", aria_label: "Senkronize et",
+                                onclick: { let auth = auth.clone(); move |_| sync_run.start(auth.clone(), ui) },
+                                Icon { name: IconName::Sync, class: "icon-s".to_string() }
+                            }
+                        }
+                    }
                 }
                 if !grid_view {
                     Button { id: "anime-view-settings", label: "Tablo görünümü", icon: IconName::Columns, onclick: move |_| show_view.toggle() }
@@ -569,6 +630,9 @@ pub const CSS: &str = r#"
 .view-btn { width: 32px; display: flex; align-items: center; justify-content: center; border-radius: 7px; color: var(--text-muted); cursor: pointer; }
 .view-btn:hover { color: var(--text); }
 .view-btn.active { background: var(--accent-wash); color: var(--accent-soft); }
+.head-icon { width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-m); background: var(--surface-2); border: 1px solid var(--hairline); color: var(--text-muted); cursor: pointer; }
+.head-icon:hover { color: var(--text); border-color: var(--text-faint); }
+.head-icon.danger { color: var(--danger); }
 .anime-filter-panel { padding: 0 var(--space-6) var(--space-3); flex-shrink: 0; position: relative; z-index: 3; background: var(--bg); }
 .filter-grid { display: flex; flex-wrap: wrap; gap: var(--space-4); }
 .filter-group { display: flex; flex-direction: column; gap: 6px; min-width: 220px; }

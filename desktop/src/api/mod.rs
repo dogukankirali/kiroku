@@ -10,6 +10,7 @@
 pub mod anime;
 pub mod auth;
 pub mod showcase;
+pub mod sync;
 
 use std::sync::{Arc, RwLock};
 use std::time::{Duration, Instant};

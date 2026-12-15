@@ -55,6 +55,7 @@ pub struct AppProps {
 #[component]
 pub fn App(props: AppProps) -> Element {
     let mut ui = use_context_provider(Ui::new);
+    use_context_provider(crate::state::sync::SyncRun::new);
     let initial_prefs = props.prefs.clone();
     let mut prefs = use_context_provider(move || Signal::new(initial_prefs));
     let start = props.start.unwrap_or(props.prefs.last_route);
@@ -291,6 +292,9 @@ pub fn App(props: AppProps) -> Element {
                     PageView { route }
                 }
             }
+            }
+            if gate.is_none() {
+                crate::state::sync::SyncProgressCard {}
             }
             ToastHost {}
             if props.native {

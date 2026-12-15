@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Yönetici akışları (yerel Worker + sahte AniList): "Yeni anime" penceresinde AniList araması,
-# sonucu forma doldurma, ekleme; düzenleyicideki "Sil" ile silme.
+# sonucu forma doldurma, ekleme; düzenleyicideki "Sil" ile silme; tek anime ve toplu senkron.
 # Sahte AniList: KIROKU_ANILIST_URL (ör. http://127.0.0.1:8001), yönetici bir test kullanıcısı gerekir.
 # Anime sayfasını gerçek pencerede ve yerel Worker'a karşı dener: giriş, kart ızgarası (sonsuz
 # kaydırma), ayrıntı, tablo görünümü, sıralama, filtre, düzenleme (tam kayıtla güncelleme),
@@ -39,8 +39,12 @@ xdotool key Down Return; shot 04-forma-dolduruldu 1.5
 xdotool mousemove 1055 765 click 1; shot 05-eklendi 2.5
 # Tablo görünümü, eklenen (ilk satır) düzenleyicide yönetici alanları açık; "Sil" → onay
 xdotool mousemove 1020 104 click 1; sleep 2.5
-xdotool mousemove 1258 214 click 1; shot 06-yonetici-duzenleyici 1.5
+xdotool mousemove 1242 214 click 1; shot 06-yonetici-duzenleyici 1.5
 xdotool mousemove 290 765 click 1; shot 07-silme-onayi 1
 xdotool mousemove 850 480 click 1; shot 08-silindi 2.5
+# Tek anime senkronu (ilk satır), sonra tümünü senkronize et: ilerleme kartı ve bitiş
+xdotool mousemove 1275 214 click 1; shot 09-tek-senkron 3
+xdotool mousemove 665 104 click 1; shot 10-senkron-suruyor 4
+sleep 45; shot 11-senkron-bitti 0.5
 grep -c "create-anime 200" /tmp/wrangler.log >/dev/null 2>&1 || true
 echo tamam

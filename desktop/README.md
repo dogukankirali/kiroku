@@ -60,7 +60,7 @@ DISPLAY=:99 scripts/e2e-linux.sh target/release/kiroku-desktop /tmp/e2e   # Linu
 DISPLAY=:99 scripts/e2e-table-linux.sh target/release/kiroku-desktop /tmp/e2e-table  # Anime tablosu: önizleme, açılır satır, sıralama, sütun taşıma/genişlik, görünüm ayarları, sayfalama, klavye
 KIROKU_API_ORIGIN=http://127.0.0.1:8787 DISPLAY=:99 scripts/e2e-auth-linux.sh target/release/kiroku-desktop /tmp/e2e-auth <kullanıcı> <şifre>  # Giriş: yanlış şifre, giriş, yeniden açılış, çıkış, loglarda anahtar yok
 KIROKU_API_ORIGIN=http://127.0.0.1:8787 DISPLAY=:99 scripts/e2e-anime-linux.sh target/release/kiroku-desktop /tmp/e2e-anime <kullanıcı> <şifre>  # Anime: kart ızgarası, sonsuz kaydırma, ayrıntı, tablo, filtre, düzenleyip kaydetme, watchlist'e ekleme, üst çubuk araması
-KIROKU_ANILIST_URL=http://127.0.0.1:8001 DISPLAY=:99 scripts/e2e-anime-admin-linux.sh target/release/kiroku-desktop /tmp/e2e-admin <yönetici> <şifre>  # Yeni anime: AniList araması (sahte sunucu), forma doldurma, ekleme, silme
+KIROKU_ANILIST_URL=http://127.0.0.1:8001 DISPLAY=:99 scripts/e2e-anime-admin-linux.sh target/release/kiroku-desktop /tmp/e2e-admin <yönetici> <şifre>  # Yönetici: Yeni anime (sahte AniList), ekleme, silme, tek ve toplu senkron
 KIROKU_TEST_API=http://127.0.0.1:8787 cargo test --test api_integration   # yerel wrangler dev'e karşı kayıt/giriş/profil/iptal
 ```
 

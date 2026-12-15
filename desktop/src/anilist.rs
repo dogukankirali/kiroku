@@ -244,6 +244,85 @@ fn to_hit(m: SearchMedia) -> AniListHit {
     }
 }
 
+// ---- Senkron (yönetici) ----
+//
+// Web `Services/anilist.ts` ile aynı sorgular. Medya nesneleri işlenmeden Worker'ın
+// `/sync/batch` ucuna gider (Worker en iyi eşleşmeyi kendisi seçer).
+
+const SYNC_FIELDS: &str = "id idMal title { romaji english } episodes status format averageScore genres coverImage { extraLarge large }
+  relations { edges { relationType node { type title { romaji english } } } }";
+
+/// MAL sayfa adresinden MAL id'si: "https://myanimelist.net/anime/52991/..." → 52991
+pub fn mal_id_from_link(link: &str) -> Option<i64> {
+    let rest = link.split("myanimelist.net/anime/").nth(1)?;
+    let digits: String = rest.chars().take_while(|c| c.is_ascii_digit()).collect();
+    digits.parse().ok().filter(|n| *n > 0)
+}
+
+/// Her ad tek GraphQL isteğinde takma adla aranır (web `searchForSync`), adlar sırasıyla 5'er sonuç
+pub async fn search_for_sync(names: &[String]) -> Result<Vec<Vec<serde_json::Value>>, AniListError> {
+    if names.is_empty() {
+        return Ok(Vec::new());
+    }
+    let vars: Vec<String> = (0..names.len()).map(|i| format!("$s{i}: String")).collect();
+    let parts: Vec<String> =
+        (0..names.len()).map(|i| format!("a{i}: Page(perPage: 5) {{ media(search: $s{i}, type: ANIME) {{ {SYNC_FIELDS} }} }}")).collect();
+    let q = format!("query ({}) {{ {} }}", vars.join(", "), parts.join("\n"));
+    let variables: serde_json::Map<String, serde_json::Value> =
+        names.iter().enumerate().map(|(i, n)| (format!("s{i}"), serde_json::Value::String(n.clone()))).collect();
+    let data: serde_json::Value = query(&q, serde_json::Value::Object(variables)).await?;
+    Ok((0..names.len())
+        .map(|i| data.get(format!("a{i}")).and_then(|p| p.get("media")).and_then(|m| m.as_array()).cloned().unwrap_or_default())
+        .collect())
+}
+
+/// Tek anime senkronu (web `mediaForSingleSync`): MAL id varsa birebir, yoksa adla arama
+pub async fn media_for_single_sync(name: &str, id_mal: Option<i64>) -> Result<Vec<serde_json::Value>, AniListError> {
+    if let Some(id) = id_mal {
+        let q = format!("query ($idMal: Int) {{ Media(idMal: $idMal, type: ANIME) {{ {SYNC_FIELDS} }} }}");
+        if let Ok(data) = query::<serde_json::Value>(&q, serde_json::json!({ "idMal": id })).await
+            && let Some(m) = data.get("Media").filter(|m| !m.is_null())
+        {
+            return Ok(vec![m.clone()]);
+        }
+    }
+    Ok(search_for_sync(&[name.to_string()]).await?.into_iter().next().unwrap_or_default())
+}
+
+/// MAL id'lerinden AniList'in en büyük kapağı (web `coversByMalIds`)
+pub async fn covers_by_mal_ids(ids: &[i64]) -> Result<std::collections::HashMap<i64, String>, AniListError> {
+    let data: serde_json::Value = query(
+        "query ($ids: [Int]) { Page(perPage: 50) { media(idMal_in: $ids, type: ANIME) { idMal coverImage { extraLarge } } } }",
+        serde_json::json!({ "ids": ids }),
+    )
+    .await?;
+    let mut out = std::collections::HashMap::new();
+    for m in data.pointer("/Page/media").and_then(|m| m.as_array()).cloned().unwrap_or_default() {
+        if let (Some(id), Some(url)) =
+            (m.get("idMal").and_then(|v| v.as_i64()), m.pointer("/coverImage/extraLarge").and_then(|v| v.as_str()))
+        {
+            out.insert(id, url.to_string());
+        }
+    }
+    Ok(out)
+}
+
+/// MAL id'lerinden İngilizce adlar (web `englishTitlesByMalIds`); AniList'te yoksa `None`
+pub async fn english_titles_by_mal_ids(ids: &[i64]) -> Result<std::collections::HashMap<i64, Option<String>>, AniListError> {
+    let data: serde_json::Value = query(
+        "query ($ids: [Int]) { Page(perPage: 50) { media(idMal_in: $ids, type: ANIME) { idMal title { english } } } }",
+        serde_json::json!({ "ids": ids }),
+    )
+    .await?;
+    let mut out = std::collections::HashMap::new();
+    for m in data.pointer("/Page/media").and_then(|m| m.as_array()).cloned().unwrap_or_default() {
+        if let Some(id) = m.get("idMal").and_then(|v| v.as_i64()) {
+            out.insert(id, m.pointer("/title/english").and_then(|v| v.as_str()).map(String::from));
+        }
+    }
+    Ok(out)
+}
+
 /// AniList'te adla arama (web `searchAnime`: sayfa başına 10 sonuç)
 pub async fn search_anime(search: &str, page: u32) -> Result<Vec<AniListHit>, AniListError> {
     let data: SearchData = query(SEARCH_QUERY, serde_json::json!({ "search": search, "page": page, "perPage": 10 })).await?;
@@ -277,6 +356,14 @@ mod tests {
        "coverImage":{"extraLarge":"https://img/x.jpg","large":null,"medium":null},"siteUrl":"https://anilist.co/anime/154587"},
       {"id":1,"idMal":null,"title":{"romaji":null,"english":"Film X","native":null},"episodes":null,"status":"RELEASING",
        "format":"MOVIE","averageScore":null,"genres":[],"coverImage":null,"siteUrl":"https://anilist.co/anime/1"}]}}"#;
+
+    #[test]
+    fn mal_id_comes_from_link() {
+        assert_eq!(mal_id_from_link("https://myanimelist.net/anime/52991/Sousou_no_Frieren"), Some(52991));
+        assert_eq!(mal_id_from_link("https://myanimelist.net/anime/5114"), Some(5114));
+        assert_eq!(mal_id_from_link("https://anilist.co/anime/1"), None);
+        assert_eq!(mal_id_from_link(""), None);
+    }
 
     #[test]
     fn search_results_map_like_web() {

@@ -31,7 +31,7 @@ Kaynak: `frontend/src/app/**` (sayfalar), `frontend/src/components/**`, `fronten
 | Notlar, not içe aktarma | `NotesImportDialog.tsx`, `notesEvents.ts` | Notlar düzenleyicide çok satırlı alan (✅); notlardan içe aktarma: 6 | 4/6 | 🟡 |
 | Toplu içe aktarma (CSV), dışa aktarma (CSV/XLSX) | `BulkImportDialog`, `ExportMenu`, `lib/animeCsv.ts`, `write-excel-file` | Yerel dosya diyaloğu (`rfd`) + Rust CSV/XLSX | 6 | ⬜ |
 | AniList ile anime ekleme (arama) | `Services/anilist.ts` (tarayıcıdan GraphQL) | "Yeni anime" (yönetici): doğrudan AniList araması (`anilist.rs`, en az 3 harf, 400 ms), sonuç forma yazılır (türler Türkçeye çevrilir), `create-anime` | 4 | ✅ |
-| AniList toplu senkron (admin): eksik bilgi, kapak, İngilizce ad | `AnimeServices.syncPending…`, `SyncProgressIndicator.tsx` | Arka plan görevi + ilerleme | 4 | ⬜ |
+| AniList toplu senkron (admin): eksik bilgi, kapak, İngilizce ad | `AnimeServices.syncPending…`, `SyncProgressIndicator.tsx` | Başlıkta senkron düğmesi (çalışırken "durdur"); web ile aynı sıra: serisiz animeler (8'li) → kapak yükseltme → İngilizce adlar, gruplar arası 2 sn, AniList hız sınırında bekleme; sağ altta ilerleme kartı, iş sayfa değişince sürer. Satırda tek anime senkronu (`force`) | 4 | ✅ |
 | Seri ilişkileri / başlık | `lib/seriesTitle.ts`, `lib/anilistDetail.ts` | Aynı mantık Rust'a taşınır | 4 | ⬜ |
 | Kapak rengi çıkarımı | `hooks/useCoverColor.ts` (canvas) | Görsel çözülürken Rust'ta baskın renk | 5 | ⬜ |
 
