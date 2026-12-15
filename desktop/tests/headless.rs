@@ -209,7 +209,10 @@ fn design_system_gallery_shows_component_states() {
     let text = text_of(&doc.inner.borrow());
     for expected in [
         "Bileşenler ve denemeler",
-        "Düğmeler",
+        // Bölüm başlıkları Türkçe kurala göre büyük harfle yazılır (i → İ)
+        "DÜĞMELER",
+        "GİRDİLER",
+        "FİLTRELER",
         "Kaydediliyor",
         "Arşivde ara",
         "0 ya da daha büyük olmalı",
@@ -217,7 +220,7 @@ fn design_system_gallery_shows_component_states() {
         "Puana göre",
         "72 / 100",
         "Temizle",
-        "Tamamlanan",
+        "TAMAMLANAN",
         "Liste yüklenemedi",
         "Tekrar dene",
         "Sonuç yok",
@@ -240,14 +243,44 @@ fn grid_virtualization_renders_only_visible_rows() {
     save_png("izgara.png", &snapshot(&mut doc));
 }
 
+/// Web'deki anime tablosuyla aynı sütunlar, sayfa başına 10 satır, sayfalama satırı
 #[test]
-fn table_virtualization_renders_only_visible_rows() {
+fn anime_table_matches_web_columns_and_pagination() {
     let mut doc = build(demo("table", 240, true));
-    let rows = count_ids(&doc, "row-", 10_000);
-    assert!(rows > 5 && rows <= 40, "çizilen satır: {rows}");
-    let (_, _, _, h) = element_rect(&doc, &first_id(&doc, "row-", 10_000));
-    assert_eq!(h, 44.0);
+    let text = text_of(&doc.inner.borrow());
+    for label in ["KAPAK", "İSİM", "DURUM", "İLERLEME", "BÖLÜM", "PUAN", "FORMAT", "TÜRLER", "İŞLEMLER"] {
+        assert!(text.contains(label), "{label} başlığı yok");
+    }
+    let order: Vec<f32> = ["Cover", "Name", "AnimeStatus", "WatchStatus", "TotalNumberOfEpisodes", "Score", "IsMovie", "Genre", "__button"]
+        .iter()
+        .map(|id| element_rect(&doc, &format!("th-{id}")).0)
+        .collect();
+    assert!(order.windows(2).all(|p| p[0] < p[1]), "başlık sırası: {order:?}");
+    assert_eq!(count_ids(&doc, "arow-", 10_000), 10);
+    let (_, _, _, h) = element_rect(&doc, &first_id(&doc, "arow-", 10_000));
+    assert!(h >= 72.0, "satır yüksekliği {h}");
+    assert!(text.contains("1–10 / 10000 anime"), "sayfalama satırı yok");
+    // Hücre gösterimleri: web'deki çipler ve "Unrated"
+    for t in ["Plan To Watch", "Completed", "Finished", "Currently Airing", "Unrated", "Film", "TV"] {
+        assert!(text.contains(t), "{t} hücresi yok");
+    }
+    assert!(doc.inner.borrow().get_element_by_id("page-first").is_some());
+    assert!(doc.inner.borrow().get_element_by_id("page-last").is_some());
     save_png("tablo.png", &snapshot(&mut doc));
+}
+
+/// Gizli sütunlar ve sayfa başına satır yerel tercihten gelir
+#[test]
+fn anime_table_view_settings_come_from_prefs() {
+    let mut p = demo("table", 240, true);
+    p.prefs.table_rows_per_page = 20;
+    p.prefs.table_hidden_columns = vec!["Genre".into(), "__button".into()];
+    let doc = build(p);
+    assert_eq!(count_ids(&doc, "arow-", 10_000), 20);
+    let inner = doc.inner.borrow();
+    assert!(inner.get_element_by_id("th-Genre").is_none());
+    assert!(inner.get_element_by_id("th-__button").is_none());
+    assert!(inner.get_element_by_id("th-Name").is_some());
 }
 
 #[test]

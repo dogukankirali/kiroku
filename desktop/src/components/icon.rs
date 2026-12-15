@@ -43,6 +43,13 @@ pub enum IconName {
     Trash,
     Edit,
     Folder,
+    ListAdd,
+    Sync,
+    Tv,
+    External,
+    ChevronsLeft,
+    ChevronsRight,
+    Columns,
 }
 
 #[component]
@@ -101,6 +108,17 @@ pub fn Icon(name: IconName, #[props(default = "icon".to_string())] class: String
         IconName::Warning => rsx! { path { d: "M12 4 21 19.5H3z" } path { d: "M12 10v4.5M12 17h.01" } },
         IconName::Trash => rsx! { path { d: "M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13" } },
         IconName::Edit => rsx! { path { d: "M4.5 19.5l1-4.5L15.5 5l3.5 3.5-10 10z" } path { d: "M13 7.5l3.5 3.5" } },
+        IconName::ListAdd => rsx! { path { d: "M4 6h11M4 11h11M4 16h7M17 13v7M13.5 16.5h7" } },
+        IconName::Sync => {
+            rsx! { path { d: "M19.5 9A7.5 7.5 0 0 0 6 6.8L4.5 8.5M4.5 15A7.5 7.5 0 0 0 18 17.2l1.5-1.7" } path { d: "M4.5 4v4.5H9M19.5 20v-4.5H15" } }
+        }
+        IconName::Tv => rsx! { rect { x: "3", y: "6.5", width: "18", height: "12", rx: "2" } path { d: "M8.5 3l3.5 3.5L15.5 3" } },
+        IconName::External => {
+            rsx! { path { d: "M13.5 4.5h6v6M19.5 4.5 11 13" } path { d: "M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10" } }
+        }
+        IconName::ChevronsLeft => rsx! { path { d: "M12 6l-6 6 6 6M18 6l-6 6 6 6" } },
+        IconName::ChevronsRight => rsx! { path { d: "M6 6l6 6-6 6M12 6l6 6-6 6" } },
+        IconName::Columns => rsx! { rect { x: "3.5", y: "4.5", width: "17", height: "15", rx: "2" } path { d: "M9.5 4.5v15M14.5 4.5v15" } },
         IconName::Folder => rsx! { path { d: "M3.5 6.5a2 2 0 0 1 2-2h4l2 2.5h7a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z" } },
     };
     rsx! {

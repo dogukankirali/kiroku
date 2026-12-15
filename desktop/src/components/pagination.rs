@@ -7,13 +7,24 @@ use super::icon::IconName;
 use crate::utils::list::page_buttons;
 
 #[component]
-pub fn Pagination(page: usize, total_pages: usize, on_change: EventHandler<usize>, #[props(default)] disabled: bool) -> Element {
+pub fn Pagination(
+    page: usize,
+    total_pages: usize,
+    on_change: EventHandler<usize>,
+    #[props(default)] disabled: bool,
+    /// İlk/son sayfa düğmeleri (web tablosundaki `showFirstButton`/`showLastButton`)
+    #[props(default)]
+    first_last: bool,
+) -> Element {
     if total_pages <= 1 {
         return rsx! {};
     }
     let page = page.clamp(1, total_pages);
     rsx! {
         nav { class: "pagination", aria_label: "Sayfalar",
+            if first_last {
+                IconButton { icon: IconName::ChevronsLeft, label: "İlk sayfa", disabled: disabled || page == 1, id: "page-first", onclick: move |_| on_change.call(1) }
+            }
             IconButton { icon: IconName::ChevronLeft, label: "Önceki sayfa", disabled: disabled || page == 1, id: "page-prev", onclick: move |_| on_change.call(page - 1) }
             for (n, b) in page_buttons(page, total_pages).into_iter().enumerate() {
                 match b {
@@ -32,6 +43,9 @@ pub fn Pagination(page: usize, total_pages: usize, on_change: EventHandler<usize
                 }
             }
             IconButton { icon: IconName::ChevronRight, label: "Sonraki sayfa", disabled: disabled || page == total_pages, id: "page-next", onclick: move |_| on_change.call(page + 1) }
+            if first_last {
+                IconButton { icon: IconName::ChevronsRight, label: "Son sayfa", disabled: disabled || page == total_pages, id: "page-last", onclick: move |_| on_change.call(total_pages) }
+            }
         }
     }
 }

@@ -82,7 +82,7 @@ pub fn TextField(
     let empty = value.is_empty();
     rsx! {
         label { class: "{class}",
-            span { class: "t-label faint", "{label}" }
+            span { class: "t-label faint", "{crate::utils::text::tr_upper(&label)}" }
             div { class: "textfield-box",
                 div { class: "field-wrap",
                     if empty && !placeholder.is_empty() {

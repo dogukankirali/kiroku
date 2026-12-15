@@ -18,7 +18,7 @@ Kaynak: `frontend/src/app/**` (sayfalar), `frontend/src/components/**`, `fronten
 
 | Özellik | Web'de | Masaüstü | Faz |
 | --- | --- | --- | --- |
-| Grid + tablo görünümü, ızgara boyutu | `app/anime/page.tsx`, `AnimeGrid.tsx`, `CollapsibleTableV2/*`; görünüm `localStorage` | Sanallaştırılmış ızgara (prototipte doğrulandı) + sanallaştırılmış tablo | 4 |
+| Grid + tablo görünümü, ızgara boyutu | `app/anime/page.tsx`, `AnimeGrid.tsx`, `CollapsibleTableV2/*`; görünüm `localStorage` | Sanallaştırılmış ızgara (prototipte doğrulandı) + `AnimeTable` (Faz 2'de web ile birebir: aynı 9 sütun ve sıra, hücre gösterimleri, açılır satır paneli, kapak önizlemesi, başlıktan sıralama, sütun taşıma ve genişlik, sayfa başına 10/20/50/100, gizli sütunlar, tür çipine tıklayınca filtre, ilk/son sayfa). Sayfaya bağlanması ve sunucu isteği Faz 4 | 4 |
 | Sonsuz kaydırma / sayfalama | `get-anime-table` `page/count` | Sayfa sayfa yükleme + sanal pencere | 4 |
 | Arama, filtre (tür, format, durum, puan, bölüm, seri), sıralama | `TableFilters/*`; filtreler sunucuda (`filterArray`) | Aynı `filterArray` sözleşmesi | 4 |
 | Sütun gizleme / satır sayısı | `TableViewSettings.tsx`, `localStorage` | Yerel tercih | 4 |

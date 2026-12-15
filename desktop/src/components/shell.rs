@@ -64,7 +64,7 @@ pub fn Sidebar(
             }
             for section in NAV {
                 if !collapsed {
-                    div { key: "{section.title}", class: "nav-section t-label", "{section.title}" }
+                    div { key: "{section.title}", class: "nav-section t-label", "{crate::utils::text::tr_upper(section.title)}" }
                 } else {
                     div { key: "{section.title}", class: "nav-section-rule" }
                 }
@@ -111,7 +111,7 @@ pub fn TopBar(
                 IconButton { icon: IconName::Forward, label: "İleri (Alt+→)", disabled: !can_forward, id: "nav-forward", onclick: move |_| on_forward.call(()) }
             }
             div { class: "topbar-title",
-                div { class: "t-label faint", "{route.section()}" }
+                div { class: "t-label faint", "{crate::utils::text::tr_upper(route.section())}" }
                 div { class: "t-title ellipsis", id: "page-title", "{route.label()}" }
             }
             div { class: "grow" }

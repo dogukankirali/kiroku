@@ -6,7 +6,7 @@
 
 use base64::Engine as _;
 
-use crate::models::{MediaItem, WatchState};
+use crate::models::{Anime, MediaItem, WatchState};
 
 const TITLES: &[(&str, &str)] = &[
     ("Kaze no Kioku", "Memory of the Wind"),
@@ -82,6 +82,69 @@ pub fn sample_items(count: usize) -> Vec<MediaItem> {
         .collect()
 }
 
+const AIR_STATUS: &[&str] = &["Finished", "Finished", "Currently Airing", "Finished", "Not yet aired"];
+const SERIES: &[&str] = &["", "", "Kaze Serisi", "", "Tsuki Monogatari", ""];
+
+/// Tablo denemesi için web'in `get-anime-table` yanıtıyla aynı biçimde sentetik anime kayıtları.
+/// Bütün hücre durumları görünsün diye karışık: izlenecek (P rozeti), tamamlanmış, yarıda,
+/// bölüm sayısı bilinmeyen, puansız (-1), film/TV, yayında olan ve sıradaki bölümü belli olan.
+pub fn sample_anime(count: usize) -> Vec<Anime> {
+    let posters: Vec<String> = (0..POSTER_PALETTES.len()).map(poster_data_uri).collect();
+    (0..count)
+        .map(|i| {
+            let (title, english) = TITLES[i % TITLES.len()];
+            let season = i / TITLES.len();
+            let is_movie = i % 9 == 4;
+            let total = if is_movie { 1 } else { [12, 13, 24, 26, 0, 10, 48][i % 7] };
+            let plan = (i + i / TITLES.len()) % 6 == 2;
+            let watched = match i % 5 {
+                _ if plan => 0,
+                0 => total,
+                1 => (total / 2).max(1),
+                2 => 0,
+                3 => total.min(3),
+                _ => total,
+            };
+            let status = AIR_STATUS[i % AIR_STATUS.len()];
+            let airing = status == "Currently Airing";
+            let series = SERIES[i % SERIES.len()];
+            let genres: Vec<&str> = (0..(2 + i % 4)).map(|k| GENRES[(i + k * 3) % GENRES.len()]).collect();
+            Anime {
+                id: i as i64 + 1,
+                name: if season == 0 { title.to_string() } else { format!("{title} {}", season + 1) },
+                english_name: if i % 4 == 3 { String::new() } else { english.to_string() },
+                anime_status: status.to_string(),
+                watch_status: watched,
+                total_episodes: total,
+                is_movie,
+                genre: genres.join(", "),
+                score: if plan || i % 11 == 7 { -1.0 } else { (35 + (i * 37) % 66) as f64 },
+                mal_score: 6.5 + ((i * 13) % 30) as f64 / 10.0,
+                notes: if i % 7 == 1 { "Örnek not: ikinci yarısı çok daha iyi.".to_string() } else { String::new() },
+                anime_link: if i % 3 == 0 { "https://example.com/izle".to_string() } else { String::new() },
+                mal_anime_link: format!("https://myanimelist.net/anime/{}", 1000 + i),
+                cover: posters[i % posters.len()].clone(),
+                series: if series.is_empty() { 0 } else { 1 + (i % SERIES.len()) as i64 },
+                series_name: series.to_string(),
+                plan_to_watch: plan,
+                in_my_list: !plan,
+                anilist_id: 2000 + i as i64,
+                next_episode: if airing { (watched + 1).max(1) } else { 0 },
+                next_episode_at: if airing { format!("2026-12-{:02}T15:00:00Z", 16 + i % 12) } else { String::new() },
+                aired_episodes: if airing { watched + 1 } else { 0 },
+                started_at: if watched > 0 { format!("2025-{:02}-{:02}", 1 + i % 12, 1 + i % 28) } else { String::new() },
+                finished_at: if watched > 0 && watched == total {
+                    if i % 10 == 0 { "2000-01-01".to_string() } else { format!("2025-{:02}-15", 1 + i % 12) }
+                } else {
+                    String::new()
+                },
+                wait_list: false,
+                start_date: (1998 + (i * 3) % 28).to_string(),
+            }
+        })
+        .collect()
+}
+
 /// 160×240 dikey degrade + ince yatay çizgili bir PNG'yi `data:` adresi olarak döndürür.
 pub fn poster_data_uri(index: usize) -> String {
     let png = poster_png(index);
@@ -131,6 +194,19 @@ mod tests {
         assert!(items.iter().all(|i| i.watched <= i.episodes));
         // Aynı adlar sezon numarasıyla ayrışır
         assert_eq!(items[TITLES.len()].title, format!("{} 2", TITLES[0].0));
+    }
+
+    #[test]
+    fn sample_anime_covers_every_cell_state() {
+        use crate::utils::anime::{EpisodeCell, episode_cell};
+        let rows = sample_anime(60);
+        assert!(rows.iter().any(|a| episode_cell(a) == EpisodeCell::PlanToWatch));
+        assert!(rows.iter().any(|a| episode_cell(a) == EpisodeCell::Completed));
+        assert!(rows.iter().any(|a| matches!(episode_cell(a), EpisodeCell::Progress { total, .. } if total > 0)));
+        assert!(rows.iter().any(|a| a.total_episodes == 0));
+        assert!(rows.iter().any(|a| a.score == -1.0));
+        assert!(rows.iter().any(|a| a.is_movie));
+        assert!(rows.iter().any(|a| a.anime_status == "Currently Airing" && !a.next_episode_at.is_empty()));
     }
 
     #[test]

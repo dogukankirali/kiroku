@@ -38,7 +38,8 @@ Dosyalar (Windows): tercihler `%APPDATA%\Kiroku\Kiroku\config\prefs.json`, logla
 | `Ctrl B` | Kenar çubuğunu daralt/aç |
 | `Alt ←` / `Alt →`, farenin geri/ileri tuşları | Geri / ileri |
 | `Alt 1…9` | Kenar çubuğundaki sayfalar |
-| `←/→/↑/↓`, `PageUp/PageDown`, `Ctrl Home/End` | Izgarada/tabloda seçim |
+| `←/→/↑/↓`, `PageUp/PageDown`, `Ctrl Home/End` | Izgarada seçim |
+| `↑/↓`, `Enter`/`Boşluk`, `→/←` | Tabloda satır seçimi, satırı aç/kapat |
 | `Enter` / çift tık | Ayrıntı |
 | `Shift F10`, Menü tuşu, sağ tık | Bağlam menüsü |
 | `Alt ↑/↓` | Sıralanabilir listede taşı |
@@ -54,6 +55,7 @@ Dosyalar (Windows): tercihler `%APPDATA%\Kiroku\Kiroku\config\prefs.json`, logla
 cargo test                                                   # birim + headless yerleşim/çizim/animasyon
 cargo test --release --test headless -- --nocapture perf     # performans sayıları
 DISPLAY=:99 scripts/e2e-linux.sh target/debug/kiroku-desktop /tmp/e2e   # Linux: Xvfb + xdotool ile gerçek pencere, 20 adım
+DISPLAY=:99 scripts/e2e-table-linux.sh target/debug/kiroku-desktop /tmp/e2e-table  # Anime tablosu: önizleme, açılır satır, sıralama, sütun taşıma/genişlik, görünüm ayarları, sayfalama, klavye
 ```
 
 Headless testler ekran görüntülerini `target/tmp/screenshots/` altına yazar. CI: `.github/workflows/desktop.yml` (Windows runner: fmt, clippy, test, GPU+CPU .exe, WebView denetimi; exe'ler iş artefaktı olarak indirilebilir).

@@ -32,7 +32,7 @@ pub struct Anime {
     /// Virgül + boşlukla ayrılmış türler: "Action, Drama"
     #[serde(rename = "Genre")]
     pub genre: String,
-    /// Kullanıcının puanı, 0-10 (ondalıklı olabilir); 0 = puanlanmamış
+    /// Kullanıcının puanı, 0–100 (web tablosu ve ayrıntı paneli "/ 100" gösterir); -1 = "Unrated"
     #[serde(rename = "Score")]
     pub score: f64,
     #[serde(rename = "MALScore")]

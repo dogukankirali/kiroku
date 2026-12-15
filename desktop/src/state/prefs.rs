@@ -24,6 +24,10 @@ pub struct LocalPrefs {
     pub last_route: Route,
     /// Animasyonları kapat (erişilebilirlik)
     pub reduce_motion: bool,
+    /// Anime tablosu: sayfa başına satır (web'de `localStorage.tableRowsPerPage`)
+    pub table_rows_per_page: usize,
+    /// Anime tablosu: gizlenen sütunların kimlikleri (web'de `localStorage.tableHiddenColumns`)
+    pub table_hidden_columns: Vec<String>,
 }
 
 impl Default for LocalPrefs {
@@ -36,6 +40,8 @@ impl Default for LocalPrefs {
             sidebar_collapsed: false,
             last_route: Route::Home,
             reduce_motion: false,
+            table_rows_per_page: 10,
+            table_hidden_columns: Vec::new(),
         }
     }
 }
@@ -88,6 +94,9 @@ impl LocalPrefs {
         }
         self.window_width = self.window_width.clamp(MIN_WINDOW.0, 7680.0);
         self.window_height = self.window_height.clamp(MIN_WINDOW.1, 4320.0);
+        if !crate::components::table::ROWS_PER_PAGE_OPTIONS.contains(&self.table_rows_per_page) {
+            self.table_rows_per_page = d.table_rows_per_page;
+        }
         if self.last_route == Route::DesignSystem {
             self.last_route = Route::Home;
         }
@@ -131,6 +140,14 @@ mod tests {
         let p = LocalPrefs::load(&path);
         assert!(p.sidebar_collapsed);
         assert_eq!(p.window_width, 1360.0);
+    }
+
+    #[test]
+    fn sanitizes_table_rows_per_page() {
+        let p = LocalPrefs { table_rows_per_page: 7, ..Default::default() }.sanitized();
+        assert_eq!(p.table_rows_per_page, 10);
+        let p = LocalPrefs { table_rows_per_page: 50, ..Default::default() }.sanitized();
+        assert_eq!(p.table_rows_per_page, 50);
     }
 
     #[test]

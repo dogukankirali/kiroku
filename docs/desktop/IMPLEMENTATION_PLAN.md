@@ -28,7 +28,7 @@ Kural (Doğukan): özellikler ve davranış web'le birebir, görünüm masaüst�
 - [x] Kabuk: kenar çubuğu (daraltılabilir, ipuçlu), üst çubuk, ileri/geri geçmişi (Alt+←/→, farenin geri/ileri tuşları), Alt+1…9, Ctrl+K, Ctrl+B
 - [x] `tracing` loglama: konsol + günlük dönen dosya (`%LOCALAPPDATA%\Kiroku\Kiroku\data\logs`, 7 gün), gizli değer maskeleme, panik kancası, `AppError`
 - [x] Yerel tercihler (`%APPDATA%\Kiroku\Kiroku\config\prefs.json`): pencere boyutu/büyütülmüş, kenar çubuğu, son sayfa, hareketi azalt; bozuk dosya yedeklenir
-- [x] Denemeler: CSS `@keyframes` ve `transition` çalışıyor (headless testle zamana göre ölçüldü), 10 000 satırlı sanal tablo, fare ile sürükle-bırak sıralama + Alt+↑/↓
+- [x] Denemeler: CSS `@keyframes` ve `transition` çalışıyor (headless testle zamana göre ölçüldü), web'deki anime tablosunun birebir karşılığı (`AnimeTable`, Doğukan'ın Windows denemesindeki "sütun eksikleri ve gösterim farklılıkları" geri bildirimiyle), fare ile sürükle-bırak sıralama + Alt+↑/↓
 - [x] Testler: 37 birim + 10 headless test, Linux'ta gerçek pencerede 20 adımlı e2e (`scripts/e2e-linux.sh`)
 - [x] CI: `.github/workflows/desktop.yml` (Windows runner: fmt, clippy, test, GPU+CPU sürüm derlemesi, WebView denetimi, exe'ler artefakt). `ci.yml` değişmedi.
 - [ ] Font paketleme: Inter yerine sistem fontları (Segoe UI Variable) kullanılıyor; lisanslı bir font gömme kararı Faz 8'e kaldı

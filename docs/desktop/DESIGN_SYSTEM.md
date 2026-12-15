@@ -40,7 +40,7 @@ Bundled font Faz 2'de seçilecek (lisans: OFL). Aday: **Inter** (UI, sayılar i�
 
 ## Boşluk, köşe, ölçüler
 
-4 px ızgarası: `--space-1..6` = 4, 8, 12, 16, 24, 32. Köşe: 6 (menü öğesi), 10 (kart, girdi, düğme), 14 (modal). Kenar çubuğu 232 / 72 px (daraltılmış). Üst çubuk 68 px. Kart 160×300, afiş 160×240 (2:3). Izgara: sütun 160, aralık 18 yatay / 24 dikey. Tablo satırı 44 px. Sanallaştırma bu sabit ölçülere dayanır: değerler tek yerde, `theme/tokens.rs::layout` içinde; ızgara ve tablo CSS'i (`components/media.rs::css()`, `table.rs::css()`) bu sabitlerden üretilir, elle iki yerde tutulmaz. Renkler `tokens.rs` ve `base.css`'te aynı adla durur, `css_variables_match_tokens` testi eşleşmeyi korur.
+4 px ızgarası: `--space-1..6` = 4, 8, 12, 16, 24, 32. Köşe: 6 (menü öğesi), 10 (kart, girdi, düğme), 14 (modal). Kenar çubuğu 232 / 72 px (daraltılmış). Üst çubuk 68 px. Kart 160×300, afiş 160×240 (2:3). Izgara: sütun 160, aralık 18 yatay / 24 dikey. Anime tablosu satırı en az 72 px (web ile aynı: 56 px kapak + dolgu). Sanallaştırma bu sabit ölçülere dayanır: değerler tek yerde, `theme/tokens.rs::layout` içinde; ızgara ve tablo CSS'i (`components/media.rs::css()`, `table.rs::css()`) bu sabitlerden üretilir, elle iki yerde tutulmaz. Renkler `tokens.rs` ve `base.css`'te aynı adla durur, `css_variables_match_tokens` testi eşleşmeyi korur.
 
 ## İkonlar
 
@@ -73,13 +73,17 @@ Hepsi Faz 2'de yazıldı; "Tasarım sistemi" sayfasında (kenar çubuğunun alt�
 | StatusBadge, UserAvatar, StatCard | `components/badge.rs` | 5 izleme durumu rengi; baş harf ya da görsel; ilerleme çubuklu sayaç |
 | SettingsPanel, SettingsRow, Toggle | `components/settings.rs` | Anahtar: açık/kapalı/devre dışı, geçişli |
 | MediaPoster, MediaMetadata, MediaCard, MediaGrid | `components/media.rs` | Sanal ızgara, yön tuşları + PageUp/Down + Ctrl+Home/End, seçimi görünür tutan kaydırma |
-| MediaTable | `components/table.rs` | Sanal satırlar, sütuna göre sıralama, ↑/↓, Enter |
+| AnimeTable | `components/table.rs` | Web'deki `/anime` tablosunun birebir karşılığı: Kapak, İsim, Durum, İlerleme, Bölüm, Puan, Format, Türler, İşlemler; başlığa tıklayıp sıralama, başlığı sürükleyip sütun taşıma, tutamaçla genişlik, açılır satır, kapak önizlemesi, sayfalama (10/20/50/100), ↑/↓ + Enter |
+| AnimeDetailPanel | `components/anime_panel.rs` | Açılan satırdaki özet (web `AnimeDetailPanel`) |
+| TableViewSettings | `components/table.rs` | Sayfa başına satır ve görünen sütunlar (en az 2), yerel tercihte saklanır |
+| GenreChips | `components/table.rs` | Türkçe tür adı, web ile aynı renk karması, ilk N + "+N" |
 | LoadingSkeleton (CardSkeleton, RowSkeleton), EmptyState, ErrorState | `components/feedback.rs` | Gerçek ölçüde iskelet; eylemli boş durum; yeniden dene |
 | SortableList | `components/sortable.rs` | Fareyle sürükle (canlı yer açma), Alt+↑/↓ |
 
 Kurallar:
 
 - Bileşenler ham renk yazmaz, `var(--…)` kullanır. Sınıf adları bileşen önekiyle yazılır: Faz 2'de rozetin `overlay` sınıfı modalın `.overlay` kuralıyla çakışıp tam ekran oldu; bu yüzden genel adlar (`overlay`, `active`…) yalnızca kendi bileşeniyle birlikte seçicide kullanılır.
+- Büyük harfle gösterilen etiketler (`t-label`, tablo başlıkları) `utils::text::tr_upper` ile yazılır: CSS `text-transform` dil bilmediği için "Filtreler"i "FILTRELER" yapıyor (Türkçe büyük harf: i → İ, ı → I).
 - Kaydırma kabının çevresindeki sabit parçalar (kenar çubuğu, üst çubuk, sayfa başlığı, araç çubuğu, tablo başlığı, modal başlık/altlığı) `position: relative; z-index: 2` taşır; neden: RENDERER_EVALUATION L12.
 - Etkileşimli öğeler `user-select: none` (sürüklerken metin seçilmesin), dekoratif katmanlar `pointer-events: none`.
 
@@ -93,7 +97,9 @@ Faz 2, headless (Vello CPU, `cargo test` üretir):
 
 ![Tasarım sistemi](img/faz2-headless-tasarim-sistemi.png)
 ![Sanal kart ızgarası](img/faz2-headless-izgara.png)
-![Sanal tablo, 10 000 satır](img/faz2-headless-tablo.png)
+![Anime tablosu, web ile aynı sütunlar](img/faz2-pencere-tablo.png)
+
+![Açılmış satır](img/faz2-pencere-tablo-acik.png)
 ![Ayarlar, daraltılmış kenar çubuğu](img/faz2-headless-ayarlar-dar.png)
 ![API'ye bağlanmamış sayfanın durumu](img/faz2-headless-ana-sayfa.png)
 

@@ -4,9 +4,11 @@
 
 use dioxus::prelude::*;
 
+use crate::components::table;
 use crate::components::*;
 use crate::fixtures;
-use crate::models::{MediaItem, WatchState};
+use crate::models::{Anime, MediaItem, WatchState};
+use crate::state::prefs::LocalPrefs;
 use crate::state::ui::use_ui;
 use crate::utils::list::move_item;
 
@@ -98,7 +100,7 @@ pub fn DesignSystemPage() -> Element {
 fn Section(#[props(into)] title: String, children: Element) -> Element {
     rsx! {
         section { class: "ds-section",
-            div { class: "t-label faint ds-section-title", "{title}" }
+            div { class: "t-label faint ds-section-title", "{crate::utils::text::tr_upper(&title)}" }
             div { class: "ds-row", {children} }
         }
     }
@@ -403,31 +405,182 @@ fn DetailModal(item: MediaItem, on_close: EventHandler<()>) -> Element {
     }
 }
 
+/// Anime tablosu denemesi: web'deki `/anime` tablo görünümüyle aynı sütunlar ve davranış.
+/// Sayfalama, sıralama, tür filtresi ve arama burada örnek veri üzerinde istemcide yapılır;
+/// gerçek sayfada (Faz 4) aynı parametreler `get-anime-table` isteğine gider.
 #[component]
 fn TableDemo(count: usize) -> Element {
-    let items = use_signal(move || fixtures::sample_items(count));
-    let mut sort = use_signal(|| TableSort { column: TableColumn::Title, descending: false });
-    let mut selected = use_signal(|| None::<i64>);
-    let mut rendered = use_signal(|| 0usize);
-    let ui = use_ui();
-    let rows = use_memo(move || {
+    let mut ui = use_ui();
+    let mut prefs = use_context::<Signal<LocalPrefs>>();
+    let mut items = use_signal(move || fixtures::sample_anime(count));
+    let mut order = use_signal(|| AnimeColumn::ALL.to_vec());
+    let mut sort = use_signal(AnimeSort::default);
+    let mut page = use_signal(|| 1usize);
+    let mut genres = use_signal(Vec::<String>::new);
+    let mut show_view = use_signal(|| false);
+    let mut loading = use_signal(|| false);
+    let mut syncing = use_signal(|| None::<i64>);
+    let mut editing = use_signal(|| None::<Anime>);
+    let mut deleting = use_signal(|| None::<i64>);
+    let mut detail = use_signal(|| None::<i64>);
+
+    let hidden = prefs.read().table_hidden_columns.clone();
+    let rpp = prefs.read().table_rows_per_page;
+    let filtered = use_memo(move || {
         let q = ui.search_query.read().trim().to_lowercase();
-        let mut v: Vec<MediaItem> = items.read().iter().filter(|i| q.is_empty() || i.title.to_lowercase().contains(&q)).cloned().collect();
-        table::sort_rows(&mut v, sort());
+        let g = genres();
+        let mut v: Vec<Anime> = items
+            .read()
+            .iter()
+            .filter(|a| q.is_empty() || a.name.to_lowercase().contains(&q) || a.english_name.to_lowercase().contains(&q))
+            .filter(|a| g.iter().all(|want| a.genres().contains(&want.as_str())))
+            .cloned()
+            .collect();
+        table::sort_anime(&mut v, sort());
         v
     });
+    // Filtre ya da arama değişince ilk sayfaya dön (web: filtre değişince setPage(1))
+    let filter_key = (ui.search_query.read().clone(), genres());
+    use_effect(use_reactive!(|filter_key| {
+        let _ = filter_key;
+        page.set(1);
+    }));
+    let total = filtered.read().len();
+    let pages = table::page_count(total, rpp).max(1);
+    let current = page().min(pages);
+    let rows: Vec<Anime> = filtered.read().iter().skip((current - 1) * rpp).take(rpp).cloned().collect();
+    let visible = table::visible_columns(&order(), &hidden);
+    let hidden_for_merge = hidden.clone();
+    let detail_item = detail().and_then(|id| items.read().iter().find(|a| a.id == id).cloned());
+
     rsx! {
         div { class: "toolbar",
-            span { class: "toolbar-count", "{rows.read().len()} örnek satır · çizilen: " span { id: "table-rendered", "{rendered}" } }
+            span { class: "toolbar-count", id: "table-count", "{total} örnek anime" }
+            for g in genres() {
+                FilterChip {
+                    key: "{g}",
+                    label: format!("Tür: {}", crate::utils::genres::genre_label(&g)),
+                    selected: true,
+                    on_toggle: move |_| genres.write().retain(|x| *x != g),
+                }
+            }
+            div { class: "grow" }
+            FilterChip { id: "chip-loading", label: "Yükleniyor durumu", selected: loading(), on_toggle: move |_| loading.toggle() }
+            Button { label: "Tablo görünümü", id: "btn-view", icon: IconName::Columns, onclick: move |_| show_view.toggle() }
         }
-        MediaTable {
-            items: rows(),
+        if show_view() {
+            TableViewSettings {
+                columns: order(),
+                hidden: hidden.clone(),
+                on_hidden: move |h: Vec<String>| prefs.write().table_hidden_columns = h,
+                rows_per_page: rpp,
+                on_rows_per_page: move |n| { prefs.write().table_rows_per_page = n; page.set(1); },
+            }
+        }
+        AnimeTable {
+            rows,
+            total,
+            page: current,
+            rows_per_page: rpp,
+            on_page: move |p| page.set(p),
+            loading: loading(),
+            columns: visible,
+            on_columns: move |next: Vec<AnimeColumn>| {
+                let merged = table::merge_order(&next, &order(), &hidden_for_merge);
+                order.set(merged);
+            },
             sort: sort(),
             on_sort: move |s| sort.set(s),
-            selected: selected(),
-            on_select: move |id| selected.set(Some(id)),
-            on_open: |_| {},
-            on_rendered: move |n| rendered.set(n),
+            access: ActionAccess { logged_in: true, admin: true, syncing: syncing() },
+            on_action: move |(action, id): (AnimeAction, i64)| match action {
+                AnimeAction::AddToWatchlist => {
+                    if let Some(a) = items.write().iter_mut().find(|a| a.id == id) { a.plan_to_watch = true; }
+                    ui.success("Watchlist'e eklendi (örnek kayıt)");
+                }
+                AnimeAction::Edit => editing.set(items.read().iter().find(|a| a.id == id).cloned()),
+                AnimeAction::Sync => {
+                    syncing.set(Some(id));
+                    spawn(async move {
+                        crate::utils::time::sleep_ms(900).await;
+                        syncing.set(None);
+                        ui.info("Örnek kayıt: AniList senkronu gerçek sayfada (Faz 4) yapılır");
+                    });
+                }
+                AnimeAction::Delete => deleting.set(Some(id)),
+            },
+            on_genre: move |g: String| {
+                let mut v = genres.write();
+                if let Some(p) = v.iter().position(|x| *x == g) { v.remove(p); } else { v.push(g); }
+            },
+            on_open: move |id| detail.set(Some(id)),
+        }
+        if let Some(a) = editing() {
+            EditAnimeModal {
+                anime: a,
+                on_close: move |_| editing.set(None),
+                on_save: move |a: Anime| {
+                    if let Some(x) = items.write().iter_mut().find(|x| x.id == a.id) { *x = a; }
+                    editing.set(None);
+                    ui.success("Anime güncellendi (örnek kayıt)");
+                },
+            }
+        }
+        if let Some(id) = deleting() {
+            ConfirmationDialog {
+                title: "Anime silinsin mi?",
+                message: "Örnek kayıt listeden kaldırılır; sunucuya hiçbir şey gönderilmez.",
+                confirm_label: "Sil",
+                destructive: true,
+                on_confirm: move |_| {
+                    items.write().retain(|a| a.id != id);
+                    deleting.set(None);
+                    ui.success("Anime silindi (örnek kayıt)");
+                },
+                on_cancel: move |_| deleting.set(None),
+            }
+        }
+        if let Some(a) = detail_item {
+            Modal { title: a.name.clone(), id: "anime-detail", size: ModalSize::Large, on_close: move |_| detail.set(None),
+                footer: rsx! { Button { label: "Kapat", onclick: move |_| detail.set(None) } },
+                AnimeDetailPanel { anime: a.clone(), cover_origin: String::new(), on_open: |_| {}, on_genre: |_| {} }
+                span { class: "t-meta faint", "Anime detay sayfası Faz 4'te; burada aynı özet gösteriliyor." }
+            }
+        }
+    }
+}
+
+/// Puan ve izlenen bölüm düzenleme (örnek kayıt üzerinde)
+#[component]
+fn EditAnimeModal(anime: Anime, on_close: EventHandler<()>, on_save: EventHandler<Anime>) -> Element {
+    let initial = anime.clone();
+    let mut score = use_signal(move || initial.score.max(0.0).round() as u32);
+    let mut watched = use_signal(move || anime.watch_status.max(0).to_string());
+    let a = anime.clone();
+    let parsed = watched().trim().parse::<i64>();
+    let error = match parsed {
+        Ok(n) if n < 0 => Some("0 ya da daha büyük olmalı".to_string()),
+        Ok(n) if a.total_episodes > 0 && n > a.total_episodes => Some(format!("En fazla {}", a.total_episodes)),
+        Ok(_) => None,
+        Err(_) => Some("Sayı olmalı".to_string()),
+    };
+    let can_save = error.is_none();
+    rsx! {
+        Modal { title: format!("{} · düzenle", a.name), id: "edit-modal", on_close,
+            footer: rsx! {
+                Button { label: "İptal", onclick: move |_| on_close.call(()) }
+                Button { label: "Kaydet", id: "edit-save", variant: ButtonVariant::Primary, disabled: !can_save,
+                    onclick: move |_| {
+                        let mut next = a.clone();
+                        next.score = score() as f64;
+                        next.watch_status = watched().trim().parse().unwrap_or(next.watch_status);
+                        on_save.call(next);
+                    },
+                }
+            },
+            div { class: "col gap-4",
+                div { class: "col gap-2", span { class: "t-label faint", "Puan" } RatingControl { value: score(), on_change: move |v| score.set(v) } }
+                TextField { label: "İzlenen bölüm", value: watched(), on_input: move |v| watched.set(v), error }
+            }
         }
     }
 }

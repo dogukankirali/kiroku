@@ -70,7 +70,7 @@ Kanıtlar: `cargo test` (12 test: modeller, sabit veri, sanal pencere hesabı, h
 | 240 kayıt, sanallaştırma kapalı | 3 587 | 75 ms | 8 ms | 4,7 ms |
 | 1500 kayıt, sanallaştırma kapalı | 21 025 | 347 ms | 10 ms | 34 ms |
 
-Yorum: Sanallaştırma ile düğüm sayısı arşiv boyutundan bağımsız. Sanallaştırmasız 1500 kart yeniden yerleşimde 34 ms (60 fps bütçesinin iki katı) → büyük listelerde sanallaştırma zorunlu; tablo görünümü de sanallaştırılmalı. Ölçüm: `cargo test --release --test headless -- --nocapture perf`. GPU kare süresi ve bellek: Windows'ta `--features perf-log` ile ölçülecek.
+Yorum: Sanallaştırma ile düğüm sayısı arşiv boyutundan bağımsız. Sanallaştırmasız 1500 kart yeniden yerleşimde 34 ms (60 fps bütçesinin iki katı) → büyük listelerde sanallaştırma zorunlu. Tablo görünümü web'deki gibi sunucu tarafında sayfalı (sayfa başına en fazla 100 satır), bu yüzden sanallaştırma gerekmiyor. Ölçüm: `cargo test --release --test headless -- --nocapture perf`. GPU kare süresi ve bellek: Windows'ta `--features perf-log` ile ölçülecek.
 
 Faz 2 kabuğuyla (kenar çubuğu, üst çubuk, sayfa başlığı, sekmeler, araç çubuğu dahil; Tasarım sistemi → Kart ızgarası), aynı makine:
 
@@ -81,7 +81,7 @@ Faz 2 kabuğuyla (kenar çubuğu, üst çubuk, sayfa başlığı, sekmeler, ara�
 | 240 kayıt, sanal değil | 3 649 | 87 ms | 8 ms | 1,7 ms |
 | 1500 kayıt, sanal değil | 21 087 | 431 ms | 8 ms | 9,4 ms |
 
-İlk kurulum Faz 1'den uzun çünkü 5000 örnek afişin (PNG data URI) üretimi ve sıralaması da bu süreye giriyor; gerçek veride afişler ağdan gelecek. Yeniden yerleşim süreleri düştü. 10 000 satırlı sanal tabloda 21 satır çiziliyor.
+İlk kurulum Faz 1'den uzun çünkü 5000 örnek afişin (PNG data URI) üretimi ve sıralaması da bu süreye giriyor; gerçek veride afişler ağdan gelecek. Yeniden yerleşim süreleri düştü. Anime tablosu web gibi sayfalı (en fazla 100 satır), bu yüzden sanallaştırılmıyor; 10 000 örnek kayıtta bir sayfa çiziliyor.
 
 ## 4. Bulunan sınırlamalar ve geçici çözümler
 

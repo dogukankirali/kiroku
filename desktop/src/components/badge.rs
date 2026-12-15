@@ -45,7 +45,7 @@ pub fn StatCard(
 ) -> Element {
     rsx! {
         div { class: "stat-card",
-            div { class: "t-label faint", "{label}" }
+            div { class: "t-label faint", "{crate::utils::text::tr_upper(&label)}" }
             div { class: "t-number", "{value}" }
             if !detail.is_empty() {
                 div { class: "t-meta muted", "{detail}" }

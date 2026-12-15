@@ -61,7 +61,8 @@ pub mod layout {
     pub const CARD_HEIGHT: f64 = 300.0;
     pub const GRID_COLUMN_GAP: f64 = 18.0;
     pub const GRID_ROW_GAP: f64 = 24.0;
-    pub const TABLE_ROW_HEIGHT: f64 = 44.0;
+    /// Anime tablosu satırı: kapak 56 px + 2×8 px dolgu (web ile aynı)
+    pub const TABLE_ROW_HEIGHT: f64 = 72.0;
 }
 
 /// Yazı ölçeği: (boyut px, ağırlık, satır yüksekliği)

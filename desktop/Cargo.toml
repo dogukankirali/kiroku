@@ -45,6 +45,10 @@ tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
 tracing-appender = "0.2"
 png = "0.18"
 base64 = "0.22"
+# Sistem tarayıcısında bağlantı açmak için (Blitz zaten aynı sürümü kullanıyor; WebView değil)
+webbrowser = "1"
+# Yerel saat dilimi (sıradaki bölüm saati web gibi kullanıcının saatinde gösterilir)
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
 
 [dev-dependencies]
 # Headless testler: aynı Dioxus bileşen ağacı pencere açmadan Blitz ile yerleşimlenir ve CPU'da PNG'ye çizilir.

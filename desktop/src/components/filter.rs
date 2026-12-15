@@ -50,7 +50,7 @@ pub fn FilterPanel(
         section { class: "filter-panel", aria_label: "{title}",
             div { class: "filter-panel-head",
                 Icon { name: IconName::Filter, class: "icon-s faint".to_string() }
-                span { class: "t-label faint", "{title}" }
+                span { class: "t-label faint", "{crate::utils::text::tr_upper(&title)}" }
                 if active_count > 0 {
                     span { class: "chip-count", "{active_count}" }
                     div { class: "grow" }
