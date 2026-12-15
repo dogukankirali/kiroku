@@ -1,5 +1,7 @@
 # Özellik eşliği: Web → Masaüstü
 
+> **Kural (Doğukan, 15 Aralık 2026):** Özellikler ve davranış web'le **birebir** aynı olacak; görünüm masaüstüne özgü yeni tasarım (DESIGN_SYSTEM.md). Aşağıdaki her satır, web'deki davranışla yan yana karşılaştırılarak "tamam" sayılır; eksik bir davranış faz kapanışını engeller.
+
 Kaynak: `frontend/src/app/**` (sayfalar), `frontend/src/components/**`, `frontend/src/lib/**`, worker rotaları. "Web'de" sütunu bugünkü davranışı, "Masaüstü" sütunu hedefi ve fazı gösterir. Durum: **⬜ yapılmadı** (Faz 1 sonunda tüm ürün özellikleri bu durumda; prototip yalnızca renderer'ı doğrular).
 
 ## Kabuk ve gezinme
