@@ -71,7 +71,7 @@ for y in 280 320 360 400 420; do xdotool mousemove 500 $y; sleep 0.1; done
 shot 15-surukleniyor 0.3
 xdotool mouseup 1; shot 16-birakildi 0.6
 # Ayarlar + Ctrl+B (odak kalkan öğeden kabuğa dönmeli)
-xdotool mousemove 76 556 click 1; sleep 1
+xdotool mousemove 76 670 click 1; sleep 1
 xdotool key ctrl+b; shot 17-ayarlar-dar 1.2
 xdotool mousemove 33 156; shot 18-ipucu 0.8
 # Pencere boyutu değişimi tercihlere yazılır

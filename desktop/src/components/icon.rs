@@ -12,6 +12,9 @@ pub enum IconName {
     Series,
     Movie,
     Book,
+    Manga,
+    Shelf,
+    Readlist,
     Salon,
     Stats,
     Settings,
@@ -58,6 +61,11 @@ pub fn Icon(name: IconName, #[props(default = "icon".to_string())] class: String
         IconName::Book => {
             rsx! { path { d: "M4 5.5c3-1.5 5.5-1.5 8 0v14c-2.5-1.5-5-1.5-8 0z" } path { d: "M12 5.5c2.5-1.5 5-1.5 8 0v14c-3-1.5-5.5-1.5-8 0" } }
         }
+        IconName::Manga => rsx! { rect { x: "4", y: "3.5", width: "16", height: "17", rx: "2" } path { d: "M12 3.5v17M4 10h8M12 14h8" } },
+        IconName::Shelf => {
+            rsx! { path { d: "M3.5 20.5h17" } rect { x: "5", y: "5", width: "3.5", height: "15.5", rx: "0.8" } rect { x: "10", y: "7", width: "3.5", height: "13.5", rx: "0.8" } path { d: "M15.5 8.5l3.2-.9 3 12.1-3.2.8z" } }
+        }
+        IconName::Readlist => rsx! { path { d: "M6 3.5h12v17l-6-4-6 4z" } path { d: "M9 10l2 2 4-4" } },
         IconName::Salon => rsx! { circle { cx: "12", cy: "12", r: "8.5" } path { d: "M10.2 8.8v6.4l5-3.2z" } },
         IconName::Stats => rsx! { path { d: "M4 20V10M10 20V4M16 20v-7M21 20H3" } },
         IconName::Settings => {

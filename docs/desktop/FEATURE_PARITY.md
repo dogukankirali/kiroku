@@ -81,8 +81,8 @@ Sistem tepsisi, Windows ile başlat, global kısayollar, yerel bildirimler, dosy
 
 | Modül | Web'de | Not |
 | --- | --- | --- |
-| **Manga** (liste, readlist, bölüm kaynakları, MangaDex okuyucu, CBZ) | `app/manga/*`, `components/manga/*`, `lib/cbz.ts`, `lib/mangadex.ts`, `lib/chapterPages.ts` | Talimattaki özellik listesinde yok, web'de aktif. Masaüstüne dahil edilip edilmeyeceği sorulmalı. |
-| **Kitaplığım** (fiziksel ciltler) | `app/library`, `components/library/ShelfLibrary.tsx`, `/library/*` | Aynı |
+| **Manga** (liste, readlist, bölüm kaynakları, MangaDex okuyucu, CBZ) | `app/manga/*`, `components/manga/*`, `lib/cbz.ts`, `lib/mangadex.ts`, `lib/chapterPages.ts` | **Dahil (Doğukan, 15 Aralık 2026: "birebir olsun").** Kenar çubuğunda Medya altında; Faz 5'te web'le aynı özelliklerle. |
+| **Kitaplığım** (fiziksel ciltler) | `app/library`, `components/library/ShelfLibrary.tsx`, `/library/*` | **Dahil**, Faz 5 (Medya altında). Readlist de dahil (Kütüphane altında, Watchlist gibi sürükle-bırak sıralama). |
 | **Manga indirici** | Eklentide (`extension/manga/*`); tarayıcıda çalışması bilinçli (siteler normal ziyaretçi görsün) | Masaüstüne taşınması önerilmez; eklentide kalır. |
 | Eklenti köprüsü (manga catch-up) | `lib/extensionBridge.ts`, `window.postMessage` | Masaüstünde karşılığı yok |
 

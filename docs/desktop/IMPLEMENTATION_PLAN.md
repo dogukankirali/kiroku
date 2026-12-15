@@ -45,11 +45,11 @@ Anime arşivi (sanal ızgara + tablo, sunucu tarafı filtre/sıralama), ayrınt�
 
 ## Faz 5 — Diğer medya
 
-Diziler, filmler (OMDb), kitaplar (Open Library doğrudan, Google Books Worker), ortak medya bileşenleri.
+Diziler, filmler (OMDb), kitaplar (Open Library doğrudan, Google Books Worker), Manga (liste, bölüm kaynakları, MangaDex okuyucu, CBZ), Kitaplığım (fiziksel ciltler), Readlist (sıralama), ortak medya bileşenleri. Manga indirici eklentide kalır.
 
 ## Faz 6 — Profil ve istatistik
 
-Profil/şifre/avatar, anahtar yönetimi, Top 10, öneriler, istatistik sayfası (grafik çözümü), bildirim merkezi (yoklama), görünüm ayarları. Manga ve Kitaplığım kapsam kararı burada uygulanır.
+Profil/şifre/avatar, anahtar yönetimi, Top 10, öneriler, istatistik sayfası (grafik çözümü), bildirim merkezi (yoklama), görünüm ayarları.
 
 ## Faz 7 — Salon
 

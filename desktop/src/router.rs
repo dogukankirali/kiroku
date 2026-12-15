@@ -17,6 +17,9 @@ pub enum Route {
     Series,
     Movies,
     Books,
+    Manga,
+    Library,
+    Readlist,
     Salon,
     Stats,
     Settings,
@@ -30,8 +33,8 @@ pub struct NavSection {
 
 /// Kenar çubuğu düzeni (kullanıcının istediği sıra)
 pub const NAV: &[NavSection] = &[
-    NavSection { title: "Kütüphane", routes: &[Route::Home, Route::Anime, Route::Watchlist, Route::Waitlist] },
-    NavSection { title: "Medya", routes: &[Route::Series, Route::Movies, Route::Books] },
+    NavSection { title: "Kütüphane", routes: &[Route::Home, Route::Anime, Route::Watchlist, Route::Waitlist, Route::Readlist] },
+    NavSection { title: "Medya", routes: &[Route::Series, Route::Movies, Route::Books, Route::Manga, Route::Library] },
     NavSection { title: "Sen", routes: &[Route::Salon, Route::Stats, Route::Settings] },
 ];
 
@@ -45,6 +48,9 @@ impl Route {
             Route::Series => "Diziler",
             Route::Movies => "Filmler",
             Route::Books => "Kitaplar",
+            Route::Manga => "Manga",
+            Route::Library => "Kitaplığım",
+            Route::Readlist => "Readlist",
             Route::Salon => "Salon",
             Route::Stats => "İstatistikler",
             Route::Settings => "Ayarlar",
@@ -55,8 +61,8 @@ impl Route {
     /// Üst çubuktaki küçük üst başlık
     pub fn section(self) -> &'static str {
         match self {
-            Route::Home | Route::Anime | Route::Watchlist | Route::Waitlist => "Kütüphane",
-            Route::Series | Route::Movies | Route::Books => "Medya",
+            Route::Home | Route::Anime | Route::Watchlist | Route::Waitlist | Route::Readlist => "Kütüphane",
+            Route::Series | Route::Movies | Route::Books | Route::Manga | Route::Library => "Medya",
             Route::Salon | Route::Stats => "Sen",
             Route::Settings | Route::DesignSystem => "Ayarlar",
         }
@@ -71,6 +77,9 @@ impl Route {
             Route::Series => IconName::Series,
             Route::Movies => IconName::Movie,
             Route::Books => IconName::Book,
+            Route::Manga => IconName::Manga,
+            Route::Library => IconName::Shelf,
+            Route::Readlist => IconName::Readlist,
             Route::Salon => IconName::Salon,
             Route::Stats => IconName::Stats,
             Route::Settings => IconName::Settings,
