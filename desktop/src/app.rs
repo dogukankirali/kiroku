@@ -170,7 +170,14 @@ pub fn App(props: AppProps) -> Element {
             }
         }
     });
-    let stylesheet = use_memo(move || crate::theme::stylesheet(prefs.read().reduce_motion));
+    let theme_key = use_memo(move || {
+        let p = prefs.read();
+        (p.reduce_motion, p.theme_mode, p.accent.clone())
+    });
+    let stylesheet = use_memo(move || {
+        let (motion, mode, accent) = theme_key();
+        crate::theme::stylesheet(motion, mode, &accent)
+    });
     let (can_back, can_forward) = {
         let h = nav.history.read();
         (h.can_go_back(), h.can_go_forward())

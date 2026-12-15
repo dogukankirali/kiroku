@@ -156,6 +156,6 @@ pub const CSS: &str = r#"
 .panel-notes { font-size: 13px; color: var(--text-muted); line-height: 1.55; white-space: pre-wrap; max-width: 760px; }
 .panel-link { display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 10px; border-radius: 7px; font-size: 12.5px; font-weight: 600; color: var(--text); background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.08); cursor: pointer; }
 .panel-link:hover { background: rgba(255, 255, 255, 0.09); }
-.panel-link.primary { height: 30px; color: #0E0F13; background: var(--accent); border-color: var(--accent); }
+.panel-link.primary { height: 30px; color: var(--on-accent); background: var(--accent); border-color: var(--accent); }
 .panel-link.primary:hover { background: var(--accent-soft); }
 "#;

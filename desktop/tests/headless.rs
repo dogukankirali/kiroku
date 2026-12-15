@@ -483,7 +483,7 @@ fn anime_grid_with_5000_records_stays_bounded() {
             })
             .collect();
         rsx! {
-            style { {kiroku_desktop::theme::stylesheet(true)} }
+            style { {kiroku_desktop::theme::stylesheet(true, Default::default(), "mor")} }
             div { style: "width: {W}px; height: {H}px; display: flex; flex-direction: column;",
                 AnimeGrid {
                     items,

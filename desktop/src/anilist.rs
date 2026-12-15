@@ -15,7 +15,7 @@ use crate::models::{Anime, MediaItem, WatchState};
 
 const ANILIST: &str = "https://graphql.anilist.co";
 
-fn endpoint() -> String {
+pub(crate) fn endpoint() -> String {
     std::env::var("KIROKU_ANILIST_URL").ok().filter(|u| !u.trim().is_empty()).unwrap_or_else(|| ANILIST.to_string())
 }
 

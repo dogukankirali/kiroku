@@ -11,7 +11,7 @@
 
 use dioxus::prelude::*;
 
-use crate::api::auth::{device_token_name, is_email, password_strength, strength_label, validate_register};
+use crate::api::auth::{is_email, password_strength, strength_label, validate_register};
 use crate::api::showcase;
 use crate::components::*;
 use crate::native::paths::AppPaths;
@@ -101,24 +101,25 @@ fn Showcase() -> Element {
     }
 }
 
-/// Giriş yapılmışken Hesap sayfası (profil düzenleme Faz 6, web `app/profile`)
+/// Giriş yapılmışken Profil sayfası (web `app/profile`, bkz. `pages::profile`)
 #[component]
 pub fn AccountPage() -> Element {
     let auth = use_auth();
     let state = auth.state.read().clone();
-    rsx! {
-        div { class: "content account-page", id: "content",
-            match state {
-                AuthState::SignedIn { user, offline } => rsx! { AccountSummary { user: *user, offline } },
-                // Giriş yapılmamışken bu sayfa çizilmez (App tam ekran giriş düzenini gösterir)
-                _ => rsx! {
-                    div { class: "auth-card", aria_busy: "true",
-                        div { class: "skeleton auth-sk-title" }
-                        div { class: "skeleton auth-sk-line" }
-                    }
-                },
-            }
+    match state {
+        AuthState::SignedIn { user, offline } => {
+            let key = user.id;
+            rsx! { crate::pages::profile::ProfilePage { key: "{key}", user: *user, offline } }
         }
+        // Giriş yapılmamışken bu sayfa çizilmez (App tam ekran giriş düzenini gösterir)
+        _ => rsx! {
+            div { class: "content account-page", id: "content",
+                div { class: "auth-card", aria_busy: "true",
+                    div { class: "skeleton auth-sk-title" }
+                    div { class: "skeleton auth-sk-line" }
+                }
+            }
+        },
     }
 }
 
@@ -148,7 +149,7 @@ fn AuthForms() -> Element {
 }
 
 #[component]
-fn Alert(#[props(into)] text: String, #[props(default)] success: bool) -> Element {
+pub(crate) fn Alert(#[props(into)] text: String, #[props(default)] success: bool) -> Element {
     rsx! {
         div { class: if success { "auth-alert success" } else { "auth-alert" }, role: "alert",
             Icon { name: if success { IconName::Check } else { IconName::Warning }, class: "icon-s".to_string() }
@@ -362,54 +363,6 @@ fn ForgotForm(on_mode: EventHandler<Mode>) -> Element {
             div { class: "col gap-4",
                 TextField { id: "forgot-email", label: "E-posta", value: email(), on_input: move |v| email.set(v), disabled: success(), on_enter: move |_| submit.call(()), autofocus: true }
                 Button { id: "forgot-submit", label: "Sıfırlama bağlantısı gönder", variant: ButtonVariant::Primary, loading: busy(), disabled: success(), onclick: move |_| submit.call(()) }
-            }
-        }
-    }
-}
-
-#[component]
-fn AccountSummary(user: crate::models::User, offline: bool) -> Element {
-    let auth = use_auth();
-    let mut ui = use_ui();
-    let mut busy = use_signal(|| false);
-    let mut retrying = use_signal(|| false);
-    let name = user.display_name();
-    let auth_logout = auth.clone();
-    let auth_retry = auth.clone();
-    rsx! {
-        div { class: "auth-card",
-            div { class: "row gap-4 account-head",
-                UserAvatar { name: name.clone(), image: user.avatar_url.clone(), size: 56.0 }
-                div { class: "col gap-1 grow",
-                    span { class: "t-title", id: "account-name", "{name}" }
-                    span { class: "muted", "@{user.username}" }
-                    if !user.email.is_empty() { span { class: "t-meta faint", "{user.email}" } }
-                }
-                if user.is_admin { span { class: "pill admin-pill", "Yönetici" } }
-            }
-            if offline {
-                div { class: "auth-alert warn", role: "status",
-                    Icon { name: IconName::Cloud, class: "icon-s".to_string() }
-                    span { class: "grow", "Sunucuya ulaşılamadı; hesap bilgileri bu bilgisayardaki kayıttan gösteriliyor." }
-                    Button { label: "Tekrar dene", loading: retrying(), onclick: move |_| {
-                        retrying.set(true);
-                        let auth = auth_retry.clone();
-                        spawn(async move { auth.restore().await; retrying.set(false); });
-                    } }
-                }
-            }
-            div { class: "col gap-2",
-                span { class: "t-meta muted", "Bu bilgisayar \"{device_token_name()}\" adlı anahtarla bağlı. Şifren saklanmaz; anahtar Windows Kimlik Bilgileri Yöneticisi'nde durur ve web'de Profil → Eklenti anahtarları'ndan iptal edilebilir." }
-            }
-            div { class: "row gap-2",
-                Button { id: "logout", label: "Çıkış yap", icon: IconName::Logout, variant: ButtonVariant::Secondary, loading: busy(), onclick: move |_| {
-                    busy.set(true);
-                    let auth = auth_logout.clone();
-                    spawn(async move {
-                        auth.logout().await;
-                        ui.info("Çıkış yapıldı");
-                    });
-                } }
             }
         }
     }

@@ -9,6 +9,7 @@ pub mod api;
 pub mod app;
 pub mod components;
 pub mod config;
+pub mod discover;
 pub mod error;
 pub mod fixtures;
 pub mod logging;

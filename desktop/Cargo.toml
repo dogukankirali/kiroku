@@ -40,6 +40,7 @@ reqwest = { version = "0.13", default-features = false, features = ["rustls", "j
 tracing = "0.1"
 thiserror = "2"
 futures-channel = "0.3"
+futures-util = { version = "0.3", default-features = false, features = ["std"] }
 directories = "6"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
 tracing-appender = "0.2"
@@ -53,6 +54,12 @@ rfd = { version = "0.17", default-features = false, features = ["xdg-portal"] }
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
 # Oturum anahtarı: Windows Kimlik Bilgileri Yöneticisi (Linux geliştirmede çekirdek anahtarlığı)
 keyring = { version = "3.6", default-features = false, features = ["windows-native", "linux-native"] }
+# Profil: avatar görselini 256 px kareye kırpıp JPEG yapmak (Blitz zaten aynı sürümü kullanıyor)
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp", "gif"] }
+# Profil: öneri karıştırma ve rewatch çarkı için rastgelelik (ağaçta zaten var)
+fastrand = "2"
+# Panoya kopyalama: Dioxus Native'in verdiği `ShellProvider` bağlamı (winit panosu)
+blitz-traits = "=0.3.0-beta.6"
 
 [dev-dependencies]
 # Headless testler: aynı Dioxus bileşen ağacı pencere açmadan Blitz ile yerleşimlenir ve CPU'da PNG'ye çizilir.

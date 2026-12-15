@@ -121,7 +121,7 @@ pub const CSS: &str = r#"
 .button:hover { background: var(--surface-3); }
 .button:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
 .button:active { background: var(--hairline); }
-.button.primary { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .button.primary:hover { background: var(--accent-soft); border-color: var(--accent-soft); }
 .button.ghost { background: transparent; border-color: transparent; color: var(--text-muted); }
 .button.ghost:hover { background: var(--surface-2); color: var(--text); }

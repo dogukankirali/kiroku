@@ -577,7 +577,7 @@ pub const CSS: &str = r#"
 .calendar-day:hover { background: var(--surface-3); }
 .calendar-day.other { color: var(--text-faint); }
 .calendar-day.today { border: 1px solid var(--accent); }
-.calendar-day.selected { background: var(--accent); color: var(--bg); font-weight: 700; }
+.calendar-day.selected { background: var(--accent); color: var(--on-accent); font-weight: 700; }
 .calendar-day.blocked { opacity: 0.3; cursor: default; }
 .calendar-day.blocked:hover { background: transparent; }
 .calendar-foot { display: flex; justify-content: flex-end; margin-top: var(--space-2); }

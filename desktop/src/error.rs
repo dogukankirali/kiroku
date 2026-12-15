@@ -37,6 +37,15 @@ impl AppError {
         self.to_string()
     }
 
+    /// Sunucunun metni varsa o, yoksa verilen metin (web `err?.response?.data?.message || "…"`)
+    pub fn user_message_or(&self, fallback: &str) -> String {
+        match self {
+            Self::Api(m) | Self::Forbidden(m) if !m.trim().is_empty() => m.clone(),
+            Self::Network(_) | Self::Unauthorized => self.to_string(),
+            _ => fallback.to_string(),
+        }
+    }
+
     /// Yeniden denemek anlamlı mı (ağ hataları evet, yetki/doğrulama hayır)
     pub fn is_retryable(&self) -> bool {
         matches!(self, Self::Network(_) | Self::Io { .. })

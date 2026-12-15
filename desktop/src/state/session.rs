@@ -134,6 +134,32 @@ impl Auth {
         tracing::info!("çıkış yapıldı");
     }
 
+    /// Profil kaydedilince üst çubuk ve kenar çubuğu da güncellensin (web `updateProfile({})`).
+    /// Kullanıcı adı değiştiyse çevrimdışı açılış için saklanan ad da güncellenir.
+    pub fn set_user(&self, user: User) {
+        if let Some(mut saved) = self.store.load(&self.origin())
+            && (saved.username != user.username || saved.is_admin != user.is_admin)
+        {
+            saved.username = user.username.clone();
+            saved.is_admin = user.is_admin;
+            if let Err(err) = self.store.save(&self.origin(), &saved) {
+                tracing::warn!(%err, "oturum kaydı güncellenemedi");
+            }
+        }
+        let mut state = self.state;
+        state.set(AuthState::SignedIn { user: Box::new(user), offline: false });
+    }
+
+    /// Bu bilgisayarın anahtarının sunucudaki kimliği (Profil → Eklenti anahtarları'nda işaretlenir)
+    pub fn current_token_id(&self) -> Option<i64> {
+        self.store.load(&self.origin()).and_then(|s| s.token_id)
+    }
+
+    /// Bu bilgisayarın anahtarı Profil'den iptal edildi: oturum yerelde kapanır
+    pub fn token_revoked(&self) {
+        self.drop_session(Some("Bu bilgisayarın anahtarını iptal ettin. Yeniden giriş yapabilirsin."));
+    }
+
     /// Herhangi bir istekte 401 gelince çağrılır
     pub fn handle_error(&self, err: &AppError) {
         if matches!(err, AppError::Unauthorized) && self.is_signed_in() {

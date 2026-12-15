@@ -32,6 +32,13 @@ pub struct LocalPrefs {
     pub anime_grid_view: bool,
     /// Kart ızgarası sütun sayısı 5–10 (web `localStorage.gridSize`)
     pub anime_grid_columns: usize,
+    /// Profil → Görünüm (web `localStorage.kirokuMode`)
+    pub theme_mode: crate::theme::appearance::ThemeMode,
+    /// Profil → Görünüm vurgu rengi kimliği (web `localStorage.kirokuAccent`)
+    pub accent: String,
+    /// Profil → öneriler: "İlgilenmiyorum" denen AniList kimlikleri, kullanıcı kimliğine göre
+    /// (web `localStorage["kiroku:discover-hidden:<id>"]`, son 2000)
+    pub discover_hidden: std::collections::BTreeMap<String, Vec<i64>>,
 }
 
 impl Default for LocalPrefs {
@@ -48,6 +55,9 @@ impl Default for LocalPrefs {
             table_hidden_columns: Vec::new(),
             anime_grid_view: true,
             anime_grid_columns: 5,
+            theme_mode: crate::theme::appearance::ThemeMode::Dark,
+            accent: crate::theme::appearance::DEFAULT_ACCENT.to_string(),
+            discover_hidden: Default::default(),
         }
     }
 }
