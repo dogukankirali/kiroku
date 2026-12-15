@@ -1,0 +1,53 @@
+[package]
+name = "kiroku-desktop"
+version = "0.0.1"
+edition = "2024"
+rust-version = "1.88"
+publish = false
+description = "Kiroku masaüstü: Dioxus Native (Blitz) renderer prototipi (Faz 1)"
+
+# Masaüstü uygulaması depodaki diğer projelerden bağımsız derlenir.
+[workspace]
+
+[features]
+# Varsayılan: GPU (wgpu + Vello). Windows'ta DirectX 12 / Vulkan kullanılır.
+default = ["gpu"]
+gpu = ["dioxus-native/vello-gpu"]
+# GPU'suz makineler ve teşhis için yazılım (CPU) renderer: `--no-default-features --features cpu`
+cpu = ["dioxus-native/vello-cpu-softbuffer"]
+# Kare ve aşama sürelerini loglar (performans ölçümü)
+perf-log = ["dioxus-native/log-times"]
+
+[dependencies]
+# Alpha/beta sürümler bilerek tam sürüme sabitlendi (=): Blitz/Dioxus Native API'si sürümler arasında değişiyor.
+# `dioxus` crate'inin `native` özelliği kullanılmıyor; o, dioxus-native'i varsayılan özellikleriyle (GPU) zorla açıyor.
+dioxus = { version = "=0.8.0-alpha.4", default-features = false, features = ["lib", "logger"] }
+dioxus-native = { version = "=0.8.0-alpha.4", default-features = false, features = [
+    "accessibility",
+    "net",
+    "html",
+    "svg",
+    "system-fonts",
+    "file-dialog",
+    "woff",
+    "scrollbars",
+    "data-uri",
+    "tracing",
+] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+reqwest = { version = "0.13", default-features = false, features = ["rustls", "json", "charset"] }
+tracing = "0.1"
+thiserror = "2"
+futures-channel = "0.3"
+png = "0.18"
+base64 = "0.22"
+
+[dev-dependencies]
+# Headless testler: aynı Dioxus bileşen ağacı pencere açmadan Blitz ile yerleşimlenir ve CPU'da PNG'ye çizilir.
+dioxus-native-dom = "=0.8.0-alpha.4"
+blitz-dom = "=0.3.0-beta.6"
+blitz-paint = "=0.3.0-beta.6"
+blitz-traits = "=0.3.0-beta.6"
+anyrender = "0.15"
+anyrender_vello_cpu = "0.19"

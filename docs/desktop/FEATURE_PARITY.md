@@ -1,0 +1,89 @@
+# Özellik eşliği: Web → Masaüstü
+
+Kaynak: `frontend/src/app/**` (sayfalar), `frontend/src/components/**`, `frontend/src/lib/**`, worker rotaları. "Web'de" sütunu bugünkü davranışı, "Masaüstü" sütunu hedefi ve fazı gösterir. Durum: **⬜ yapılmadı** (Faz 1 sonunda tüm ürün özellikleri bu durumda; prototip yalnızca renderer'ı doğrular).
+
+## Kabuk ve gezinme
+
+| Özellik | Web'de (kaynak) | Masaüstü | Faz | Durum |
+| --- | --- | --- | --- | --- |
+| Kenar çubuğu, bölümler, aktif durum | `components/layout/Sidebar.tsx`, `config/navigation.tsx` | Daraltılabilir kenar çubuğu, Ctrl+B | 2 | Prototipte var (sabit veri) |
+| Üst çubuk, sayfa başlığı | `Navbar.tsx` | TopBar + bildirim merkezi + kullanıcı menüsü | 2 | Prototipte iskelet |
+| Komut paleti (`Ctrl K`) | `CommandPalette.tsx` (cmdk) | Global arama + komutlar | 4 | ⬜ (prototipte Ctrl+K arama odağı) |
+| Tema: aydınlık/karanlık, 20 vurgu rengi | `profile/AppearanceSettings.tsx`, `theme/customTheme.ts`, `localStorage` | Karanlık öncelikli; vurgu seçimi yerel tercih | 6 | ⬜ |
+| Ana sayfa (sayaçlar, watchlist önizleme) | `app/page.tsx` | Ev ekranı | 4 | ⬜ |
+
+## Anime
+
+| Özellik | Web'de | Masaüstü | Faz |
+| --- | --- | --- | --- |
+| Grid + tablo görünümü, ızgara boyutu | `app/anime/page.tsx`, `AnimeGrid.tsx`, `CollapsibleTableV2/*`; görünüm `localStorage` | Sanallaştırılmış ızgara (prototipte doğrulandı) + sanallaştırılmış tablo | 4 |
+| Sonsuz kaydırma / sayfalama | `get-anime-table` `page/count` | Sayfa sayfa yükleme + sanal pencere | 4 |
+| Arama, filtre (tür, format, durum, puan, bölüm, seri), sıralama | `TableFilters/*`; filtreler sunucuda (`filterArray`) | Aynı `filterArray` sözleşmesi | 4 |
+| Sütun gizleme / satır sayısı | `TableViewSettings.tsx`, `localStorage` | Yerel tercih | 4 |
+| Ayrıntı, düzenleme, silme (admin) | `anime/detail`, `AnimeDetailPanel/Modal`, `AnimeEditorDialog`, `AnimeForm` | Modal/panel + form | 4 |
+| İzleme tarihleri | `WatchDates.tsx` → `/my-anime/dates` | Tarih alanları (yerel tarih seçici yazılacak) | 4 |
+| Notlar, not içe aktarma | `NotesImportDialog.tsx`, `notesEvents.ts` | Notlar: 4; içe aktarma: 6 | 4/6 |
+| Toplu içe aktarma (CSV), dışa aktarma (CSV/XLSX) | `BulkImportDialog`, `ExportMenu`, `lib/animeCsv.ts`, `write-excel-file` | Yerel dosya diyaloğu (`rfd`) + Rust CSV/XLSX | 6 |
+| AniList ile anime ekleme (arama) | `Services/anilist.ts` (tarayıcıdan GraphQL) | `anilist_service.rs` doğrudan AniList (prototipte trend sorgusu çalışıyor) | 4 |
+| AniList toplu senkron (admin): eksik bilgi, kapak, İngilizce ad | `AnimeServices.syncPending…`, `SyncProgressIndicator.tsx` | Arka plan görevi + ilerleme | 4 |
+| Seri ilişkileri / başlık | `lib/seriesTitle.ts`, `lib/anilistDetail.ts` | Aynı mantık Rust'a taşınır | 4 |
+| Kapak rengi çıkarımı | `hooks/useCoverColor.ts` (canvas) | Görsel çözülürken Rust'ta baskın renk | 5 |
+
+## Watchlist / Waitlist
+
+| Özellik | Web'de | Masaüstü | Faz |
+| --- | --- | --- | --- |
+| Plan to Watch listesi, sürükle-bırak sıralama | `app/watchlist/page.tsx`, dnd-kit → `PUT /watchlist/order` (toplu) | İşaretçi olaylarıyla (pointerdown/move/up + pointer capture) kendi sürükle-bırak | 4 |
+| Trigger'larla PTW senkronu | D1 trigger'ları | Değişmez; istemci yalnızca yeniler | 4 |
+| Waitlist, yayın bilgisi | `app/waitlist/page.tsx`, `NextEpisodeAt` | Ayrı sayfa, geri sayım | 4 |
+
+## Diziler, filmler, kitaplar
+
+| Özellik | Web'de | Masaüstü | Faz |
+| --- | --- | --- | --- |
+| Dizi/film grid+tablo, filtre, puan, durum, bölüm, notlar, tarihler | `components/screen/*`, `ScreenService.ts` | Ortak medya bileşenleri | 5 |
+| OMDb araması (IMDb) | Worker `/imdb/*` | Aynı uçlar | 5 |
+| Kitaplar: başlık/yazar/ISBN, sayfa ilerlemesi | `components/book/*`, `BookService.ts` | Aynı | 5 |
+| Open Library (tarayıcıdan), Google Books (Worker) | `BookService.ts` | Open Library doğrudan Rust'tan, Google Books Worker'dan | 5 |
+
+## Profil, istatistik, öneriler, bildirimler
+
+| Özellik | Web'de | Masaüstü | Faz |
+| --- | --- | --- | --- |
+| Profil düzenleme, avatar, bio, şifre | `app/profile/page.tsx` → `PUT /profile` | Ayarlar paneli; avatar dosya diyaloğu + data URL | 6 |
+| Eklenti anahtarları yönetimi | `/profile/tokens` | Liste + iptal (masaüstü anahtarı da burada görünür) | 6 |
+| Top 10, öneriler, "Rewatch" çarkı | `profile/*`, `DiscoverRecommendations.tsx`, `RewatchWheel.tsx`, `lib/discover.ts` | Top 10 + öneriler: 6; çark animasyonu Blitz'te CSS animasyonu olmadan elle çizim gerektirir | 6 |
+| İstatistikler | Profil ve ana sayfada sayaçlar | Ayrı İstatistik sayfası; grafikler Rust'ta (ör. `plotters` → SVG ya da custom paint) | 6 |
+| Uygulama içi bildirimler | `NotificationBell.tsx` → `/notifications` | Bildirim merkezi + yoklama | 6 |
+| Web Push | `lib/push.ts`, `public/sw.js` | **Yok** (tarayıcıya özgü); yerine yoklama + Windows yerel bildirimi | 8 |
+| Bildirim tercihi, yayın takibi (admin) | `/profile`, `/admin/airing` | Aynı | 6 |
+
+## Salon
+
+| Özellik | Web'de | Masaüstü | Faz |
+| --- | --- | --- | --- |
+| Kütüphane kaynağı | HTTP dosya sunucusu (`scripts/manga-library.mjs`, Caddy) ya da File System Access API (`lib/videoLibrary.ts`) | Doğrudan yerel klasör (izin istemi yok) + mevcut HTTP sunucusu | 7 |
+| Klasör ↔ anime eşleme | Ad eşleşmesi, seçim `localStorage` (`kirokuSalonFolders`) | Yerel tercih dosyası | 7 |
+| Oynatıcı: sarma, hız, tam ekran, sinema modu, mini oynatıcı, kısayollar | `SalonPlayer.tsx` (`<video>`) | libmpv (bkz. RENDERER_EVALUATION §6) | 7 |
+| Ses/altyazı izleri | ffprobe/ffmpeg sunucuda; tarayıcı yalnızca ilk sesi çalar | mpv tüm izleri doğrudan seçer; ffmpeg dönüştürme gerekmez | 7 |
+| Altyazı: VTT, SRT, gömülü metin; ASS stilleri | Tarayıcıda dönüştürülüyor, PGS/VobSub yok | mpv/libass: SRT, VTT, ASS/SSA, PGS dahil (Windows'ta **test edilecek**) | 7 |
+| Altyazı arama (Podnapisi/OpenSubtitles) | `SubtitleFinder.tsx` + sunucu `/__subs/` | Aynı sunucu ya da doğrudan Rust | 7 |
+| %90 izlenince bölüm sayısı artar | `app/salon/page.tsx` (`WATCHED_AT = 0.9`, `update-anime-table` tam kayıtla) | Aynı eşik, tam kayıtla güncelleme | 7 |
+| Kaldığın yer, sonraki bölüm, dil tercihi | `localStorage` (`kirokuSalon`) | Yerel tercih dosyası | 7 |
+
+## Masaüstüne özgü (web'de yok)
+
+Sistem tepsisi, Windows ile başlat, global kısayollar, yerel bildirimler, dosya ilişkilendirme, otomatik güncelleme, kurulum paketi, çökme raporu → Faz 8. Kullanılabilecek crate'ler (WebView'siz, Tauri eklentisi değil): `tray-icon`, `global-hotkey`, `notify-rust`/`winrt-notification`, `rfd`, `keyring`, `auto-launch`, `self_update` ya da `velopack`. Hepsi Faz 8'de ayrıca doğrulanacak.
+
+## Karar bekleyen kapsam
+
+| Modül | Web'de | Not |
+| --- | --- | --- |
+| **Manga** (liste, readlist, bölüm kaynakları, MangaDex okuyucu, CBZ) | `app/manga/*`, `components/manga/*`, `lib/cbz.ts`, `lib/mangadex.ts`, `lib/chapterPages.ts` | Talimattaki özellik listesinde yok, web'de aktif. Masaüstüne dahil edilip edilmeyeceği sorulmalı. |
+| **Kitaplığım** (fiziksel ciltler) | `app/library`, `components/library/ShelfLibrary.tsx`, `/library/*` | Aynı |
+| **Manga indirici** | Eklentide (`extension/manga/*`); tarayıcıda çalışması bilinçli (siteler normal ziyaretçi görsün) | Masaüstüne taşınması önerilmez; eklentide kalır. |
+| Eklenti köprüsü (manga catch-up) | `lib/extensionBridge.ts`, `window.postMessage` | Masaüstünde karşılığı yok |
+
+## Tarayıcıya bağımlı parçalar (masaüstünde yeniden yazılacak)
+
+`localStorage` (token, görünüm ve oynatıcı tercihleri), File System Access API (Salon yerel klasör), Service Worker + Web Push, `<video>` + Media Source davranışları, `canvas` ile kapak rengi, `window.postMessage` eklenti köprüsü, Google girişi çerez/yönlendirme akışı, `cmdk`, `dnd-kit`, MUI tarih seçicileri, `fflate` (CBZ), `write-excel-file`.

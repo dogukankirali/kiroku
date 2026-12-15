@@ -1,0 +1,101 @@
+# Kiroku Masaüstü: mimari
+
+## 1. İki önyüz, tek backend
+
+```
+               ┌──────────────────────────┐      ┌───────────────────────────────┐
+               │ Kiroku Web (değişmez)     │      │ Kiroku Masaüstü (yeni)         │
+               │ Next.js 15 · React 19 ·   │      │ Rust · Dioxus 0.8 · Blitz ·    │
+               │ MUI 6 · statik export     │      │ Vello/wgpu · Tokio · reqwest   │
+               └────────────┬─────────────┘      └──────────────┬────────────────┘
+                            │  HTTPS /api (JSON, Bearer)         │
+                            ▼                                    ▼
+               ┌────────────────────────────────────────────────────────────────┐
+               │ Cloudflare Worker (Hono, TypeScript) — tek doğruluk kaynağı     │
+               │ D1 (SQLite + trigger'lar) · Cron (yayın takibi, Kitsu) · Resend │
+               │ OMDb, Google Books vekil uçları · Web Push (yalnızca web)       │
+               └────────────────────────────────────────────────────────────────┘
+                            ▲                                    ▲
+             Kiroku Tracker/Sync eklentisi                  AniList GraphQL, Open Library
+             (Chrome/Firefox, MV3, değişmez)                (her iki istemciden doğrudan)
+```
+
+- Web ve masaüstü birbirinden **bağımsız** derlenir ve dağıtılır; biri diğerini çalıştırmaz, kod paylaşmaz (dil farklı). Paylaşılan tek şey HTTP sözleşmesi (API_COMPATIBILITY.md).
+- Backend'de değişiklik yok. Ayrı hesap ya da ayrı veritabanı yok; D1'in yerine yerel SQLite konmaz.
+- AniList istekleri Worker'a taşınmaz (Workers çıkış IP'leri engelli); masaüstü web gibi doğrudan AniList'e gider.
+
+## 2. Depo yapısı
+
+```
+kiroku/
+├── frontend/   # mevcut Next.js (dokunulmadı)
+├── worker/     # mevcut Worker + migration'lar (dokunulmadı)
+├── extension/  # mevcut eklenti (dokunulmadı)
+├── desktop/    # YENİ, bağımsız Cargo workspace
+│   ├── Cargo.toml        # dioxus/blitz sürümleri "=" ile sabit
+│   ├── src/              # Faz 1: app.rs, components.rs, models.rs, theme.rs, anilist.rs, fixtures.rs
+│   ├── tests/headless.rs # pencere açmadan yerleşim + CPU çizim testleri
+│   └── scripts/e2e-linux.sh
+└── docs/desktop/         # bu belgeler
+```
+
+Kök `.gitignore`'a dokunmamak için `desktop/.gitignore` kendi `target/` klasörünü dışlar. Mevcut CI (`.github/workflows/ci.yml`) yalnızca worker ve frontend'i derler; masaüstü için ayrı bir iş (Windows runner'da `cargo test` + `cargo build --release`) Faz 2'de eklenecek, mevcut işler değişmeyecek.
+
+## 3. Masaüstü katmanları (Faz 2+ hedefi)
+
+Faz 1 prototipi tek bileşen dosyasında; Faz 2'de aşağıdaki yapıya bölünür:
+
+```
+desktop/src/
+├── main.rs          # pencere, renderer seçimi, logger, panik kancası
+├── app.rs           # kök bileşen, bağlam sağlayıcıları
+├── router.rs        # Page enum + geçmiş (Dioxus router native'de denenip karar verilecek)
+├── config/          # sunucu adresi, ortam, sürüm
+├── models/          # serde tipleri (kaynak başına: anime, screen, book, user, notification)
+├── services/        # api_client.rs (+ auth, anime, watchlist, waitlist, series, movie, book, profile, notification, anilist)
+├── state/           # ayrı sinyal depoları: auth, prefs, nav, archive cache, filters, player, notifications, ui
+├── components/      # tasarım sistemi bileşenleri (DESIGN_SYSTEM.md)
+├── pages/           # sayfa başına modül
+├── native/          # tepsi, bildirim, dosya diyaloğu, kimlik bilgisi, mpv
+└── utils/
+```
+
+### 3.1 Ağ katmanı
+
+- Tek `ApiClient` (`reqwest::Client`, rustls): taban adres, 15 sn zaman aşımı, `Authorization: Bearer` ekleme, hata gövdesini (`message` | `error`) `ApiError`'a çevirme, 401'de oturumu düşürme.
+- Güvenli yeniden deneme yalnızca GET ve idempotent PUT (`/watchlist/order`) için, üstel bekleme ile; POST'lar (ör. `create-anime`) yeniden denenmez.
+- İstek iptali: Dioxus görevleri (`spawn`) bileşen kaldırılınca düşer; arama yazarken önceki istek iptal edilir (sürüm sayacı).
+- Loglar `tracing`; `Authorization` başlığı ve anahtarlar hiçbir zaman loglanmaz.
+
+### 3.2 Durum
+
+Dioxus sinyalleri ve bağlam (`use_context_provider`). Tek global yapı yok:
+
+| Depo | İçerik | Kalıcılık |
+| --- | --- | --- |
+| `AuthState` | kullanıcı, `kk_` anahtarı | Windows Credential Manager (`keyring`) |
+| `Prefs` | pencere boyutu, kenar çubuğu, görünüm, vurgu rengi, Salon klasörleri, oynatıcı dil tercihleri | `%APPDATA%\Kiroku\prefs.json` (yalnızca yerel) |
+| `ArchiveCache` | sayfa sayfa anime/dizi/kitap listeleri, ID → kayıt | Bellek; isteğe bağlı disk görsel önbelleği |
+| `Filters`, `Search` | sayfa başına | Bellek (son kullanılan yerel tercihte) |
+| `Player` | oynatma durumu | Bellek + yerel ilerleme |
+| `Notifications` | okunmamış sayısı, liste | Bellek, yoklama |
+
+Yerel tercihler bulut verisinden ayrı tutulur; bulut verisi yalnızca API'den gelir. İyimser güncelleme yalnızca geri alınabilir alanlarda (puan, durum, sıralama) ve hata olursa eski değere dönülerek.
+
+## 4. Renderer
+
+Dioxus Native: Dioxus VirtualDom → `dioxus-native-dom` mutasyon yazıcısı → Blitz DOM (Stylo stil, Taffy yerleşim, Parley metin) → anyrender → Vello (wgpu) ya da Vello CPU. Pencere ve girdi winit. Ayrıntı ve karar: RENDERER_EVALUATION.md.
+
+- Renderer derleme özelliğiyle seçilir: `gpu` (varsayılan) ya da `cpu`. Faz 8'de kurulum paketi GPU sürümünü kurar; açılışta wgpu bağdaştırıcısı bulunamazsa CPU sürümüne geçiş (tek ikili içinde iki renderer) ayrıca araştırılacak.
+- WebView yasağı CI'da denetlenir: `cargo tree -e normal | grep -iE "wry|webview|tao|webkit"` boş olmalı (Faz 2'de CI adımı).
+
+## 5. Riskler
+
+| Risk | Olasılık | Etki | Azaltma |
+| --- | --- | --- | --- |
+| Blitz/Dioxus 0.8 alfa API değişimi | Yüksek | Orta | `=` sürüm, yükseltme PR'ı, headless + e2e testleri |
+| Windows'a özgü renderer hatası (DX12 sürücüsü, DPI, IME) | Orta | Yüksek | Faz 1 Windows kontrol listesi; CPU yedeği |
+| Video entegrasyonu (mpv ↔ wgpu) | Orta | Yüksek | Faz 7 başında ayrı teknik deneme; alt pencere (wid) yolu |
+| Uygulama içi sürükle-bırak | Orta | Orta | Faz 4 başında küçük deneme |
+| `update-anime-table` tam kayıt gereksinimi | Düşük | Yüksek (veri kaybı) | Her zaman tam kayıt + yazmadan önce tazeleme (API_COMPATIBILITY §11) |
+| Google girişi | Kesin | Düşük | Şifreli giriş; Google için ayrı karar |
