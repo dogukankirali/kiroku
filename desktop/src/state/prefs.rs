@@ -28,6 +28,10 @@ pub struct LocalPrefs {
     pub table_rows_per_page: usize,
     /// Anime tablosu: gizlenen sütunların kimlikleri (web'de `localStorage.tableHiddenColumns`)
     pub table_hidden_columns: Vec<String>,
+    /// Anime sayfası kart görünümünde mi (web `localStorage.viewMode`, varsayılan kart)
+    pub anime_grid_view: bool,
+    /// Kart ızgarası sütun sayısı 5–10 (web `localStorage.gridSize`)
+    pub anime_grid_columns: usize,
 }
 
 impl Default for LocalPrefs {
@@ -42,6 +46,8 @@ impl Default for LocalPrefs {
             reduce_motion: false,
             table_rows_per_page: 10,
             table_hidden_columns: Vec::new(),
+            anime_grid_view: true,
+            anime_grid_columns: 5,
         }
     }
 }
@@ -96,6 +102,11 @@ impl LocalPrefs {
         self.window_height = self.window_height.clamp(MIN_WINDOW.1, 4320.0);
         if !crate::components::table::ROWS_PER_PAGE_OPTIONS.contains(&self.table_rows_per_page) {
             self.table_rows_per_page = d.table_rows_per_page;
+        }
+        if !(crate::components::anime_grid::GRID_MIN_COLUMNS..=crate::components::anime_grid::GRID_MAX_COLUMNS)
+            .contains(&self.anime_grid_columns)
+        {
+            self.anime_grid_columns = d.anime_grid_columns;
         }
         if matches!(self.last_route, Route::DesignSystem | Route::Account) {
             self.last_route = Route::Home;

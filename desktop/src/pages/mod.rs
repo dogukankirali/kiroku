@@ -3,6 +3,7 @@
 //! Örnek veri yalnızca Tasarım sistemi sayfasında ve "örnek veri" etiketiyle kullanılır.
 
 pub mod account;
+pub mod anime;
 pub mod design_system;
 pub mod pending;
 pub mod settings;
@@ -11,7 +12,7 @@ use dioxus::prelude::*;
 
 use crate::router::Route;
 
-pub const STYLES: &[&str] = &[crate::app::CSS, design_system::CSS, settings::CSS, pending::CSS, account::CSS];
+pub const STYLES: &[&str] = &[crate::app::CSS, design_system::CSS, settings::CSS, pending::CSS, account::CSS, anime::CSS];
 
 #[component]
 pub fn PageView(route: Route) -> Element {
@@ -19,6 +20,7 @@ pub fn PageView(route: Route) -> Element {
         Route::Settings => rsx! { settings::SettingsPage {} },
         Route::DesignSystem => rsx! { design_system::DesignSystemPage {} },
         Route::Account => rsx! { account::AccountPage {} },
+        Route::Anime => rsx! { anime::AnimePage {} },
         other => rsx! { pending::PendingPage { route: other } },
     }
 }

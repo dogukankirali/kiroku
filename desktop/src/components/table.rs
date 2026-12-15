@@ -250,6 +250,8 @@ pub struct ActionAccess {
     pub admin: bool,
     /// Senkronize edilmekte olan kaydın kimliği (düğmede dönen simge)
     pub syncing: Option<i64>,
+    /// Senkron düğmesi gösterilsin mi (yönetici + özellik hazır)
+    pub sync: bool,
 }
 
 #[derive(Clone, Copy, PartialEq, Debug)]
@@ -718,7 +720,7 @@ fn Cell(
                             Icon { name: IconName::Edit, class: "icon-s".to_string() }
                         }
                     }
-                    if access.admin {
+                    if access.admin && access.sync {
                         Tooltip { text: "AniList ile senkronize et", placement: TooltipPlacement::Top,
                             div { class: if syncing { "act act-sync disabled" } else { "act act-sync" }, role: "button", id: "act-sync-{id}",
                                 onclick: move |e: MouseEvent| { e.stop_propagation(); if !syncing { act(AnimeAction::Sync)(e) } },

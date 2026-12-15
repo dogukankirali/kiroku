@@ -190,6 +190,8 @@ fn LoginForm(on_mode: EventHandler<Mode>) -> Element {
                     let name = auth.user().map(|u| u.display_name()).unwrap_or_default();
                     ui.success(format!("Hoş geldin, {name}"));
                     nav.go(Route::Home);
+                    // Odaklı giriş alanı kalktı: klavye kısayolları çalışsın diye odak kabuğa (L4)
+                    ui.focus_shell();
                 }
                 Err(e) => error.set(Some(e.user_message())),
             }
@@ -261,6 +263,7 @@ fn RegisterForm(on_mode: EventHandler<Mode>) -> Element {
                 Ok(()) => {
                     ui.success("Hesabın oluşturuldu");
                     nav.go(Route::Home);
+                    ui.focus_shell();
                 }
                 Err(e) => error.set(Some(e.user_message())),
             }

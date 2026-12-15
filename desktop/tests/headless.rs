@@ -244,6 +244,9 @@ fn signed_out_shows_full_screen_login_like_web() {
 
 #[test]
 fn every_route_renders() {
+    // Anime sayfası açılışta sunucudan liste ister (spawn): Tokio bağlamı gerekir.
+    let rt = tokio::runtime::Runtime::new().unwrap();
+    let _guard = rt.enter();
     for route in [
         Route::Home,
         Route::Anime,
@@ -426,5 +429,20 @@ fn perf_layout_and_paint_costs() {
         println!(
             "perf: {count:>5} kayıt, sanallaştırma={virtualize:<5} → DOM düğümü {nodes:>6}, kurulum+yerleşim {build_ms:>8.1} ms, CPU çizim {paint_ms:>7.1} ms, yeniden yerleşim {relayout_ms:>7.1} ms"
         );
+    }
+}
+
+#[test]
+fn anime_page_has_web_controls() {
+    let rt = tokio::runtime::Runtime::new().unwrap();
+    let _guard = rt.enter();
+    let doc = build(props(Route::Anime));
+    let inner = doc.inner.borrow();
+    let text = text_of(&inner);
+    for expected in ["Anime arşivi", "Filtreler", "Sütun"] {
+        assert!(text.contains(expected), "Anime sayfasında {expected:?} yok");
+    }
+    for id in ["view-grid", "view-table"] {
+        assert!(inner.get_element_by_id(id).is_some(), "{id} yok");
     }
 }

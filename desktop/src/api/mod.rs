@@ -7,6 +7,7 @@
 //!   (giriş) 401 sunucunun metniyle `AppError::Api` olur ("Geçersiz kullanıcı adı veya şifre").
 //! - Loglara yalnızca yöntem, yol, durum ve süre yazılır; başlıklar, gövdeler ve sorgu değerleri asla.
 
+pub mod anime;
 pub mod auth;
 pub mod showcase;
 

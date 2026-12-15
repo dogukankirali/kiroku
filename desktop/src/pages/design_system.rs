@@ -491,7 +491,7 @@ fn TableDemo(count: usize) -> Element {
             },
             sort: sort(),
             on_sort: move |s| sort.set(s),
-            access: ActionAccess { logged_in: true, admin: true, syncing: syncing() },
+            access: ActionAccess { logged_in: true, admin: true, syncing: syncing(), sync: true },
             on_action: move |(action, id): (AnimeAction, i64)| match action {
                 AnimeAction::AddToWatchlist => {
                     if let Some(a) = items.write().iter_mut().find(|a| a.id == id) { a.plan_to_watch = true; }

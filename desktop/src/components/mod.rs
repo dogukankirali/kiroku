@@ -2,6 +2,7 @@
 //! hepsini tek stil sayfasında birleştirir. Bileşenlerin tüm durumları (hover, odak, seçili,
 //! devre dışı, yükleniyor, hata) "Tasarım sistemi" sayfasında görülebilir.
 
+pub mod anime_grid;
 pub mod anime_panel;
 pub mod badge;
 pub mod button;
@@ -22,6 +23,7 @@ pub mod tabs;
 pub mod toast;
 pub mod tooltip;
 
+pub use anime_grid::AnimeGrid;
 pub use anime_panel::AnimeDetailPanel;
 pub use badge::{StatCard, StatusBadge, UserAvatar};
 pub use button::{Button, ButtonVariant, IconButton};
@@ -60,6 +62,7 @@ pub const STYLES: &[&str] = &[
     feedback::CSS,
     sortable::CSS,
     anime_panel::CSS,
+    anime_grid::CSS,
 ];
 
 /// Token'lardan üretilen stil parçaları (ölçüleri Rust hesaplarıyla aynı olmak zorunda olanlar)

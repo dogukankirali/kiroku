@@ -57,6 +57,16 @@ Gerçek pencere (Linux e2e, yerel Worker; mozaikteki kapaklar yerel deneme görs
 
 Anime arşivi (sanal ızgara + tablo, sunucu tarafı filtre/sıralama), ayrıntı ve düzenleme (tam kayıt kuralı), tarihler, notlar, AniList araması ve ekleme, admin senkronu, Watchlist (sürükle-bırak → `PUT /watchlist/order` toplu), Waitlist. 5 000+ kayıtla test.
 
+İlerleme:
+
+- ✅ Anime API istemcisi (`api/anime.rs`): liste ve `filterArray`, tek kayıt, tam kayıtla güncelleme, silme, türler, seriler.
+- ✅ Anime sayfası: kart ızgarası (sonsuz kaydırma) ve tablo (sayfalama), sıralama, filtre paneli, üst çubuk aramasıyla ad filtresi, ayrıntı modalı, düzenleyici, watchlist'e ekleme, silme (admin). Yerel Worker'a karşı `scripts/e2e-anime-linux.sh` ile denendi.
+- ⬜ Canlı arama listesi, AniList araması ve ekleme, admin senkronu, katalog düzenleme (tür/seri), izleme tarihleri, ayrıntı sayfası, Watchlist ve Waitlist sayfaları, 5 000+ kayıt testi.
+
+![Kart ızgarası](img/faz4-kartlar.png)
+![Tablo](img/faz4-tablo.png)
+![Düzenleyici](img/faz4-duzenleyici.png)
+
 ## Faz 5 — Diğer medya
 
 Diziler, filmler (OMDb), kitaplar (Open Library doğrudan, Google Books Worker), Manga (liste, bölüm kaynakları, MangaDex okuyucu, CBZ), Kitaplığım (fiziksel ciltler), Readlist (sıralama), ortak medya bileşenleri. Manga indirici eklentide kalır.

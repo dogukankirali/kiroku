@@ -55,7 +55,7 @@ pub struct AppProps {
 impl Route {
     /// Üst çubukta arama kutusu gösterilen sayfalar. Veri sayfaları Faz 3+'ta eklenir.
     pub fn has_search(self) -> bool {
-        matches!(self, Route::DesignSystem)
+        matches!(self, Route::DesignSystem | Route::Anime)
     }
 }
 
@@ -228,7 +228,7 @@ pub fn App(props: AppProps) -> Element {
             SearchInput {
                 id: "search",
                 value: ui.search_query.read().clone(),
-                placeholder: "Örnek kayıtlarda ara",
+                placeholder: if route == Route::Anime { "Anime ara…" } else { "Örnek kayıtlarda ara" },
                 shortcut: "Ctrl K",
                 on_input: move |v| ui.search_query.set(v),
                 on_mounted: move |el| ui.register_search(el),

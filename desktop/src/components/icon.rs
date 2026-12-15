@@ -34,6 +34,9 @@ pub enum IconName {
     Star,
     StarFilled,
     Plus,
+    Minus,
+    ArrowUp,
+    ArrowDown,
     Filter,
     Grid,
     List,
@@ -102,6 +105,9 @@ pub fn Icon(name: IconName, #[props(default = "icon".to_string())] class: String
             rsx! { path { d: "M12 3.8l2.5 5.2 5.7.8-4.1 4 1 5.6L12 16.7l-5.1 2.7 1-5.6-4.1-4 5.7-.8z", fill: "currentColor" } }
         }
         IconName::Plus => rsx! { path { d: "M12 5v14M5 12h14" } },
+        IconName::Minus => rsx! { path { d: "M5 12h14" } },
+        IconName::ArrowUp => rsx! { path { d: "M12 19V5M6 11l6-6 6 6" } },
+        IconName::ArrowDown => rsx! { path { d: "M12 5v14M6 13l6 6 6-6" } },
         IconName::Filter => rsx! { path { d: "M4 6h16M7 12h10M10 18h4" } },
         IconName::Grid => {
             rsx! { rect { x: "4", y: "4", width: "6.5", height: "6.5", rx: "1.5" } rect { x: "13.5", y: "4", width: "6.5", height: "6.5", rx: "1.5" } rect { x: "4", y: "13.5", width: "6.5", height: "6.5", rx: "1.5" } rect { x: "13.5", y: "13.5", width: "6.5", height: "6.5", rx: "1.5" } }
