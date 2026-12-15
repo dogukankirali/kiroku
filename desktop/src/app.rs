@@ -9,7 +9,7 @@ use std::path::PathBuf;
 use dioxus::prelude::*;
 
 use crate::api::ApiClient;
-use crate::components::{SearchInput, Sidebar, ToastHost, TopBar};
+use crate::components::{AccountMenu, SearchInput, Sidebar, ToastHost, TopBar};
 use crate::config::AppConfig;
 use crate::models::User;
 use crate::native::credentials::CredentialStore;
@@ -128,21 +128,43 @@ pub fn App(props: AppProps) -> Element {
         AuthState::SignedOut => Some(true),
         AuthState::SignedIn { .. } => None,
     };
-    let sidebar_user = match &*auth.state.read() {
-        AuthState::SignedIn { user, offline } => (
-            user.display_name(),
-            if *offline {
+    // Web `Sidebar.tsx` UserCard: kullanıcı adı ve "Yönetici" / "Kullanıcı"
+    let signed_user = auth.user();
+    let offline = matches!(&*auth.state.read(), AuthState::SignedIn { offline: true, .. });
+    let sidebar_user = match &signed_user {
+        Some(user) => (
+            user.username.clone(),
+            if offline {
                 "Çevrimdışı".to_string()
             } else if user.is_admin {
                 "Yönetici".to_string()
             } else {
-                format!("@{}", user.username)
+                "Kullanıcı".to_string()
             },
             user.avatar_url.clone(),
         ),
-        AuthState::Checking => ("Oturum açılıyor…".to_string(), String::new(), String::new()),
-        AuthState::SignedOut => ("Giriş yapılmadı".to_string(), "Giriş yap".to_string(), String::new()),
+        None => (String::new(), String::new(), String::new()),
     };
+    let logout_auth = auth.clone();
+    let account = signed_user.as_ref().map(|user| {
+        let auth = logout_auth.clone();
+        rsx! {
+            AccountMenu {
+                name: user.username.clone(),
+                email: user.email.clone(),
+                image: user.avatar_url.clone(),
+                status: if offline { "Çevrimdışı: sunucuya ulaşılamadı" } else { "" },
+                on_profile: move |_| nav.go(Route::Account),
+                on_logout: move |_| {
+                    let auth = auth.clone();
+                    spawn(async move {
+                        auth.logout().await;
+                        ui.info("Çıkış yapıldı");
+                    });
+                },
+            }
+        }
+    });
     let stylesheet = use_memo(move || crate::theme::stylesheet(prefs.read().reduce_motion));
     let (can_back, can_forward) = {
         let h = nav.history.read();
@@ -246,6 +268,10 @@ pub fn App(props: AppProps) -> Element {
                 user_meta: sidebar_user.1,
                 user_image: sidebar_user.2,
                 on_profile: move |_| nav.go(Route::Account),
+                on_toggle_collapsed: move |_| {
+                    let collapsed = prefs.peek().sidebar_collapsed;
+                    prefs.write().sidebar_collapsed = !collapsed;
+                },
             }
             div { class: "main",
                 TopBar {
@@ -254,12 +280,8 @@ pub fn App(props: AppProps) -> Element {
                     can_forward,
                     on_back: move |_| { nav.back(); },
                     on_forward: move |_| { nav.forward(); },
-                    sidebar_collapsed: p.sidebar_collapsed,
-                    on_toggle_sidebar: move |_| {
-                        let collapsed = prefs.peek().sidebar_collapsed;
-                        prefs.write().sidebar_collapsed = !collapsed;
-                    },
                     search,
+                    account,
                 }
                 div { class: "page-body", key: "{route:?}", id: "page-{route:?}",
                     PageView { route }

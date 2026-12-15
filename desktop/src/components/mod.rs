@@ -35,7 +35,7 @@ pub use overlay::{ConfirmationDialog, Modal, ModalSize};
 pub use pagination::Pagination;
 pub use rating::RatingControl;
 pub use settings::{SettingsPanel, SettingsRow, Toggle};
-pub use shell::{NavigationItem, PageHeader, Sidebar, TopBar};
+pub use shell::{AccountMenu, NavigationItem, PageHeader, Sidebar, TopBar};
 pub use sortable::{SortableItem, SortableList};
 pub use table::{ActionAccess, AnimeAction, AnimeColumn, AnimeSort, AnimeTable, GenreChips, TableViewSettings};
 pub use tabs::{TabBar, TabItem};

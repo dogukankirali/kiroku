@@ -51,6 +51,9 @@ pub fn Sidebar(
     #[props(into)] user_meta: String,
     #[props(default, into)] user_image: String,
     #[props(default)] on_profile: EventHandler<()>,
+    /// Alttaki daraltma düğmesi (web `Sidebar.tsx`: kullanıcı kartının altında sürüm + « / »)
+    #[props(default)]
+    on_toggle_collapsed: EventHandler<()>,
 ) -> Element {
     let mut n = 0usize;
     rsx! {
@@ -80,6 +83,7 @@ pub fn Sidebar(
             }
             div { class: "grow" }
             NavigationItem { route: Route::DesignSystem, active: active == Route::DesignSystem, collapsed, on_navigate }
+            div { class: "sidebar-footer",
             div {
                 class: if active == Route::Account { "profile-chip active" } else { "profile-chip" },
                 id: "profile-chip",
@@ -96,6 +100,107 @@ pub fn Sidebar(
                     }
                 }
             }
+            div { class: if collapsed { "sidebar-meta collapsed" } else { "sidebar-meta" },
+                if !collapsed {
+                    span { class: "sidebar-version", id: "app-version", "v{crate::config::APP_VERSION}" }
+                }
+                IconButton {
+                    icon: if collapsed { IconName::ChevronsRight } else { IconName::ChevronsLeft },
+                    label: if collapsed { "Menüyü genişlet (Ctrl+B)" } else { "Menüyü daralt (Ctrl+B)" },
+                    id: "collapse-button",
+                    onclick: move |_| on_toggle_collapsed.call(()),
+                }
+            }
+            }
+        }
+    }
+}
+
+/// Sağ üstteki hesap düğmesi ve menüsü (web `Navbar.tsx`: avatar → kullanıcı adı, e-posta,
+/// Profil, Çıkış yap). Yönetici öğeleri (notlardan / açık sekmelerden içe aktarma) ilgili
+/// özellikler gelince eklenir (FEATURE_PARITY).
+#[component]
+pub fn AccountMenu(
+    #[props(into)] name: String,
+    #[props(into)] email: String,
+    #[props(default, into)] image: String,
+    #[props(default, into)] status: String,
+    on_profile: EventHandler<()>,
+    on_logout: EventHandler<()>,
+) -> Element {
+    let ui = crate::state::ui::use_ui();
+    let mut open = use_signal(|| false);
+    let mut highlight = use_signal(|| None::<usize>);
+    let mut close = move || {
+        open.set(false);
+        highlight.set(None);
+        ui.focus_shell();
+    };
+    let mut activate = move |n: usize| {
+        close();
+        if n == 0 { on_profile.call(()) } else { on_logout.call(()) }
+    };
+    rsx! {
+        div { class: "account-menu",
+            div {
+                class: if open() { "account-button open" } else { "account-button" },
+                id: "account-button",
+                role: "button",
+                tabindex: "0",
+                aria_label: "Hesap menüsü",
+                aria_expanded: if open() { "true" } else { "false" },
+                title: "Hesap menüsü",
+                onclick: move |e: MouseEvent| { e.stop_propagation(); if open() { close() } else { open.set(true) } },
+                onkeydown: move |e: KeyboardEvent| if is_activation_key(&e) { e.prevent_default(); e.stop_propagation(); open.set(true) },
+                UserAvatar { name: name.clone(), image: image.clone(), size: 34.0 }
+            }
+            if open() {
+                div { class: "click-catcher", id: "account-catcher", onclick: move |e: MouseEvent| { e.stop_propagation(); close() } }
+                div {
+                    class: "account-popover",
+                    id: "account-menu",
+                    role: "menu",
+                    tabindex: "-1",
+                    onmounted: move |e: MountedEvent| {
+                        let el = e.data();
+                        spawn(async move { let _ = el.set_focus(true).await; });
+                    },
+                    onkeydown: move |e: KeyboardEvent| {
+                        e.stop_propagation();
+                        match e.key() {
+                            Key::Named(NamedKey::ArrowDown) => highlight.set(Some(highlight().map_or(0, |h| (h + 1) % 2))),
+                            Key::Named(NamedKey::ArrowUp) => highlight.set(Some(highlight().map_or(1, |h| (h + 1) % 2))),
+                            Key::Named(NamedKey::Enter) => if let Some(h) = highlight() { activate(h) },
+                            Key::Named(NamedKey::Escape) => close(),
+                            _ => {}
+                        }
+                    },
+                    div { class: "menu-head",
+                        div { class: "account-name ellipsis", id: "account-menu-name", "{name}" }
+                        if !email.is_empty() { div { class: "account-email ellipsis", "{email}" } }
+                        if !status.is_empty() { div { class: "account-status", "{status}" } }
+                    }
+                    div { class: "menu-sep" }
+                    div {
+                        id: "menu-profile",
+                        role: "menuitem",
+                        class: if highlight() == Some(0) { "menu-item highlighted" } else { "menu-item" },
+                        onmouseenter: move |_| highlight.set(Some(0)),
+                        onclick: move |e: MouseEvent| { e.stop_propagation(); activate(0) },
+                        Icon { name: IconName::User, class: "icon-s".to_string() }
+                        span { class: "grow", "Profil" }
+                    }
+                    div {
+                        id: "menu-logout",
+                        role: "menuitem",
+                        class: if highlight() == Some(1) { "menu-item danger highlighted" } else { "menu-item danger" },
+                        onmouseenter: move |_| highlight.set(Some(1)),
+                        onclick: move |e: MouseEvent| { e.stop_propagation(); activate(1) },
+                        Icon { name: IconName::Logout, class: "icon-s".to_string() }
+                        span { class: "grow", "Çıkış yap" }
+                    }
+                }
+            }
         }
     }
 }
@@ -107,11 +212,12 @@ pub fn TopBar(
     can_forward: bool,
     on_back: EventHandler<()>,
     on_forward: EventHandler<()>,
-    sidebar_collapsed: bool,
-    on_toggle_sidebar: EventHandler<()>,
     /// Arama kutusu (sayfa aramıyorsa boş)
     #[props(default)]
     search: Option<Element>,
+    /// Sağ üstteki hesap menüsü
+    #[props(default)]
+    account: Option<Element>,
 ) -> Element {
     rsx! {
         header { class: "topbar", id: "topbar",
@@ -119,20 +225,14 @@ pub fn TopBar(
                 IconButton { icon: IconName::Back, label: "Geri (Alt+←)", disabled: !can_back, id: "nav-back", onclick: move |_| on_back.call(()) }
                 IconButton { icon: IconName::Forward, label: "İleri (Alt+→)", disabled: !can_forward, id: "nav-forward", onclick: move |_| on_forward.call(()) }
             }
-            div { class: "topbar-title",
-                div { class: "t-label faint", "{crate::utils::text::tr_upper(route.section())}" }
-                div { class: "t-title ellipsis", id: "page-title", "{route.label()}" }
-            }
+            // Web gibi yalnızca sayfa başlığı. Geri/ileri düğmeleri tarayıcının düğmelerinin karşılığı.
+            div { class: "topbar-title t-title ellipsis", id: "page-title", "{route.label()}" }
             div { class: "grow" }
             if let Some(search) = search {
                 {search}
             }
-            IconButton {
-                icon: IconName::Collapse,
-                label: if sidebar_collapsed { "Kenar çubuğunu aç (Ctrl+B)" } else { "Kenar çubuğunu daralt (Ctrl+B)" },
-                active: sidebar_collapsed,
-                id: "collapse-button",
-                onclick: move |_| on_toggle_sidebar.call(()),
+            if let Some(account) = account {
+                {account}
             }
         }
     }
@@ -197,7 +297,29 @@ pub const CSS: &str = r#"
 .nav-label { font-size: 13.5px; font-weight: 500; }
 .nav-shortcut { font-size: 10.5px; color: var(--text-faint); display: none; }
 .nav-item:hover .nav-shortcut { display: block; }
-.profile-chip { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2); margin-top: var(--space-2); border-radius: var(--radius-m); min-width: 0; }
+.sidebar-footer { border-top: 1px solid var(--hairline); padding-top: var(--space-3); margin-top: var(--space-2); display: flex; flex-direction: column; }
+.sidebar-meta { display: flex; align-items: center; justify-content: space-between; padding: var(--space-1) var(--space-1) 0 var(--space-2); }
+.sidebar-meta.collapsed { justify-content: center; padding: var(--space-1) 0 0 0; }
+.sidebar-version { font-size: 11px; color: var(--text-faint); }
+.profile-chip { cursor: pointer; }
+.profile-chip:hover, .profile-chip.active { background: var(--surface-2); }
+.account-menu { position: relative; flex-shrink: 0; }
+.account-button { width: 42px; height: 42px; border-radius: 21px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.account-button:hover, .account-button.open { background: var(--surface-2); }
+.account-button:focus { outline: 2px solid var(--accent); outline-offset: -2px; }
+/* position: fixed (bağlam menüsü gibi): Blitz'te mutlak konumlu menü, kardeşi olan sabit
+   tıklama yakalayıcının altında kalıp tıklama almıyordu */
+.account-popover {
+  position: fixed; top: 62px; right: 24px; width: 240px; z-index: 60; padding: var(--space-1);
+  background: var(--surface-2); border: 1px solid var(--hairline); border-radius: var(--radius-m);
+  box-shadow: var(--shadow-float); animation: k-fade-in var(--motion-fast) ease-out;
+}
+.account-popover:focus { outline: none; }
+.menu-head { padding: var(--space-2) var(--space-3); display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; }
+.account-name { font-size: 14px; font-weight: 600; color: var(--text); }
+.account-email { font-size: 12.5px; color: var(--text-muted); }
+.account-status { font-size: 11.5px; color: var(--warning); }
+.profile-chip { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2); border-radius: var(--radius-m); min-width: 0; }
 .profile-name { font-size: 13px; font-weight: 600; }
 .profile-meta { font-size: 11.5px; color: var(--text-faint); }
 
@@ -206,6 +328,6 @@ pub const CSS: &str = r#"
   padding: 0 var(--space-5) 0 var(--space-4); border-bottom: 1px solid var(--hairline);
   position: relative; z-index: 2; background: var(--bg);
 }
-.topbar-title { display: flex; flex-direction: column; min-width: 0; margin-left: var(--space-2); }
+.topbar-title { min-width: 0; margin-left: var(--space-2); }
 .page-header { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-4) var(--space-6) var(--space-2); flex-shrink: 0; position: relative; z-index: 2; background: var(--bg); }
 "#;

@@ -30,7 +30,7 @@ sleep 4
 shot() { sleep "${2:-1.2}"; import -window root "$OUT/$1.png"; echo "✓ $1"; }
 pref() { grep -A3 "\"$1\"" "$KIROKU_HOME/config/prefs.json" | tr -d ' \n'; echo; }
 
-xdotool mousemove 104 765 click 1; sleep 1.5
+xdotool mousemove 104 712 click 1; sleep 1.5
 xdotool mousemove 540 150 click 1; shot 01-tablo 2
 # Kapağın üzerine gel: büyük önizleme
 xdotool mousemove 345 305; shot 02-kapak-onizleme

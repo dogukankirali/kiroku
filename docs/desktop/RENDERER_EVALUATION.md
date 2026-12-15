@@ -102,6 +102,8 @@ Faz 2 kabuğuyla (kenar çubuğu, üst çubuk, sayfa başlığı, sekmeler, ara�
 | L13 | `pointer-events: none`, `user-select: none`, `position: fixed` | | Çalışıyor (Faz 2'de kullanıldı) |
 | L14 | `<input type="password">` metni **maskelemiyor** (Faz 3'te bulundu) | Şifre ekranda açık görünürdü | `TextField { password }`: girdinin yazısı saydam (`caret-color` ile imleç görünür), üstünde eş genişlikli fontla • katmanı; göz düğmesi açıp kapatır. Headless ve e2e testte doğrulandı |
 | L15 | CSS `text-transform: uppercase` Türkçe değil ("İSIM") | Büyük harfli etiketler | `utils::text::tr_upper` (i→İ, ı→I) metinde uygulanır |
+| L16 | Üst çubuğun içindeki `position: absolute` açılır menü, kardeşi olan `position: fixed` tıklama yakalayıcının altında kalıyor (z-index'i daha yüksek olsa da) | Hesap menüsü tıklanamıyordu (e2e'de bulundu) | Menü de `position: fixed` (bağlam menüsü gibi). e2e regresyon adımı: `e2e-auth-linux.sh` menüden çıkış |
+| L17 | Hata ayıklama derlemesi + yazılım çizimi (lavapipe) sürekli animasyonda (giriş ekranı mozaiği) girdiyi geciktiriyor | Yalnızca geliştirme ortamı | Sürüm derlemesi akıcı; e2e betikleri sürüm ikilisiyle çalıştırılır. "Hareketi azalt" tercihi animasyonu kapatır |
 
 ## 5. Native oynatma seçenekleri (Salon, Faz 7)
 

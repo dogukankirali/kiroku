@@ -152,8 +152,9 @@ fn shell_lays_out_sidebar_topbar_and_page() {
         "İstatistikler",
         "Tasarım sistemi",
         "Ana Sayfa henüz bağlanmadı",
-        "Doğukan",
-        "@dogukan",
+        "dogukan",
+        "Kullanıcı",
+        "v0.1.0",
     ] {
         assert!(text.contains(expected), "'{expected}' çizilmedi");
     }
@@ -168,6 +169,15 @@ fn shell_lays_out_sidebar_topbar_and_page() {
     assert_eq!(cy, 68.0);
     assert_eq!(cy + ch, H as f32);
 
+    // Web gibi: hesap düğmesi sağ üstte, daraltma düğmesi kenar çubuğunun altında
+    let (ax, ay, aw, _) = element_rect(&doc, "account-button");
+    assert!(ax + aw > W as f32 - 40.0 && ay < 68.0, "hesap düğmesi sağ üstte olmalı ({ax},{ay})");
+    let (bx, by, _, _) = element_rect(&doc, "collapse-button");
+    assert!(bx < 232.0 && by > H as f32 - 60.0, "daraltma düğmesi kenar çubuğunun altında olmalı ({bx},{by})");
+    {
+        let inner = doc.inner.borrow();
+        assert!(inner.get_element_by_id("account-menu").is_none(), "menü kapalı başlar");
+    }
     let rgba = snapshot(&mut doc);
     assert_eq!(px(&rgba, 5, 300), [0x14, 0x16, 0x1C], "kenar çubuğu rengi");
     assert_eq!(px(&rgba, W - 5, H - 5), [0x0E, 0x0F, 0x13], "zemin rengi");

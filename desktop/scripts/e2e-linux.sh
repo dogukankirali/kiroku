@@ -43,7 +43,7 @@ xdotool key alt+2; shot 02-alt2-anime 0.8
 xdotool key alt+Left; shot 03-geri 0.8
 xdotool key alt+Right; sleep 0.5
 # Tasarım sistemi (kenar çubuğunun altı)
-xdotool mousemove 104 765 click 1; shot 04-tasarim-sistemi
+xdotool mousemove 104 712 click 1; shot 04-tasarim-sistemi
 # Onay iletişim kutusu, Esc ile kapanır
 xdotool mousemove 588 230 click 1; shot 05-onay
 xdotool key Escape; sleep 0.5

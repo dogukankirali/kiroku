@@ -25,7 +25,7 @@ start_app() {
   [ -n "${WIN:-}" ] || { echo "pencere açılmadı"; exit 1; }
   xdotool windowmove "$WIN" 0 0
   xdotool windowfocus --sync "$WIN" || true
-  sleep 4
+  sleep 8
 }
 stop_app() { kill "$APP" 2>/dev/null || true; wait "$APP" 2>/dev/null || true; sleep 1; }
 trap 'kill ${APP:-0} 2>/dev/null || true' EXIT
@@ -44,10 +44,11 @@ xdotool mousemove 1217 544 click 1; sleep 0.4
 xdotool mousemove 1054 597 click 1; shot 04-giris-yapildi 2.5
 stop_app
 start_app; shot 05-yeniden-acilis 1.5
-xdotool mousemove 100 818 click 1; shot 06-hesap 1.2
+# Web gibi sağ üstteki avatar → hesap menüsü (kullanıcı adı, e-posta, Profil, Çıkış yap)
+xdotool mousemove 1315 33 click 1; shot 06-hesap-menusu 1.2
 grep -q "oturum geri yüklendi" "$OUT/app.log" && echo "✓ oturum geri yüklendi" || { echo "oturum geri gelmedi"; exit 1; }
 # Çıkış: anahtar sunucuda iptal edilir, depo temizlenir
-xdotool mousemove "${LOGOUT_X:-675}" "${LOGOUT_Y:-332}" click 1; shot 07-cikis 2
+xdotool mousemove 1160 "${LOGOUT_Y:-184}"; sleep 0.5; xdotool click 1; shot 07-cikis 2.5
 # Çıkıştan sonra yine tam ekran giriş düzeni
 grep -q "çıkış yapıldı" "$OUT/app.log" && echo "✓ çıkış yapıldı" || { echo "çıkış olmadı"; exit 1; }
 grep -q "kk_" "$KIROKU_HOME/config/dev-session.json" && { echo "depo temizlenmedi"; exit 1; } || echo "✓ depo temizlendi"

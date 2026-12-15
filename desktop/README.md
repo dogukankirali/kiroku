@@ -56,9 +56,9 @@ Dosyalar (Windows): tercihler `%APPDATA%\Kiroku\Kiroku\config\prefs.json`, logla
 ```bash
 cargo test                                                   # birim + headless yerleşim/çizim/animasyon
 cargo test --release --test headless -- --nocapture perf     # performans sayıları
-DISPLAY=:99 scripts/e2e-linux.sh target/debug/kiroku-desktop /tmp/e2e   # Linux: Xvfb + xdotool ile gerçek pencere, 20 adım
-DISPLAY=:99 scripts/e2e-table-linux.sh target/debug/kiroku-desktop /tmp/e2e-table  # Anime tablosu: önizleme, açılır satır, sıralama, sütun taşıma/genişlik, görünüm ayarları, sayfalama, klavye
-KIROKU_API_ORIGIN=http://127.0.0.1:8787 DISPLAY=:99 scripts/e2e-auth-linux.sh target/debug/kiroku-desktop /tmp/e2e-auth  # Giriş: yanlış şifre, giriş, yeniden açılış, çıkış, loglarda anahtar yok
+DISPLAY=:99 scripts/e2e-linux.sh target/release/kiroku-desktop /tmp/e2e   # Linux: Xvfb + xdotool ile gerçek pencere, 20 adım
+DISPLAY=:99 scripts/e2e-table-linux.sh target/release/kiroku-desktop /tmp/e2e-table  # Anime tablosu: önizleme, açılır satır, sıralama, sütun taşıma/genişlik, görünüm ayarları, sayfalama, klavye
+KIROKU_API_ORIGIN=http://127.0.0.1:8787 DISPLAY=:99 scripts/e2e-auth-linux.sh target/release/kiroku-desktop /tmp/e2e-auth <kullanıcı> <şifre>  # Giriş: yanlış şifre, giriş, yeniden açılış, çıkış, loglarda anahtar yok
 KIROKU_TEST_API=http://127.0.0.1:8787 cargo test --test api_integration   # yerel wrangler dev'e karşı kayıt/giriş/profil/iptal
 ```
 

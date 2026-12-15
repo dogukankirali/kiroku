@@ -9,7 +9,10 @@ Kaynak: `frontend/src/app/**` (sayfalar), `frontend/src/components/**`, `fronten
 | Özellik | Web'de (kaynak) | Masaüstü | Faz | Durum |
 | --- | --- | --- | --- | --- |
 | Kenar çubuğu, bölümler, aktif durum | `components/layout/Sidebar.tsx`, `config/navigation.tsx` | Daraltılabilir kenar çubuğu, Ctrl+B | 2 | Prototipte var (sabit veri) |
-| Üst çubuk, sayfa başlığı | `Navbar.tsx` | TopBar + bildirim merkezi + kullanıcı menüsü | 2 | Prototipte iskelet |
+| Üst çubuk, sayfa başlığı | `Navbar.tsx` | Web gibi yalnızca sayfa başlığı; sağ üstte avatar → hesap menüsü (kullanıcı adı, e-posta, Profil, Çıkış yap; ↑/↓, Enter, Esc). Geri/ileri düğmeleri tarayıcının düğmelerinin karşılığı | 3 | ✅ |
+| Hesap menüsünde yönetici öğeleri (Notlardan içe aktar, Açık sekmelerden watchlist'e) | `Navbar.tsx`, `NotesImportDialog` | Özellikleri gelince menüye eklenir | 4 | ⬜ |
+| Bildirim zili | `NotificationBell.tsx` | Üst çubukta, avatarın solunda | 6 | ⬜ |
+| Kenar çubuğu alt kısmı | `Sidebar.tsx` UserCard + sürüm + « / » | Kullanıcı kartı (kullanıcı adı, Yönetici / Kullanıcı) → Profil; altında sürüm ve daraltma düğmesi (Ctrl+B) | 3 | ✅ |
 | Komut paleti (`Ctrl K`) | `CommandPalette.tsx` (cmdk) | Global arama + komutlar | 4 | ⬜ (prototipte Ctrl+K arama odağı) |
 | Tema: aydınlık/karanlık, 20 vurgu rengi | `profile/AppearanceSettings.tsx`, `theme/customTheme.ts`, `localStorage` | Karanlık öncelikli; vurgu seçimi yerel tercih | 6 | ⬜ |
 | Ana sayfa (sayaçlar, watchlist önizleme) | `app/page.tsx` | Ev ekranı | 4 | ⬜ |

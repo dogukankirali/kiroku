@@ -57,7 +57,7 @@ impl Route {
             Route::Stats => "İstatistikler",
             Route::Settings => "Ayarlar",
             Route::DesignSystem => "Tasarım sistemi",
-            Route::Account => "Hesap",
+            Route::Account => "Profil",
         }
     }
 
