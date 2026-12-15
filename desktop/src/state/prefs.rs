@@ -39,6 +39,10 @@ pub struct LocalPrefs {
     /// Profil → öneriler: "İlgilenmiyorum" denen AniList kimlikleri, kullanıcı kimliğine göre
     /// (web `localStorage["kiroku:discover-hidden:<id>"]`, son 2000)
     pub discover_hidden: std::collections::BTreeMap<String, Vec<i64>>,
+    /// Diziler kart görünümünde mi (web `localStorage.kirokuSeriesView`, varsayılan ızgara)
+    pub series_grid_view: bool,
+    /// Filmler kart görünümünde mi (web `localStorage.kirokuMoviesView`)
+    pub movies_grid_view: bool,
 }
 
 impl Default for LocalPrefs {
@@ -58,6 +62,8 @@ impl Default for LocalPrefs {
             theme_mode: crate::theme::appearance::ThemeMode::Dark,
             accent: crate::theme::appearance::DEFAULT_ACCENT.to_string(),
             discover_hidden: Default::default(),
+            series_grid_view: true,
+            movies_grid_view: true,
         }
     }
 }
@@ -118,7 +124,7 @@ impl LocalPrefs {
         {
             self.anime_grid_columns = d.anime_grid_columns;
         }
-        if matches!(self.last_route, Route::DesignSystem | Route::Account) {
+        if matches!(self.last_route, Route::DesignSystem | Route::Account | Route::SeriesDetail(_) | Route::MovieDetail(_)) {
             self.last_route = Route::Home;
         }
         self

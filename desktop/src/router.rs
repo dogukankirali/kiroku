@@ -28,6 +28,10 @@ pub enum Route {
     Account,
     /// Anime ayrıntı sayfası (web `/anime/detail?id=`); kenar çubuğunda Anime seçili görünür
     AnimeDetail(i64),
+    /// Dizi ayrıntı sayfası (web `/series/detail?id=`)
+    SeriesDetail(i64),
+    /// Film ayrıntı sayfası (web `/movies/detail?id=`)
+    MovieDetail(i64),
 }
 
 pub struct NavSection {
@@ -61,6 +65,8 @@ impl Route {
             Route::DesignSystem => "Tasarım sistemi",
             Route::Account => "Profil",
             Route::AnimeDetail(_) => "Anime",
+            Route::SeriesDetail(_) => "Diziler",
+            Route::MovieDetail(_) => "Filmler",
         }
     }
 
@@ -73,6 +79,7 @@ impl Route {
             Route::Settings | Route::DesignSystem => "Ayarlar",
             Route::Account => "Sen",
             Route::AnimeDetail(_) => "Kütüphane",
+            Route::SeriesDetail(_) | Route::MovieDetail(_) => "Medya",
         }
     }
 
@@ -94,6 +101,8 @@ impl Route {
             Route::DesignSystem => IconName::Palette,
             Route::Account => IconName::User,
             Route::AnimeDetail(_) => IconName::Anime,
+            Route::SeriesDetail(_) => IconName::Series,
+            Route::MovieDetail(_) => IconName::Movie,
         }
     }
 
@@ -101,6 +110,8 @@ impl Route {
     pub fn nav_root(self) -> Route {
         match self {
             Route::AnimeDetail(_) => Route::Anime,
+            Route::SeriesDetail(_) => Route::Series,
+            Route::MovieDetail(_) => Route::Movies,
             r => r,
         }
     }

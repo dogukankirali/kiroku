@@ -32,7 +32,7 @@ pub use feedback::{CardSkeleton, EmptyState, ErrorState, RowSkeleton};
 pub use filter::{FilterChip, FilterPanel};
 pub use form::{ComboBox, DateField, SegmentOption, Segmented};
 pub use icon::{Icon, IconName};
-pub use input::{SearchInput, TextField};
+pub use input::{DraftField, Normalizer, SearchInput, TextField};
 pub use media::{MediaCard, MediaGrid, MediaMetadata, MediaPoster};
 pub use menu::{ContextItem, ContextMenu, Dropdown, MenuOption};
 pub use overlay::{ConfirmationDialog, Modal, ModalSize};

@@ -11,6 +11,7 @@ pub mod anime;
 pub mod auth;
 pub mod lists;
 pub mod profile;
+pub mod screen;
 pub mod showcase;
 pub mod sync;
 

@@ -237,6 +237,8 @@ pub const CSS: &str = r#"
 .textfield.multiline .field-wrap { height: auto; min-height: 66px; align-items: flex-start; }
 .field-area { height: 66px; min-height: 66px; resize: none; line-height: 1.45; }
 .textfield-label { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+/* Blitz: flex-basis auto metin yeniden çizimde kelime kelime kırılıyordu (bkz. .pf-fill) */
+.textfield-label > .t-label { flex: 1 1 0px; min-width: 0; }
 .field-input.masked, .field-input.mono, .field-mask { font-family: "Cascadia Mono", "Consolas", "DejaVu Sans Mono", "Noto Sans Mono", monospace; font-size: 14px; letter-spacing: 0; }
 .field-input.masked { color: transparent; caret-color: var(--text); }
 .field-mask { position: absolute; left: 0; top: 0; height: 30px; display: flex; align-items: center; color: var(--text); white-space: nowrap; overflow: hidden; right: 0; pointer-events: none; }
@@ -253,3 +255,45 @@ pub const CSS: &str = r#"
 .field-error { font-size: 12px; color: var(--danger); }
 .field-hint { font-size: 12px; color: var(--text-faint); }
 "#;
+
+/// `DraftField` için biçimlendirici. Fonksiyon işaretçileri güvenilir biçimde
+/// karşılaştırılamadığından props eşitliğinde hep eşit sayılır.
+#[derive(Clone, Copy)]
+pub struct Normalizer(pub fn(&str) -> String);
+
+impl PartialEq for Normalizer {
+    fn eq(&self, _: &Self) -> bool {
+        true
+    }
+}
+
+/// Yazılan metni olduğu gibi tutan, değeri ayrıştırılmış biçimde dışarı veren alan.
+/// Denetimli `TextField` her tuşta `value`'yu yeniden biçimlendirdiği için "7." ya da
+/// "Dram, " gibi yarım girişler kayboluyordu. Yerel metin, `normalize(yerel) == value`
+/// olduğu sürece gösterilir; dışarıdan farklı bir değer gelirse (ör. IMDb'den doldurma)
+/// o değer kazanır.
+#[component]
+pub fn DraftField(
+    #[props(into)] id: String,
+    #[props(into)] label: String,
+    value: String,
+    normalize: Normalizer,
+    on_input: EventHandler<String>,
+    #[props(default, into)] placeholder: String,
+    #[props(default)] disabled: bool,
+    #[props(default)] error: Option<String>,
+) -> Element {
+    let mut local = use_signal(|| value.clone());
+    let shown = {
+        let l = local.read();
+        if (normalize.0)(&l) == value { l.clone() } else { value.clone() }
+    };
+    rsx! {
+        TextField { id, label, value: shown, placeholder, disabled, error,
+            on_input: move |v: String| {
+                local.set(v.clone());
+                on_input.call(v);
+            }
+        }
+    }
+}

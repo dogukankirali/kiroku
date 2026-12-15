@@ -10,6 +10,7 @@ pub mod design_system;
 pub mod palette;
 pub mod pending;
 pub mod profile;
+pub mod screen;
 pub mod search;
 pub mod settings;
 pub mod waitlist;
@@ -33,6 +34,7 @@ pub const STYLES: &[&str] = &[
     waitlist::CSS,
     palette::CSS,
     profile::CSS,
+    screen::CSS,
     crate::state::sync::CSS,
 ];
 
@@ -43,9 +45,35 @@ pub fn PageView(route: Route) -> Element {
         Route::DesignSystem => rsx! { design_system::DesignSystemPage {} },
         Route::Account => rsx! { account::AccountPage {} },
         Route::Anime => rsx! { anime::AnimePage {} },
-        Route::AnimeDetail(id) => rsx! { anime_detail::AnimeDetailPage { key: "{id}", id } },
+        Route::AnimeDetail(id) => rsx! {
+            for i in [id] {
+                anime_detail::AnimeDetailPage { key: "{i}", id: i }
+            }
+        },
         Route::Watchlist => rsx! { watchlist::WatchlistPage {} },
         Route::Waitlist => rsx! { waitlist::WaitlistPage {} },
+        // Tek kökte `key` farklı match kollarında bileşeni yeniden kurmuyor (Diziler → Filmler
+        // eski listeyi gösteriyordu); tek elemanlı anahtarlı liste kök değişince yeniden kurar.
+        Route::Series | Route::Movies => {
+            let kind = if route == Route::Series { crate::api::screen::ScreenKind::Series } else { crate::api::screen::ScreenKind::Movie };
+            rsx! {
+                for k in [kind] {
+                    screen::ScreenLibraryPage { key: "{k:?}", kind: k }
+                }
+            }
+        }
+        Route::SeriesDetail(_) | Route::MovieDetail(_) => {
+            let (kind, id) = match route {
+                Route::SeriesDetail(id) => (crate::api::screen::ScreenKind::Series, id),
+                Route::MovieDetail(id) => (crate::api::screen::ScreenKind::Movie, id),
+                _ => unreachable!(),
+            };
+            rsx! {
+                for (k, i) in [(kind, id)] {
+                    screen::ScreenDetailPage { key: "{k:?}-{i}", kind: k, id: i }
+                }
+            }
+        }
         other => rsx! { pending::PendingPage { route: other } },
     }
 }

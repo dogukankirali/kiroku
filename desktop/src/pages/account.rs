@@ -408,6 +408,7 @@ pub const CSS: &str = r#"
 .strength-bar { display: flex; gap: 4px; margin-top: -10px; }
 .strength-seg { flex: 1 1 0; height: 3px; border-radius: 2px; background: var(--surface-3); }
 .auth-alert { display: flex; align-items: center; gap: var(--space-2); padding: 10px 12px; border-radius: var(--radius-m); font-size: 13px; color: var(--danger); background: rgba(239, 107, 115, 0.1); border: 1px solid rgba(239, 107, 115, 0.3); }
+.auth-alert > span { flex: 1 1 0px; min-width: 0; }
 .auth-alert.success { color: var(--success); background: rgba(76, 195, 138, 0.1); border-color: rgba(76, 195, 138, 0.3); }
 .auth-alert.warn { color: var(--warning); background: rgba(232, 176, 75, 0.1); border-color: rgba(232, 176, 75, 0.3); }
 .auth-splash { position: absolute; left: 0; top: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; background: var(--bg); }
