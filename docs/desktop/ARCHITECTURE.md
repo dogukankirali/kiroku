@@ -33,17 +33,42 @@ kiroku/
 ├── extension/  # mevcut eklenti (dokunulmadı)
 ├── desktop/    # YENİ, bağımsız Cargo workspace
 │   ├── Cargo.toml        # dioxus/blitz sürümleri "=" ile sabit
-│   ├── src/              # Faz 1: app.rs, components.rs, models.rs, theme.rs, anilist.rs, fixtures.rs
+│   ├── src/              # §3'teki katmanlar (Faz 2)
 │   ├── tests/headless.rs # pencere açmadan yerleşim + CPU çizim testleri
 │   └── scripts/e2e-linux.sh
 └── docs/desktop/         # bu belgeler
 ```
 
-Kök `.gitignore`'a dokunmamak için `desktop/.gitignore` kendi `target/` klasörünü dışlar. Mevcut CI (`.github/workflows/ci.yml`) yalnızca worker ve frontend'i derler; masaüstü için ayrı bir iş (Windows runner'da `cargo test` + `cargo build --release`) Faz 2'de eklenecek, mevcut işler değişmeyecek.
+Kök `.gitignore`'a dokunmamak için `desktop/.gitignore` kendi `target/` klasörünü dışlar. Mevcut CI (`.github/workflows/ci.yml`) yalnızca worker ve frontend'i derler ve değişmedi. Masaüstü için ayrı `.github/workflows/desktop.yml` yalnızca `desktop/**` değişince Windows runner'da çalışır: fmt, clippy, `cargo test`, GPU+CPU sürüm derlemesi, WebView denetimi.
 
-## 3. Masaüstü katmanları (Faz 2+ hedefi)
+## 3. Masaüstü katmanları
 
-Faz 1 prototipi tek bileşen dosyasında; Faz 2'de aşağıdaki yapıya bölünür:
+Faz 2'de kurulan yapı (✅ var, ○ sonraki fazlar):
+
+```
+desktop/src/
+├── main.rs          ✅ logger, panik kancası, tercihleri yükle, pencereyi tercih boyutunda aç
+├── app.rs           ✅ kök bileşen: bağlamlar, kabuk, global kısayollar, tercih kaydı (400 ms gecikmeli)
+├── router.rs        ✅ Route enum, kenar çubuğu düzeni (NAV), History (ileri/geri, en fazla 50)
+├── config.rs        ✅ API kökü (KIROKU_API_ORIGIN, https zorunlu), sürüm, renderer adı
+├── error.rs         ✅ AppError: kullanıcı metni Türkçe, teknik ayrıntı yalnızca logda
+├── logging.rs       ✅ konsol + dönen dosya, KIROKU_LOG filtresi, redact(), panik kancası
+├── theme/           ✅ tokens.rs (renk, boşluk, ölçü, yazı), base.css, stylesheet()
+├── state/           ✅ prefs.rs (yerel tercihler), ui.rs (Ui: bildirimler, odak, arama; Nav)
+├── components/      ✅ 28 bileşen, her biri kendi CSS'iyle (DESIGN_SYSTEM.md)
+├── pages/           ✅ settings, design_system, pending (API'siz sayfaların dürüst durumu)
+├── native/          ✅ paths.rs (klasörler, KIROKU_HOME), window.rs (boyut kaydı, fare geri/ileri)
+├── utils/           ✅ time.rs (zamanlayıcı), list.rs (taşıma, sayfalama)
+├── models.rs        ✅ (Faz 3'te models/ altına bölünecek)
+├── services/        ○ Faz 3: api_client + kaynak başına servisler
+└── fixtures.rs      yalnızca tasarım galerisi ve testler
+```
+
+Bağlamlar: `Ui` ve `Nav` kök kapsamda oluşturulan `Copy` sinyal tutamaçlarıdır (`use_ui()`, `use_nav()`); `Signal<LocalPrefs>`, `Option<AppPaths>`, `AppConfig` ve `DemoConfig` `use_context` ile okunur. Headless testler `AppProps { start, prefs, demo, .. }` ile istenen sayfada başlatır; `native: false` iken pencere olayları dinlenmez.
+
+Odak kuralı (Blitz'e özgü, RENDERER_EVALUATION L4/L12): modal, menü ve açılır listeler açılınca odağı alır, kapanınca `Ui::focus_shell()` ile sayfanın ana öğesine (ızgara/tablo) ya da kabuğa döner. Sayfa değişiminde ve odaklı bileşen kalktığında da aynı çağrı yapılır.
+
+İlk hedef plan (Faz 0) aşağıda, karşılaştırma için:
 
 ```
 desktop/src/

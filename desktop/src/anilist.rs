@@ -90,12 +90,7 @@ pub async fn fetch_trending(per_page: u32) -> Result<Vec<MediaItem>, AniListErro
         .map_err(|e| AniListError::Network(e.to_string()))?;
     let status = res.status();
     if status.as_u16() == 429 {
-        let retry = res
-            .headers()
-            .get("Retry-After")
-            .and_then(|v| v.to_str().ok())
-            .and_then(|v| v.parse().ok())
-            .unwrap_or(60);
+        let retry = res.headers().get("Retry-After").and_then(|v| v.to_str().ok()).and_then(|v| v.parse().ok()).unwrap_or(60);
         return Err(AniListError::RateLimited(retry));
     }
     if !status.is_success() {
@@ -116,7 +111,7 @@ fn to_item(m: Media) -> MediaItem {
         format: m.format.unwrap_or_default(),
         episodes: m.episodes.unwrap_or(0),
         watched: 0,
-        score: m.average_score.map(|s| s as f64 / 10.0).unwrap_or(0.0),
+        score: m.average_score.map(|s| s as f64).unwrap_or(0.0),
         genres: m.genres,
         poster: m.cover_image.and_then(|c| c.large).unwrap_or_default(),
         status: WatchState::Planning,

@@ -1,8 +1,8 @@
-# Kiroku Masaüstü (Faz 1 prototipi)
+# Kiroku Masaüstü
 
-Kiroku'nun Rust ile yazılan, WebView kullanmayan masaüstü uygulamasının renderer prototipi. Arayüz Dioxus ile yazılır ve **Dioxus Native** (Blitz + Vello, wgpu) ile doğrudan GPU'da çizilir: Electron, Tauri, WebView2, Chromium ya da JavaScript yok.
+Kiroku'nun Rust ile yazılan, WebView kullanmayan masaüstü uygulaması. Arayüz Dioxus ile yazılır ve **Dioxus Native** (Blitz + Vello, wgpu) ile doğrudan GPU'da çizilir: Electron, Tauri, WebView2, Chromium ya da JavaScript yok. Web uygulamasıyla aynı Cloudflare Worker'ı kullanır.
 
-Bu sürüm yalnızca renderer'ı ölçer: veriler sentetiktir, giriş ve sunucu bağlantısı yoktur (Faz 3). Değerlendirme ve karar: [docs/desktop/RENDERER_EVALUATION.md](../docs/desktop/RENDERER_EVALUATION.md).
+Durum: **Faz 2** (temel ve tasarım sistemi). Kabuk, gezinme, ayarlar ve 28 bileşenlik kütüphane hazır; giriş ve gerçek veri Faz 3'te. Plan: [docs/desktop/IMPLEMENTATION_PLAN.md](../docs/desktop/IMPLEMENTATION_PLAN.md), renderer kararı: [RENDERER_EVALUATION.md](../docs/desktop/RENDERER_EVALUATION.md).
 
 ## Gereksinimler
 
@@ -17,20 +17,46 @@ cd desktop
 cargo run --release                                          # GPU (wgpu + Vello)
 cargo run --release --no-default-features --features cpu     # CPU renderer
 cargo run --release --features perf-log                      # kare/aşama süreleri
-KIROKU_PROTO_ITEMS=5000 cargo run --release                  # büyük arşiv (PowerShell: $env:KIROKU_PROTO_ITEMS=5000)
 ```
 
-Kısayollar: `Ctrl K` arama · `←/→/↑/↓` seçim · `Enter` ayrıntı · `Esc` kapat · `Ctrl B` kenar çubuğu · sağ tık menü · çift tık ayrıntı. Üst çubuktaki bulut ikonu AniList'ten 50 gerçek kapak yükler (internet gerekir).
+Ortam değişkenleri (hepsi isteğe bağlı):
+
+| Değişken | Ne yapar |
+| --- | --- |
+| `KIROKU_LOG` | Log filtresi, ör. `debug` ya da `kiroku_desktop=trace` |
+| `KIROKU_HOME` | Tercih ve logları bu klasöre yazar (taşınabilir kullanım, testler) |
+| `KIROKU_API_ORIGIN` | Sunucu kökü; varsayılan `https://app.dogukankirali.com`, yerel Worker için `http://localhost:8787` |
+| `KIROKU_DEMO_ITEMS` | Tasarım sistemi ızgarasındaki örnek kayıt sayısı (varsayılan 240) |
+
+Dosyalar (Windows): tercihler `%APPDATA%\Kiroku\Kiroku\config\prefs.json`, loglar `%LOCALAPPDATA%\Kiroku\Kiroku\data\logs\` (günlük, son 7 gün). Loglarda parola, belirteç ya da çerez bulunmaz.
+
+## Kısayollar
+
+| Kısayol | İş |
+| --- | --- |
+| `Ctrl K` ya da `/` | Arama (aramalı sayfalarda) |
+| `Ctrl B` | Kenar çubuğunu daralt/aç |
+| `Alt ←` / `Alt →`, farenin geri/ileri tuşları | Geri / ileri |
+| `Alt 1…9` | Kenar çubuğundaki sayfalar |
+| `←/→/↑/↓`, `PageUp/PageDown`, `Ctrl Home/End` | Izgarada/tabloda seçim |
+| `Enter` / çift tık | Ayrıntı |
+| `Shift F10`, Menü tuşu, sağ tık | Bağlam menüsü |
+| `Alt ↑/↓` | Sıralanabilir listede taşı |
+| `Esc` | Menü/modal kapat, aramadan çık |
+
+## Kod yapısı
+
+`src/`: `app.rs` (kök, kısayollar), `router.rs`, `theme/` (token'lar + CSS), `components/` (bileşen başına modül, her biri kendi CSS'iyle), `pages/`, `state/` (tercihler, arayüz durumu), `native/` (klasörler, pencere olayları), `logging.rs`, `error.rs`, `config.rs`. Ayrıntı: [ARCHITECTURE.md](../docs/desktop/ARCHITECTURE.md) §3, bileşenler: [DESIGN_SYSTEM.md](../docs/desktop/DESIGN_SYSTEM.md).
 
 ## Testler
 
 ```bash
-cargo test                                                   # birim + headless yerleşim/çizim
+cargo test                                                   # birim + headless yerleşim/çizim/animasyon
 cargo test --release --test headless -- --nocapture perf     # performans sayıları
-DISPLAY=:99 scripts/e2e-linux.sh target/debug/kiroku-desktop /tmp/e2e   # Linux: Xvfb + xdotool ile gerçek pencere
+DISPLAY=:99 scripts/e2e-linux.sh target/debug/kiroku-desktop /tmp/e2e   # Linux: Xvfb + xdotool ile gerçek pencere, 20 adım
 ```
 
-Headless testler ekran görüntüsünü `target/tmp/screenshots/` altına yazar.
+Headless testler ekran görüntülerini `target/tmp/screenshots/` altına yazar. CI: `.github/workflows/desktop.yml` (Windows runner: fmt, clippy, test, GPU+CPU .exe, WebView denetimi; exe'ler iş artefaktı olarak indirilebilir).
 
 ## Windows için çapraz derleme (Linux'tan)
 

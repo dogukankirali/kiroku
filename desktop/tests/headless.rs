@@ -13,16 +13,31 @@ use blitz_traits::shell::{ColorScheme, Viewport};
 use dioxus::prelude::*;
 use dioxus_native_dom::DioxusDocument;
 use kiroku_desktop::app::{App, AppProps};
+use kiroku_desktop::pages::design_system::DemoConfig;
+use kiroku_desktop::router::Route;
+use kiroku_desktop::state::prefs::LocalPrefs;
 
 const W: u32 = 1360;
 const H: u32 = 860;
 
-fn build(item_count: usize, virtualize: bool) -> DioxusDocument {
-    let vdom = VirtualDom::new_with_props(App, AppProps { item_count, virtualize });
-    let config = DocumentConfig {
-        viewport: Some(Viewport::new(W, H, 1.0, ColorScheme::Dark)),
+fn props(route: Route) -> AppProps {
+    AppProps { start: Some(route), ..Default::default() }
+}
+
+fn demo(tab: &'static str, grid_items: usize, virtualize: bool) -> AppProps {
+    AppProps {
+        start: Some(Route::DesignSystem),
+        demo: DemoConfig { grid_items, table_items: 10_000, virtualize, tab },
         ..Default::default()
-    };
+    }
+}
+
+fn build(props: AppProps) -> DioxusDocument {
+    build_vdom(VirtualDom::new_with_props(App, props))
+}
+
+fn build_vdom(vdom: VirtualDom) -> DioxusDocument {
+    let config = DocumentConfig { viewport: Some(Viewport::new(W, H, 1.0, ColorScheme::Dark)), ..Default::default() };
     let mut doc = DioxusDocument::new(vdom, config);
     doc.initial_build();
     settle(&mut doc);
@@ -31,15 +46,18 @@ fn build(item_count: usize, virtualize: bool) -> DioxusDocument {
 
 /// Bekleyen işleri (mounted/resize olayları, sinyal güncellemeleri) bitirip yerleşimi çözer.
 fn settle(doc: &mut DioxusDocument) {
+    settle_at(doc, 0.0)
+}
+
+fn settle_at(doc: &mut DioxusDocument, time: f64) {
     for _ in 0..12 {
-        doc.inner.borrow_mut().resolve(0.0);
+        doc.inner.borrow_mut().resolve(time);
         if !doc.poll(None) {
             break;
         }
     }
-    doc.inner.borrow_mut().resolve(0.0);
+    doc.inner.borrow_mut().resolve(time);
 }
-
 fn text_of(doc: &BaseDocument) -> String {
     let mut out = String::new();
     let root = doc.root_node().id;
@@ -81,64 +99,222 @@ fn element_rect(doc: &DioxusDocument, id: &str) -> (f32, f32, f32, f32) {
     (pos.x, pos.y, node.final_layout().size.width, node.final_layout().size.height)
 }
 
+/// Giriş animasyonları bitsin diye saati ileri alıp çizer (t=0'da sayfa henüz saydam)
+fn snapshot(doc: &mut DioxusDocument) -> Vec<u8> {
+    settle_at(doc, 30.0);
+    paint(doc)
+}
+
+fn px(rgba: &[u8], x: u32, y: u32) -> [u8; 3] {
+    let i = ((y * W + x) * 4) as usize;
+    [rgba[i], rgba[i + 1], rgba[i + 2]]
+}
+
+fn count_ids(doc: &DioxusDocument, prefix: &str, max: usize) -> usize {
+    let inner = doc.inner.borrow();
+    (0..=max).filter(|i| inner.get_element_by_id(&format!("{prefix}{i}")).is_some()).count()
+}
+
+/// Belgede `prefix` ile başlayan ilk kimlik (sıralama değişse de bir kart/satır bulmak için)
+fn first_id(doc: &DioxusDocument, prefix: &str, max: usize) -> String {
+    let inner = doc.inner.borrow();
+    (0..=max).map(|i| format!("{prefix}{i}")).find(|id| inner.get_element_by_id(id).is_some()).unwrap_or_else(|| panic!("{prefix}* yok"))
+}
+
+fn style_of(doc: &DioxusDocument, id: &str, property: &str) -> String {
+    let inner = doc.inner.borrow();
+    let node = inner.get_element_by_id(id).unwrap_or_else(|| panic!("#{id} yok"));
+    inner.resolved_style_value(node, property)
+}
+
 #[test]
-fn shell_lays_out_sidebar_topbar_grid_and_statusbar() {
-    let doc = build(240, true);
+fn shell_lays_out_sidebar_topbar_and_page() {
+    let mut doc = build(props(Route::Home));
     let text = text_of(&doc.inner.borrow());
-    for expected in ["Kiroku", "Anime", "Watchlist", "Salon", "İstatistikler", "240 / 240 kayıt", "Ada göre (A-Z)"] {
+    for expected in [
+        "Kiroku",
+        "Ana Sayfa",
+        "Anime",
+        "Watchlist",
+        "Salon",
+        "İstatistikler",
+        "Tasarım sistemi",
+        "Ana Sayfa henüz bağlanmadı",
+        "Giriş yapılmadı",
+    ] {
         assert!(text.contains(expected), "'{expected}' çizilmedi");
     }
-
     let (_, _, sidebar_w, sidebar_h) = element_rect(&doc, "sidebar");
     assert_eq!(sidebar_w, 232.0);
     assert_eq!(sidebar_h, H as f32, "kenar çubuğu pencere yüksekliğini doldurmalı");
+    let (tx, ty, tw, th) = element_rect(&doc, "topbar");
+    assert_eq!((tx, ty, th), (232.0, 0.0, 68.0));
+    assert_eq!(tw, W as f32 - 232.0);
+    // Sayfa içeriği üst çubuğun altından pencerenin dibine kadar uzanır (iç içe kaydırma yok)
+    let (_, cy, _, ch) = element_rect(&doc, "content");
+    assert_eq!(cy, 68.0);
+    assert_eq!(cy + ch, H as f32);
 
-    // Durum çubuğu pencerenin altına yapışık olmalı (iç içe kaydırma çubuğu yok)
-    let (_, y, _, h) = element_rect(&doc, "statusbar");
-    assert_eq!(y + h, H as f32);
-
-    // İçerik alanı kendi içinde kayar; ızgara ilk satırı en az 5 sütun
-    let (cx, _, cw, _) = element_rect(&doc, "content");
-    assert!(cx >= 232.0 && cw > 5.0 * 178.0);
-    let (c1x, c1y, card_w, card_h) = element_rect(&doc, "card-14");
-    assert_eq!((card_w, card_h), (160.0, 300.0));
-    assert!(c1x > cx && c1y > 0.0);
-
-    let rgba = paint(&doc);
-    // Zemin rengi (#0E0F13) sağ alt köşede, kenar çubuğu (#14161C) sol üstte
-    let px = |x: u32, y: u32| {
-        let i = ((y * W + x) * 4) as usize;
-        [rgba[i], rgba[i + 1], rgba[i + 2]]
-    };
-    assert_eq!(px(5, 300), [0x14, 0x16, 0x1C]);
-    save_png("kabuk.png", &rgba);
+    let rgba = snapshot(&mut doc);
+    assert_eq!(px(&rgba, 5, 300), [0x14, 0x16, 0x1C], "kenar çubuğu rengi");
+    assert_eq!(px(&rgba, W - 5, H - 5), [0x0E, 0x0F, 0x13], "zemin rengi");
+    save_png("ana-sayfa.png", &rgba);
 }
 
 #[test]
-fn virtualization_renders_only_visible_rows() {
-    let doc = build(5000, true);
-    let inner = doc.inner.borrow();
-    let cards = (1..=5000).filter(|i| inner.get_element_by_id(&format!("card-{i}")).is_some()).count();
-    // 1360px pencerede 6 sütun × (görünür ~3 + 1 + 2 önden çizim) satır
-    assert!(cards > 0 && cards <= 60, "çizilen kart: {cards}");
-    let text = text_of(&inner);
-    assert!(text.contains("5000 / 5000 kayıt"));
+fn collapsed_sidebar_comes_from_prefs() {
+    let mut doc = build(AppProps {
+        start: Some(Route::Settings),
+        prefs: LocalPrefs { sidebar_collapsed: true, ..Default::default() },
+        ..Default::default()
+    });
+    let (_, _, w, _) = element_rect(&doc, "sidebar");
+    assert_eq!(w, 72.0);
+    let text = text_of(&doc.inner.borrow());
+    assert!(!text.contains("KÜTÜPHANE") && !text.contains("Kütüphane "), "daraltılmışken bölüm başlıkları gizli olmalı");
+    assert!(text.contains("Hareketi azalt"));
+    save_png("ayarlar-dar.png", &snapshot(&mut doc));
 }
 
-/// Performans ölçümü (CPU, hata ayıklama derlemesinde yavaş olur; `cargo test --release` ile bakın).
-/// Sonuç her zaman geçer; amaç sayıları yazdırmak: `cargo test --release -- --nocapture perf`
+#[test]
+fn every_route_renders() {
+    for route in [
+        Route::Home,
+        Route::Anime,
+        Route::Watchlist,
+        Route::Waitlist,
+        Route::Series,
+        Route::Movies,
+        Route::Books,
+        Route::Salon,
+        Route::Stats,
+        Route::Settings,
+        Route::DesignSystem,
+    ] {
+        let doc = build(props(route));
+        let inner = doc.inner.borrow();
+        assert!(inner.get_element_by_id(&format!("page-{route:?}")).is_some(), "{route:?} sayfası yok");
+        assert!(text_of(&inner).contains(route.label()), "{route:?} başlığı yok");
+        let active = inner.get_element_by_id(&format!("nav-{route:?}")).unwrap();
+        assert!(inner.get_node(active).unwrap().attr(blitz_dom::local_name!("class")).unwrap().contains("active"));
+    }
+}
+
+#[test]
+fn design_system_gallery_shows_component_states() {
+    let mut doc = build(demo("components", 240, true));
+    let text = text_of(&doc.inner.borrow());
+    for expected in [
+        "Bileşenler ve denemeler",
+        "Düğmeler",
+        "Kaydediliyor",
+        "Arşivde ara",
+        "0 ya da daha büyük olmalı",
+        "Yalnızca sen görürsün",
+        "Puana göre",
+        "72 / 100",
+        "Temizle",
+        "Tamamlanan",
+        "Liste yüklenemedi",
+        "Tekrar dene",
+        "Sonuç yok",
+    ] {
+        assert!(text.contains(expected), "'{expected}' çizilmedi");
+    }
+    save_png("tasarim-sistemi.png", &snapshot(&mut doc));
+}
+
+#[test]
+fn grid_virtualization_renders_only_visible_rows() {
+    let mut doc = build(demo("grid", 5000, true));
+    let cards = count_ids(&doc, "card-", 5000);
+    // 1360px pencerede 6 sütun × (görünür ~2 + 1 + 2 önden çizim) satır
+    assert!(cards > 0 && cards <= 60, "çizilen kart: {cards}");
+    let text = text_of(&doc.inner.borrow());
+    assert!(text.contains("5000 / 5000 örnek kayıt"));
+    let (_, _, card_w, card_h) = element_rect(&doc, &first_id(&doc, "card-", 5000));
+    assert_eq!((card_w, card_h), (160.0, 300.0));
+    save_png("izgara.png", &snapshot(&mut doc));
+}
+
+#[test]
+fn table_virtualization_renders_only_visible_rows() {
+    let mut doc = build(demo("table", 240, true));
+    let rows = count_ids(&doc, "row-", 10_000);
+    assert!(rows > 5 && rows <= 40, "çizilen satır: {rows}");
+    let (_, _, _, h) = element_rect(&doc, &first_id(&doc, "row-", 10_000));
+    assert_eq!(h, 44.0);
+    save_png("tablo.png", &snapshot(&mut doc));
+}
+
+#[test]
+fn sortable_list_renders() {
+    let doc = build(demo("sortable", 240, true));
+    assert_eq!(count_ids(&doc, "sort-row-", 20), 10);
+    let (_, y0, _, h) = element_rect(&doc, "sort-row-0");
+    let (_, y1, _, _) = element_rect(&doc, "sort-row-1");
+    assert_eq!(h, 52.0);
+    assert_eq!(y1 - y0, 52.0);
+}
+
+/// Stylo CSS animasyonları zamanla ilerliyor mu: `k-rise-in` (600 ms) opaklığı 0'dan 1'e götürür.
+#[test]
+fn css_keyframe_animation_progresses() {
+    let mut doc = build(demo("motion", 240, true));
+    settle_at(&mut doc, 0.0);
+    let start: f32 = style_of(&doc, "motion-rise", "opacity").parse().unwrap_or(-1.0);
+    settle_at(&mut doc, 0.3);
+    let mid: f32 = style_of(&doc, "motion-rise", "opacity").parse().unwrap_or(-1.0);
+    settle_at(&mut doc, 2.0);
+    let end: f32 = style_of(&doc, "motion-rise", "opacity").parse().unwrap_or(-1.0);
+    println!("animasyon opaklığı: t=0 → {start}, t=0.3 → {mid}, t=2 → {end}");
+    assert!(start < 0.5, "başta saydam olmalı: {start}");
+    assert!(mid > start && mid < 1.0, "ortada ara değer olmalı: {mid}");
+    assert!((end - 1.0).abs() < 1e-3, "sonda tam görünür olmalı: {end}");
+}
+
+/// CSS `transition`: sınıf değişince genişlik bir anda değil zamanla değişir.
+#[test]
+fn css_transition_interpolates_width() {
+    static WIDE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+    #[component]
+    fn TransitionProbe() -> Element {
+        let wide = || WIDE.load(std::sync::atomic::Ordering::SeqCst);
+        rsx! {
+            style { ".bar {{ width: 100px; height: 10px; transition: width 1s linear; }} .bar.wide {{ width: 500px; }}" }
+            div { id: "bar", class: if wide() { "bar wide" } else { "bar" } }
+        }
+    }
+    let mut doc = build_vdom(VirtualDom::new(TransitionProbe));
+    settle_at(&mut doc, 9.0);
+    assert_eq!(element_rect(&doc, "bar").2, 100.0);
+    WIDE.store(true, std::sync::atomic::Ordering::SeqCst);
+    doc.vdom.mark_dirty(ScopeId::APP);
+    settle_at(&mut doc, 10.0);
+    let w0 = element_rect(&doc, "bar").2;
+    settle_at(&mut doc, 10.5);
+    let w1 = element_rect(&doc, "bar").2;
+    settle_at(&mut doc, 12.0);
+    let w2 = element_rect(&doc, "bar").2;
+    println!("geçiş genişliği: {w0} → {w1} → {w2}");
+    assert_eq!(w2, 500.0);
+    assert!(w1 > 100.0 && w1 < 500.0, "ara karede genişlik ara değerde olmalı: {w1}");
+}
+
+/// Performans ölçümü (CPU; `cargo test --release -- --nocapture perf`). Her zaman geçer.
 #[test]
 fn perf_layout_and_paint_costs() {
     for (count, virtualize) in [(240, true), (5000, true), (240, false), (1500, false)] {
         let t0 = Instant::now();
-        let mut doc = build(count, virtualize);
+        let mut doc = build(demo("grid", count, virtualize));
         let build_ms = t0.elapsed().as_secs_f64() * 1000.0;
 
+        // Giriş animasyonu bitsin (t=0'da sayfa saydam, çizim gerçekçi olmaz)
+        settle_at(&mut doc, 30.0);
         let t1 = Instant::now();
         let _ = paint(&doc);
         let paint_ms = t1.elapsed().as_secs_f64() * 1000.0;
 
-        // Yeniden çizim: sinyal değişimi (sıralama) → fark → yeniden yerleşim
         let t2 = Instant::now();
         doc.vdom.mark_dirty(ScopeId::APP);
         settle(&mut doc);

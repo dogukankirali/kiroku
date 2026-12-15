@@ -1,0 +1,22 @@
+//! Sayfalar. Faz 2'de yalnızca Ayarlar ve Tasarım sistemi gerçek içerik taşır; veri sayfaları
+//! API bağlantısı (Faz 3+) gelene kadar bunu açıkça söyleyen bir durum ekranı gösterir.
+//! Örnek veri yalnızca Tasarım sistemi sayfasında ve "örnek veri" etiketiyle kullanılır.
+
+pub mod design_system;
+pub mod pending;
+pub mod settings;
+
+use dioxus::prelude::*;
+
+use crate::router::Route;
+
+pub const STYLES: &[&str] = &[crate::app::CSS, design_system::CSS, settings::CSS, pending::CSS];
+
+#[component]
+pub fn PageView(route: Route) -> Element {
+    match route {
+        Route::Settings => rsx! { settings::SettingsPage {} },
+        Route::DesignSystem => rsx! { design_system::DesignSystemPage {} },
+        other => rsx! { pending::PendingPage { route: other } },
+    }
+}

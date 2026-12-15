@@ -1,0 +1,81 @@
+/* Kiroku Masaüstü: temel stil sayfası. Renk değerleri theme/tokens.rs ile aynı olmalı (testle korunur). */
+:root {
+  --bg: #0E0F13;
+  --surface-1: #14161C;
+  --surface-2: #1B1E26;
+  --surface-3: #242833;
+  --hairline: #2A2E3A;
+  --text: #ECEAF2;
+  --text-muted: #A3A1B3;
+  --text-faint: #6E6C80;
+  --accent: #8B7CF6;
+  --accent-soft: #C4B8FF;
+  --accent-wash: rgba(139, 124, 246, 0.14);
+  --success: #4CC38A;
+  --warning: #E8B04B;
+  --danger: #EF6B73;
+  --info: #6BA8F0;
+  --scrim: rgba(6, 7, 10, 0.72);
+  --shadow-float: 0 16px 40px rgba(0, 0, 0, 0.45);
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  --radius-s: 6px;
+  --radius-m: 10px;
+  --radius-l: 14px;
+
+  --font-ui: "Inter", "Segoe UI Variable Text", "Segoe UI", "Noto Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+  --font-display: "Segoe UI Variable Display", "Segoe UI", "Noto Sans", sans-serif;
+  --font-jp: "Yu Gothic UI", "Meiryo", "Noto Sans CJK JP", "Noto Sans JP", sans-serif;
+
+  --motion-fast: 120ms;
+  --motion-base: 180ms;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 1.45;
+  overflow: hidden;
+}
+
+.muted { color: var(--text-muted); }
+.faint { color: var(--text-faint); }
+.accent { color: var(--accent-soft); }
+.nowrap { white-space: nowrap; }
+.ellipsis { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row { display: flex; flex-direction: row; align-items: center; }
+.col { display: flex; flex-direction: column; }
+.gap-1 { gap: var(--space-1); }
+.gap-2 { gap: var(--space-2); }
+.gap-3 { gap: var(--space-3); }
+.gap-4 { gap: var(--space-4); }
+.gap-5 { gap: var(--space-5); }
+.grow { flex-grow: 1; min-width: 0; }
+.jp { font-family: var(--font-jp); }
+
+.icon { width: 18px; height: 18px; flex-shrink: 0; }
+.icon-s { width: 14px; height: 14px; flex-shrink: 0; }
+.icon-l { width: 22px; height: 22px; flex-shrink: 0; }
+
+/* Ortak giriş animasyonları (Stylo CSS animasyonları; Faz 2 denemesiyle doğrulandı) */
+@keyframes k-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes k-rise-in { from { opacity: 0; margin-top: 8px; } to { opacity: 1; margin-top: 0px; } }
+@keyframes k-shimmer { from { opacity: 0.55; } to { opacity: 1; } }
+
+/* Etkileşimli öğelerde sürükleme/çift tıklama metin seçmesin (masaüstü davranışı) */
+.button, .icon-button, .nav-item, .chip, .tab, .menu-item, .card, .tr, .th, .toggle,
+.dropdown-trigger, .sortable, .rating, .page-button, .brand, .badge, .link-button { user-select: none; }

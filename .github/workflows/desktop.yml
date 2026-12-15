@@ -1,0 +1,71 @@
+name: Desktop
+
+# Masaüstü uygulaması (desktop/) yalnızca kendi dosyaları değişince derlenir.
+on:
+  pull_request:
+    paths:
+      - "desktop/**"
+      - ".github/workflows/desktop.yml"
+  push:
+    branches: [main, dev]
+    paths:
+      - "desktop/**"
+      - ".github/workflows/desktop.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: desktop
+
+jobs:
+  windows:
+    name: Windows (test + sürüm derlemesi)
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop
+      - name: Biçim
+        run: cargo fmt --check
+      - name: Clippy
+        run: cargo clippy --all-targets --locked -- -D warnings
+      - name: Testler (birim + headless çizim)
+        run: cargo test --locked
+      - name: Sürüm derlemesi (GPU ve CPU)
+        shell: bash
+        run: |
+          cargo build --release --locked
+          cp target/release/kiroku-desktop.exe kiroku-desktop-gpu.exe
+          cargo build --release --locked --no-default-features --features cpu
+          cp target/release/kiroku-desktop.exe kiroku-desktop-cpu.exe
+      - name: WebView kontrolü
+        shell: bash
+        run: |
+          # Bağımlılık ağacında WebView/tarayıcı motoru olmamalı
+          if cargo tree --locked -e normal | grep -Ei '\b(wry|tao|webview2|webkit2gtk|tauri|cef)\b'; then
+            echo "::error::WebView bağımlılığı bulundu"; exit 1
+          fi
+          # Çalıştırılabilir dosya WebView2 yükleyicisine bağlanmamalı
+          for exe in kiroku-desktop-gpu.exe kiroku-desktop-cpu.exe; do
+            if grep -aqi 'WebView2Loader' "$exe"; then
+              echo "::error::$exe WebView2Loader içeriyor"; exit 1
+            fi
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kiroku-desktop-windows
+          path: |
+            desktop/kiroku-desktop-gpu.exe
+            desktop/kiroku-desktop-cpu.exe
+          retention-days: 14

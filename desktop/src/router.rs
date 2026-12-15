@@ -1,0 +1,199 @@
+//! Uygulama içi gezinme: sayfa listesi ve ileri/geri geçmişi.
+//!
+//! Masaüstünde URL yok; Dioxus Router'ın native'deki davranışı henüz olgun değil ve Kiroku'nun
+//! gezinmesi düz bir sayfa listesi. Bu yüzden küçük, test edilebilir bir geçmiş yığını kullanılır.
+//! Kısayollar: Alt+← / Alt+→, farenin geri/ileri tuşları.
+
+use serde::{Deserialize, Serialize};
+
+use crate::components::icon::IconName;
+
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, Serialize, Deserialize)]
+pub enum Route {
+    Home,
+    Anime,
+    Watchlist,
+    Waitlist,
+    Series,
+    Movies,
+    Books,
+    Salon,
+    Stats,
+    Settings,
+    DesignSystem,
+}
+
+pub struct NavSection {
+    pub title: &'static str,
+    pub routes: &'static [Route],
+}
+
+/// Kenar çubuğu düzeni (kullanıcının istediği sıra)
+pub const NAV: &[NavSection] = &[
+    NavSection { title: "Kütüphane", routes: &[Route::Home, Route::Anime, Route::Watchlist, Route::Waitlist] },
+    NavSection { title: "Medya", routes: &[Route::Series, Route::Movies, Route::Books] },
+    NavSection { title: "Sen", routes: &[Route::Salon, Route::Stats, Route::Settings] },
+];
+
+impl Route {
+    pub fn label(self) -> &'static str {
+        match self {
+            Route::Home => "Ana Sayfa",
+            Route::Anime => "Anime",
+            Route::Watchlist => "Watchlist",
+            Route::Waitlist => "Waitlist",
+            Route::Series => "Diziler",
+            Route::Movies => "Filmler",
+            Route::Books => "Kitaplar",
+            Route::Salon => "Salon",
+            Route::Stats => "İstatistikler",
+            Route::Settings => "Ayarlar",
+            Route::DesignSystem => "Tasarım sistemi",
+        }
+    }
+
+    /// Üst çubuktaki küçük üst başlık
+    pub fn section(self) -> &'static str {
+        match self {
+            Route::Home | Route::Anime | Route::Watchlist | Route::Waitlist => "Kütüphane",
+            Route::Series | Route::Movies | Route::Books => "Medya",
+            Route::Salon | Route::Stats => "Sen",
+            Route::Settings | Route::DesignSystem => "Ayarlar",
+        }
+    }
+
+    pub fn icon(self) -> IconName {
+        match self {
+            Route::Home => IconName::Home,
+            Route::Anime => IconName::Anime,
+            Route::Watchlist => IconName::Watchlist,
+            Route::Waitlist => IconName::Waitlist,
+            Route::Series => IconName::Series,
+            Route::Movies => IconName::Movie,
+            Route::Books => IconName::Book,
+            Route::Salon => IconName::Salon,
+            Route::Stats => IconName::Stats,
+            Route::Settings => IconName::Settings,
+            Route::DesignSystem => IconName::Palette,
+        }
+    }
+
+    /// Alt+1…9 kısayolu için kenar çubuğundaki sıra
+    pub fn by_shortcut(n: usize) -> Option<Route> {
+        NAV.iter().flat_map(|s| s.routes.iter().copied()).nth(n.checked_sub(1)?)
+    }
+}
+
+/// İleri/geri geçmişi. Aynı sayfaya gitmek geçmişe eklenmez.
+#[derive(Clone, Debug, PartialEq)]
+pub struct History {
+    back: Vec<Route>,
+    current: Route,
+    forward: Vec<Route>,
+}
+
+const MAX_HISTORY: usize = 50;
+
+impl History {
+    pub fn new(start: Route) -> Self {
+        Self { back: Vec::new(), current: start, forward: Vec::new() }
+    }
+
+    pub fn current(&self) -> Route {
+        self.current
+    }
+
+    pub fn can_go_back(&self) -> bool {
+        !self.back.is_empty()
+    }
+
+    pub fn can_go_forward(&self) -> bool {
+        !self.forward.is_empty()
+    }
+
+    pub fn push(&mut self, route: Route) {
+        if route == self.current {
+            return;
+        }
+        self.back.push(self.current);
+        if self.back.len() > MAX_HISTORY {
+            self.back.remove(0);
+        }
+        self.current = route;
+        self.forward.clear();
+    }
+
+    pub fn back(&mut self) -> bool {
+        match self.back.pop() {
+            Some(prev) => {
+                self.forward.push(self.current);
+                self.current = prev;
+                true
+            }
+            None => false,
+        }
+    }
+
+    pub fn forward(&mut self) -> bool {
+        match self.forward.pop() {
+            Some(next) => {
+                self.back.push(self.current);
+                self.current = next;
+                true
+            }
+            None => false,
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn push_back_forward() {
+        let mut h = History::new(Route::Home);
+        h.push(Route::Anime);
+        h.push(Route::Books);
+        assert_eq!(h.current(), Route::Books);
+        assert!(h.back());
+        assert_eq!(h.current(), Route::Anime);
+        assert!(h.can_go_forward());
+        assert!(h.forward());
+        assert_eq!(h.current(), Route::Books);
+        assert!(!h.forward());
+    }
+
+    #[test]
+    fn new_navigation_clears_forward_and_ignores_same_page() {
+        let mut h = History::new(Route::Home);
+        h.push(Route::Anime);
+        h.back();
+        h.push(Route::Home); // aynı sayfa: değişmez
+        assert!(h.can_go_forward());
+        h.push(Route::Salon);
+        assert!(!h.can_go_forward());
+        assert_eq!(h.current(), Route::Salon);
+    }
+
+    #[test]
+    fn history_is_bounded() {
+        let mut h = History::new(Route::Home);
+        for i in 0..200 {
+            h.push(if i % 2 == 0 { Route::Anime } else { Route::Books });
+        }
+        let mut steps = 0;
+        while h.back() {
+            steps += 1;
+        }
+        assert_eq!(steps, MAX_HISTORY);
+    }
+
+    #[test]
+    fn shortcuts_follow_sidebar_order() {
+        assert_eq!(Route::by_shortcut(1), Some(Route::Home));
+        assert_eq!(Route::by_shortcut(2), Some(Route::Anime));
+        assert_eq!(Route::by_shortcut(0), None);
+        assert_eq!(Route::by_shortcut(99), None);
+    }
+}

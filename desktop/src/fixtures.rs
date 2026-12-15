@@ -35,7 +35,8 @@ const TITLES: &[(&str, &str)] = &[
     ("Tokei Jikake", "Clockwork"),
 ];
 
-const GENRES: &[&str] = &["Drama", "Mystery", "Slice of Life", "Fantasy", "Action", "Romance", "Sci-Fi", "Comedy", "Supernatural", "Adventure"];
+const GENRES: &[&str] =
+    &["Drama", "Mystery", "Slice of Life", "Fantasy", "Action", "Romance", "Sci-Fi", "Comedy", "Supernatural", "Adventure"];
 const FORMATS: &[&str] = &["TV", "TV", "TV", "Film", "OVA", "ONA"];
 
 /// Afiş renk çiftleri (üst, alt). Tasarım paletinin dışında kalmasın diye koyu ve doygunluğu düşük.
@@ -72,7 +73,7 @@ pub fn sample_items(count: usize) -> Vec<MediaItem> {
                 format: FORMATS[i % FORMATS.len()].to_string(),
                 episodes,
                 watched,
-                score: if matches!(status, WatchState::Planning) { 0.0 } else { 5.0 + ((i * 37) % 50) as f64 / 10.0 },
+                score: if matches!(status, WatchState::Planning) { 0.0 } else { (50 + (i * 37) % 50) as f64 },
                 genres: (0..3).map(|k| GENRES[(i + k * 3) % GENRES.len()].to_string()).collect(),
                 poster: posters[i % posters.len()].clone(),
                 status,

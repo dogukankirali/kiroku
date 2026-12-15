@@ -82,11 +82,7 @@ impl Anime {
 
     /// Göreli kapak adresini (`/api/anime-cover?id=…`) verilen sunucuya göre tam adrese çevirir.
     pub fn cover_url(&self, api_origin: &str) -> String {
-        if self.cover.starts_with('/') {
-            format!("{}{}", api_origin.trim_end_matches('/'), self.cover)
-        } else {
-            self.cover.clone()
-        }
+        if self.cover.starts_with('/') { format!("{}{}", api_origin.trim_end_matches('/'), self.cover) } else { self.cover.clone() }
     }
 }
 
@@ -118,6 +114,7 @@ pub struct MediaItem {
     pub format: String,
     pub episodes: i64,
     pub watched: i64,
+    /// 0–100 (web uygulamasındaki anime puanı gibi); 0 = puanlanmadı
     pub score: f64,
     pub genres: Vec<String>,
     pub poster: String,

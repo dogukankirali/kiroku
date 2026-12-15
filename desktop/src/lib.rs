@@ -1,11 +1,19 @@
-//! Kiroku masaüstü uygulaması — Faz 1 renderer prototipi.
+//! Kiroku masaüstü uygulaması.
 //!
 //! Arayüz tamamen Rust ile yazılır ve Dioxus Native (Blitz + Vello) ile çizilir; WebView,
-//! tarayıcı motoru ya da JavaScript kullanılmaz. Mimari kararı: docs/desktop/RENDERER_EVALUATION.md
+//! tarayıcı motoru ya da JavaScript kullanılmaz. Mimari: docs/desktop/ARCHITECTURE.md
 
 pub mod anilist;
 pub mod app;
 pub mod components;
+pub mod config;
+pub mod error;
 pub mod fixtures;
+pub mod logging;
 pub mod models;
+pub mod native;
+pub mod pages;
+pub mod router;
+pub mod state;
 pub mod theme;
+pub mod utils;

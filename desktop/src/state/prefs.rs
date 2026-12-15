@@ -1,0 +1,142 @@
+//! Yalnızca bu bilgisayara ait tercihler (bulut verisi değil).
+//!
+//! `%APPDATA%\Kiroku\Kiroku\config\prefs.json` içinde JSON olarak tutulur. Bulut verisi (anime,
+//! puanlar, notlar…) burada asla saklanmaz; o veri yalnızca API'den gelir. Dosya bozuksa ya da
+//! sürüm farklıysa varsayılanlara dönülür ve bozuk dosya `.bak` olarak bırakılır.
+
+use std::path::{Path, PathBuf};
+
+use serde::{Deserialize, Serialize};
+
+use crate::router::Route;
+
+pub const PREFS_VERSION: u32 = 1;
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct LocalPrefs {
+    pub version: u32,
+    /// Mantıksal piksel (ölçekten bağımsız)
+    pub window_width: f64,
+    pub window_height: f64,
+    pub window_maximized: bool,
+    pub sidebar_collapsed: bool,
+    pub last_route: Route,
+    /// Animasyonları kapat (erişilebilirlik)
+    pub reduce_motion: bool,
+}
+
+impl Default for LocalPrefs {
+    fn default() -> Self {
+        Self {
+            version: PREFS_VERSION,
+            window_width: 1360.0,
+            window_height: 860.0,
+            window_maximized: false,
+            sidebar_collapsed: false,
+            last_route: Route::Home,
+            reduce_motion: false,
+        }
+    }
+}
+
+pub const MIN_WINDOW: (f64, f64) = (760.0, 520.0);
+
+impl LocalPrefs {
+    /// Dosyadan okur; yoksa ya da okunamazsa varsayılan döner (hata loglanır, uygulama açılır).
+    pub fn load(path: &Path) -> Self {
+        match std::fs::read_to_string(path) {
+            Ok(text) => match serde_json::from_str::<LocalPrefs>(&text) {
+                Ok(p) if p.version == PREFS_VERSION => p.sanitized(),
+                Ok(p) => {
+                    tracing::warn!(version = p.version, "tercih dosyasının sürümü farklı, varsayılanlar kullanılıyor");
+                    Self::default()
+                }
+                Err(err) => {
+                    tracing::warn!(%err, "tercih dosyası bozuk, yedeklenip varsayılanlar kullanılıyor");
+                    let _ = std::fs::rename(path, path.with_extension("json.bak"));
+                    Self::default()
+                }
+            },
+            Err(err) if err.kind() == std::io::ErrorKind::NotFound => Self::default(),
+            Err(err) => {
+                tracing::warn!(%err, "tercih dosyası okunamadı");
+                Self::default()
+            }
+        }
+    }
+
+    /// Geçici dosyaya yazıp yeniden adlandırır: yazma yarıda kesilirse eski dosya bozulmaz.
+    pub fn save(&self, path: &Path) -> std::io::Result<()> {
+        if let Some(dir) = path.parent() {
+            std::fs::create_dir_all(dir)?;
+        }
+        let tmp: PathBuf = path.with_extension("json.tmp");
+        std::fs::write(&tmp, serde_json::to_vec_pretty(self).expect("tercihler serileştirilebilir"))?;
+        std::fs::rename(&tmp, path)
+    }
+
+    /// Ekran dışına taşmış ya da anlamsız pencere boyutlarını düzeltir.
+    pub fn sanitized(mut self) -> Self {
+        let valid = |v: f64| v.is_finite() && v > 0.0;
+        let d = Self::default();
+        if !valid(self.window_width) {
+            self.window_width = d.window_width;
+        }
+        if !valid(self.window_height) {
+            self.window_height = d.window_height;
+        }
+        self.window_width = self.window_width.clamp(MIN_WINDOW.0, 7680.0);
+        self.window_height = self.window_height.clamp(MIN_WINDOW.1, 4320.0);
+        if self.last_route == Route::DesignSystem {
+            self.last_route = Route::Home;
+        }
+        self
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn round_trip() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("prefs.json");
+        let prefs = LocalPrefs { sidebar_collapsed: true, last_route: Route::Books, window_width: 1000.0, ..Default::default() };
+        prefs.save(&path).unwrap();
+        assert_eq!(LocalPrefs::load(&path), prefs);
+    }
+
+    #[test]
+    fn missing_file_gives_defaults() {
+        let dir = tempfile::tempdir().unwrap();
+        assert_eq!(LocalPrefs::load(&dir.path().join("yok.json")), LocalPrefs::default());
+    }
+
+    #[test]
+    fn corrupt_file_is_backed_up() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("prefs.json");
+        std::fs::write(&path, "{ bozuk").unwrap();
+        assert_eq!(LocalPrefs::load(&path), LocalPrefs::default());
+        assert!(dir.path().join("prefs.json.bak").exists());
+    }
+
+    #[test]
+    fn unknown_fields_and_missing_fields_are_tolerated() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("prefs.json");
+        std::fs::write(&path, r#"{"version":1,"sidebar_collapsed":true,"gelecekte_eklenecek":5}"#).unwrap();
+        let p = LocalPrefs::load(&path);
+        assert!(p.sidebar_collapsed);
+        assert_eq!(p.window_width, 1360.0);
+    }
+
+    #[test]
+    fn sanitizes_window_size() {
+        let p = LocalPrefs { window_width: 10.0, window_height: f64::NAN, ..Default::default() }.sanitized();
+        assert_eq!(p.window_width, MIN_WINDOW.0);
+        assert_eq!(p.window_height, 860.0);
+    }
+}

@@ -1,0 +1,110 @@
+//! Satır içi SVG ikonlar (24×24, 1.75 çizgi). Blitz `svg` özelliğiyle usvg üzerinden çizer;
+//! ikon fontu ya da harici dosya yok, renk `currentColor` ile yazı renginden gelir.
+
+use dioxus::prelude::*;
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum IconName {
+    Home,
+    Anime,
+    Watchlist,
+    Waitlist,
+    Series,
+    Movie,
+    Book,
+    Salon,
+    Stats,
+    Settings,
+    Palette,
+    Search,
+    Bell,
+    Sort,
+    Collapse,
+    Cloud,
+    Close,
+    Back,
+    Forward,
+    ChevronDown,
+    ChevronLeft,
+    ChevronRight,
+    Check,
+    Star,
+    StarFilled,
+    Plus,
+    Filter,
+    Grid,
+    List,
+    Grip,
+    Info,
+    Warning,
+    Trash,
+    Edit,
+    Folder,
+}
+
+#[component]
+pub fn Icon(name: IconName, #[props(default = "icon".to_string())] class: String) -> Element {
+    let body = match name {
+        IconName::Home => rsx! { path { d: "M3 11.5 12 4l9 7.5" } path { d: "M5.5 10v9.5h13V10" } },
+        IconName::Anime => {
+            rsx! { rect { x: "3", y: "5", width: "18", height: "13", rx: "2.5" } path { d: "M10 9.2v4.6l4-2.3z" } path { d: "M8 21h8" } }
+        }
+        IconName::Watchlist => rsx! { path { d: "M6 3.5h12v17l-6-4-6 4z" } },
+        IconName::Waitlist => rsx! { circle { cx: "12", cy: "12", r: "8.5" } path { d: "M12 7.5V12l3 2" } },
+        IconName::Series => rsx! { rect { x: "3", y: "6", width: "18", height: "12", rx: "2" } path { d: "M8 3l4 3 4-3" } },
+        IconName::Movie => {
+            rsx! { rect { x: "3.5", y: "4", width: "17", height: "16", rx: "2" } path { d: "M3.5 9h17M8 4v5M13 4v5M3.5 15h17" } }
+        }
+        IconName::Book => {
+            rsx! { path { d: "M4 5.5c3-1.5 5.5-1.5 8 0v14c-2.5-1.5-5-1.5-8 0z" } path { d: "M12 5.5c2.5-1.5 5-1.5 8 0v14c-3-1.5-5.5-1.5-8 0" } }
+        }
+        IconName::Salon => rsx! { circle { cx: "12", cy: "12", r: "8.5" } path { d: "M10.2 8.8v6.4l5-3.2z" } },
+        IconName::Stats => rsx! { path { d: "M4 20V10M10 20V4M16 20v-7M21 20H3" } },
+        IconName::Settings => {
+            rsx! { circle { cx: "12", cy: "12", r: "3" } path { d: "M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8" } }
+        }
+        IconName::Palette => {
+            rsx! { path { d: "M12 3.5a8.5 8.5 0 1 0 0 17c1.2 0 1.8-.9 1.4-1.9-.5-1.2.3-2.3 1.5-2.3h1.6a4 4 0 0 0 4-4C20.5 7.2 16.7 3.5 12 3.5z" } circle { cx: "7.8", cy: "11", r: "1" } circle { cx: "10.5", cy: "7.4", r: "1" } circle { cx: "15", cy: "7.8", r: "1" } }
+        }
+        IconName::Search => rsx! { circle { cx: "11", cy: "11", r: "6.5" } path { d: "M16 16l4.5 4.5" } },
+        IconName::Bell => rsx! { path { d: "M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z" } path { d: "M10 20.5h4" } },
+        IconName::Sort => rsx! { path { d: "M7 4v16M3.5 16.5 7 20l3.5-3.5M17 20V4M13.5 7.5 17 4l3.5 3.5" } },
+        IconName::Collapse => rsx! { rect { x: "3.5", y: "4.5", width: "17", height: "15", rx: "2" } path { d: "M9.5 4.5v15" } },
+        IconName::Cloud => rsx! { path { d: "M7 18.5h10.5a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.3 9.6 4.5 4.5 0 0 0 7 18.5z" } },
+        IconName::Close => rsx! { path { d: "M6 6l12 12M18 6 6 18" } },
+        IconName::Back => rsx! { path { d: "M19 12H5M11 6l-6 6 6 6" } },
+        IconName::Forward => rsx! { path { d: "M5 12h14M13 6l6 6-6 6" } },
+        IconName::ChevronDown => rsx! { path { d: "M6 9.5l6 6 6-6" } },
+        IconName::ChevronLeft => rsx! { path { d: "M14.5 6l-6 6 6 6" } },
+        IconName::ChevronRight => rsx! { path { d: "M9.5 6l6 6-6 6" } },
+        IconName::Check => rsx! { path { d: "M5 12.5l4.5 4.5L19 7.5" } },
+        IconName::Star => rsx! { path { d: "M12 3.8l2.5 5.2 5.7.8-4.1 4 1 5.6L12 16.7l-5.1 2.7 1-5.6-4.1-4 5.7-.8z" } },
+        IconName::StarFilled => {
+            rsx! { path { d: "M12 3.8l2.5 5.2 5.7.8-4.1 4 1 5.6L12 16.7l-5.1 2.7 1-5.6-4.1-4 5.7-.8z", fill: "currentColor" } }
+        }
+        IconName::Plus => rsx! { path { d: "M12 5v14M5 12h14" } },
+        IconName::Filter => rsx! { path { d: "M4 6h16M7 12h10M10 18h4" } },
+        IconName::Grid => {
+            rsx! { rect { x: "4", y: "4", width: "6.5", height: "6.5", rx: "1.5" } rect { x: "13.5", y: "4", width: "6.5", height: "6.5", rx: "1.5" } rect { x: "4", y: "13.5", width: "6.5", height: "6.5", rx: "1.5" } rect { x: "13.5", y: "13.5", width: "6.5", height: "6.5", rx: "1.5" } }
+        }
+        IconName::List => rsx! { path { d: "M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" } },
+        IconName::Grip => rsx! { path { d: "M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01", stroke_width: "3" } },
+        IconName::Info => rsx! { circle { cx: "12", cy: "12", r: "8.5" } path { d: "M12 11v5.5M12 7.8h.01" } },
+        IconName::Warning => rsx! { path { d: "M12 4 21 19.5H3z" } path { d: "M12 10v4.5M12 17h.01" } },
+        IconName::Trash => rsx! { path { d: "M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13" } },
+        IconName::Edit => rsx! { path { d: "M4.5 19.5l1-4.5L15.5 5l3.5 3.5-10 10z" } path { d: "M13 7.5l3.5 3.5" } },
+        IconName::Folder => rsx! { path { d: "M3.5 6.5a2 2 0 0 1 2-2h4l2 2.5h7a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z" } },
+    };
+    rsx! {
+        svg {
+            class: "{class}",
+            view_box: "0 0 24 24",
+            fill: "none",
+            stroke: "currentColor",
+            stroke_width: "1.75",
+            stroke_linecap: "round",
+            stroke_linejoin: "round",
+            {body}
+        }
+    }
+}

@@ -72,21 +72,34 @@ Kanıtlar: `cargo test` (12 test: modeller, sabit veri, sanal pencere hesabı, h
 
 Yorum: Sanallaştırma ile düğüm sayısı arşiv boyutundan bağımsız. Sanallaştırmasız 1500 kart yeniden yerleşimde 34 ms (60 fps bütçesinin iki katı) → büyük listelerde sanallaştırma zorunlu; tablo görünümü de sanallaştırılmalı. Ölçüm: `cargo test --release --test headless -- --nocapture perf`. GPU kare süresi ve bellek: Windows'ta `--features perf-log` ile ölçülecek.
 
+Faz 2 kabuğuyla (kenar çubuğu, üst çubuk, sayfa başlığı, sekmeler, araç çubuğu dahil; Tasarım sistemi → Kart ızgarası), aynı makine:
+
+| Senaryo | DOM düğümü | İlk kurulum + yerleşim | CPU çizim | Yeniden yerleşim |
+| --- | --- | --- | --- | --- |
+| 240 kayıt, sanal | 739 | 54 ms | 9 ms | 0,5 ms |
+| 5000 kayıt, sanal | 746 | 184 ms | 7 ms | 0,7 ms |
+| 240 kayıt, sanal değil | 3 649 | 87 ms | 8 ms | 1,7 ms |
+| 1500 kayıt, sanal değil | 21 087 | 431 ms | 8 ms | 9,4 ms |
+
+İlk kurulum Faz 1'den uzun çünkü 5000 örnek afişin (PNG data URI) üretimi ve sıralaması da bu süreye giriyor; gerçek veride afişler ağdan gelecek. Yeniden yerleşim süreleri düştü. 10 000 satırlı sanal tabloda 21 satır çiziliyor.
+
 ## 4. Bulunan sınırlamalar ve geçici çözümler
 
 | # | Sınırlama | Etki | Çözüm / durum |
 | --- | --- | --- | --- |
 | L1 | Bağımlılıklar alfa/beta (dioxus 0.8 alfa, blitz 0.3 beta, winit 0.31 beta) | API kırılmaları | `=` sabitleme, yükseltme başına PR + testler |
-| L2 | CSS `transition`/`animation` desteği belirsiz, prototipte kullanılmadı | "Yumuşak animasyonlar" | Faz 2'de kısa bir deneme; yoksa animasyonlar sinyal + zamanlayıcıyla (ör. 60 Hz `use_future`) elle |
+| L2 | ~~CSS `transition`/`animation` desteği belirsiz~~ | | **Faz 2: çalışıyor.** `@keyframes` ve `transition` headless testle zamana göre doğrulandı (`css_keyframe_animation_progresses`, `css_transition_interpolates_width`) |
 | L3 | `placeholder` görünmüyor | Arama/formlar | Boşken üstte gösterilen etiket (kendi bileşen) |
-| L4 | Odak hiçbir öğede değilken klavye olayları kök `<html>`'e gidiyor | Global kısayollar | Kabuk `tabindex=0` ve tıklamada odak geri veriliyor; Faz 2'de global kısayollar `use_window_event`/`KeyboardShortcut` ile |
+| L4 | Odak hiçbir öğede değilken klavye olayları kök `<html>`'e gidiyor; odaklı öğe DOM'dan kalkınca klavye olayları kayboluyor; programla verilen odakta `focus`/`blur` olayı yok | Global kısayollar | Faz 2: kısayollar kabukta (olaylar odaklı öğeden kabuğa kabarcıklanıyor). Modal/menü/ızgara/tablo kalkarken ve sayfa değişince `Ui::focus_shell()` odağı geri verir; metin girdisi bayrağı elle güncellenir |
 | L5 | Japonca satır bölme modeli yok (ICU4X uyarısı) | Uzun Japonca başlıklar | `complex-scripts` özelliği denenmeli (ikili boyutu artar) |
-| L6 | Uygulama içi sürükle-bırak (watchlist sıralama) hazır bileşen değil | Faz 4 | pointer capture + `pointermove` ile kendi uygulaması; prototipe alınmadı, **doğrulanmadı** |
+| L6 | HTML5 `draggable` sürükle-bırak uygulama içinde yok | Watchlist sıralama | **Faz 2: çözüldü.** `SortableList` fare olaylarıyla (mousedown/move/up + `user-select: none`); gerçek pencerede e2e ile doğrulandı, klavye karşılığı Alt+↑/↓ |
 | L7 | Yerel `<select>`, tarih seçici, tooltip yok/sınırlı | Formlar | Kendi bileşenlerimiz (prototipte açılır menü örneği) |
 | L8 | Erişilebilirlik (AccessKit) ekran okuyucuyla test edilmedi | Erişilebilirlik | Windows Ayrıcı (Narrator) ile §6'da |
 | L9 | `reqwest`'in rustls'i `aws-lc-sys` (C) derliyor | Windows MSVC derlemesinde C araç zinciri ister | Visual Studio Build Tools (C++); MinGW ile çapraz derleme burada çalıştı |
 | L10 | Grafik kütüphanesi yok | İstatistikler | `plotters` SVG çıktısı → satır içi SVG, ya da `use_wgpu`/Vello ile özel çizim (Faz 6 denemesi) |
 | L11 | İkili boyutu: sürüm .exe 43 MB (strip'li, GPU) | Dağıtım | LTO, `opt-level="z"` denemesi Faz 8 |
+| L12 | **İsabet testi kaydırma kabının kırpmasını hesaba katmıyor** (`blitz-dom` `Node::hit_inner`): yukarı kaydırılmış ve görünmeyen içerik, üstündeki başlık/sekmelere yapılan tıklamaları alıyor | Kaydırınca başlıktaki sekme, açılır menü tıklanamıyordu (Faz 2 e2e'de bulundu) | Kaydırma kabının çevresindeki sabit parçalar `position: relative; z-index: 2`: pozitif z-index'li öğeler isabet testinde önce denenir. e2e'de regresyon adımı var (09). Blitz'e hata bildirimi önerilir |
+| L13 | `pointer-events: none`, `user-select: none`, `position: fixed` | | Çalışıyor (Faz 2'de kullanıldı) |
 
 ## 5. Native oynatma seçenekleri (Salon, Faz 7)
 

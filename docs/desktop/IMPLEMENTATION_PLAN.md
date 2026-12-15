@@ -18,9 +18,22 @@ Her faz ayrı PR(lar), her PR derlenir ve testleri geçer, belgeler faz sonunda 
 
 Kapı geçilmeden Faz 2'ye başlanmaz.
 
-## Faz 2 — Masaüstü temeli
+## Faz 2 — Masaüstü temeli ✅ (bu PR, aynı dal)
 
-Klasör yapısı (ARCHITECTURE §3), router, tasarım token'ları ve font paketleme, bileşen kütüphanesinin geri kalanı (DESIGN_SYSTEM listesi), global kısayollar (`use_window_event`), `tracing` dosya logu (`%LOCALAPPDATA%\Kiroku\logs`), panik kancası, pencere durumu kalıcılığı, CI: Windows runner'da `cargo test`, `cargo build --release`, WebView denetimi. Teknik denemeler: CSS geçişleri, sanallaştırılmış tablo, uygulama içi sürükle-bırak.
+Kural (Doğukan): özellikler ve davranış web'le birebir, görünüm masaüstüne özgü yeni tasarım.
+
+- [x] Klasör yapısı: `theme/`, `router.rs`, `state/`, `components/`, `pages/`, `native/`, `utils/`, `config.rs`, `error.rs`, `logging.rs` (ARCHITECTURE §3)
+- [x] Tasarım token'ları (`theme/tokens.rs` ↔ `base.css`, testle eşleşme) ve token'lardan üretilen yazı ölçeği
+- [x] Bileşen kütüphanesi: istenen 28 bileşen, tüm durumlarıyla; "Tasarım sistemi" sayfasında görülebilir (DESIGN_SYSTEM)
+- [x] Kabuk: kenar çubuğu (daraltılabilir, ipuçlu), üst çubuk, ileri/geri geçmişi (Alt+←/→, farenin geri/ileri tuşları), Alt+1…9, Ctrl+K, Ctrl+B
+- [x] `tracing` loglama: konsol + günlük dönen dosya (`%LOCALAPPDATA%\Kiroku\Kiroku\data\logs`, 7 gün), gizli değer maskeleme, panik kancası, `AppError`
+- [x] Yerel tercihler (`%APPDATA%\Kiroku\Kiroku\config\prefs.json`): pencere boyutu/büyütülmüş, kenar çubuğu, son sayfa, hareketi azalt; bozuk dosya yedeklenir
+- [x] Denemeler: CSS `@keyframes` ve `transition` çalışıyor (headless testle zamana göre ölçüldü), 10 000 satırlı sanal tablo, fare ile sürükle-bırak sıralama + Alt+↑/↓
+- [x] Testler: 37 birim + 10 headless test, Linux'ta gerçek pencerede 20 adımlı e2e (`scripts/e2e-linux.sh`)
+- [x] CI: `.github/workflows/desktop.yml` (Windows runner: fmt, clippy, test, GPU+CPU sürüm derlemesi, WebView denetimi, exe'ler artefakt). `ci.yml` değişmedi.
+- [ ] Font paketleme: Inter yerine sistem fontları (Segoe UI Variable) kullanılıyor; lisanslı bir font gömme kararı Faz 8'e kaldı
+
+Veri sayfaları (Ana Sayfa, Anime, Watchlist…) henüz API'ye bağlı değil; sahte veri yerine hangi fazda geleceğini söyleyen durum ekranı gösterir. Örnek veri yalnızca "Tasarım sistemi" sayfasında ve etiketli.
 
 ## Faz 3 — Kimlik ve API
 
@@ -48,4 +61,4 @@ Tepsi, Windows ile başlat, yerel bildirimler, otomatik güncelleme, kurulum pak
 
 ## Bu PR'da yapılmayanlar
 
-Ürün özelliklerinin hiçbiri (giriş, gerçek veri, düzenleme) yok: prototip yalnızca renderer'ı ölçer ve test verisi kullanır. `fixtures.rs` üretime taşınmayacak.
+Ürün özelliklerinin hiçbiri (giriş, gerçek veri, düzenleme) yok: Faz 1 renderer'ı ölçer, Faz 2 temeli ve bileşenleri kurar. `fixtures.rs` yalnızca Tasarım sistemi sayfasında ve testlerde kullanılır, üretim verisi olarak kullanılmayacak.

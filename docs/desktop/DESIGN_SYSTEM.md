@@ -1,4 +1,4 @@
-# Kiroku Masaüstü tasarım sistemi (taslak, Faz 1)
+# Kiroku Masaüstü tasarım sistemi (Faz 2)
 
 Yön: karanlık öncelikli, sinematik ve sakin bir kişisel arşiv. Afişler sahnenin yıldızı; arayüz geri çekilir. Japon esintisi süs olarak değil, ölçü ve boşlukta: az çizgi, geniş nefes payı, tek bir sınırlı vurgu rengi, marka işareti olarak "記" (kiroku'nun ilk kanjisi). Web uygulamasının MUI görünümünden bilinçli olarak ayrışır; ortak olan yalnızca mor ailesinden vurgu.
 
@@ -40,11 +40,11 @@ Bundled font Faz 2'de seçilecek (lisans: OFL). Aday: **Inter** (UI, sayılar i�
 
 ## Boşluk, köşe, ölçüler
 
-4 px ızgarası: `--space-1..6` = 4, 8, 12, 16, 24, 32. Köşe: 6 (menü öğesi), 10 (kart, girdi, düğme), 14 (modal). Kenar çubuğu 232 / 72 px (daraltılmış). Üst çubuk 68 px. Kart 160×300, afiş 160×240 (2:3). Izgara: sütun 160, aralık 18 yatay / 24 dikey. Sanallaştırma bu sabit satır yüksekliğine (324 px) dayanır (`app.rs::ROW_HEIGHT`); değişirse ikisi birlikte değişir.
+4 px ızgarası: `--space-1..6` = 4, 8, 12, 16, 24, 32. Köşe: 6 (menü öğesi), 10 (kart, girdi, düğme), 14 (modal). Kenar çubuğu 232 / 72 px (daraltılmış). Üst çubuk 68 px. Kart 160×300, afiş 160×240 (2:3). Izgara: sütun 160, aralık 18 yatay / 24 dikey. Tablo satırı 44 px. Sanallaştırma bu sabit ölçülere dayanır: değerler tek yerde, `theme/tokens.rs::layout` içinde; ızgara ve tablo CSS'i (`components/media.rs::css()`, `table.rs::css()`) bu sabitlerden üretilir, elle iki yerde tutulmaz. Renkler `tokens.rs` ve `base.css`'te aynı adla durur, `css_variables_match_tokens` testi eşleşmeyi korur.
 
 ## İkonlar
 
-Kendi çizimimiz 24×24, 1.75 çizgi, yuvarlak uç, satır içi SVG (`components.rs::Icon`). Aynı çizgi ağırlığı her yerde; dolu ikon yok. Faz 2'de lisansı uygun bir set (ör. Lucide, ISC) değerlendirilebilir.
+Kendi çizimimiz 24×24, 1.75 çizgi, yuvarlak uç, satır içi SVG (`components/icon.rs`, 35 ikon). Aynı çizgi ağırlığı her yerde; tek dolu ikon puan yıldızı.
 
 ## Bileşen durumları
 
@@ -52,22 +52,61 @@ Her etkileşimli bileşen: varsayılan, hover (`--surface-2/3`), aktif/seçili (
 
 ## Bileşen listesi ve durum
 
-| Bileşen | Faz 1 | Not |
+Hepsi Faz 2'de yazıldı; "Tasarım sistemi" sayfasında (kenar çubuğunun altı) tüm durumlarıyla görülebilir.
+
+| Bileşen | Dosya | Durumlar / davranış |
 | --- | --- | --- |
-| AppShell, Sidebar, NavigationItem, TopBar, PageHeader | Prototip | `app.rs`, `components.rs` |
-| MediaCard, MediaGrid, MediaPoster, StatusBadge | Prototip | Sanallaştırılmış ızgara |
-| SearchInput | Prototip | `placeholder` Blitz'te görünmüyor → kendi etiketi |
-| Dropdown, ContextMenu, Modal, Toast | Prototip | |
-| FilterChip | Prototip | Durum çipleri |
-| MediaTable, MediaMetadata, RatingControl, FilterPanel, Tooltip, ConfirmationDialog, LoadingSkeleton, EmptyState (prototipte basit), Pagination, TabBar, SettingsPanel, UserAvatar, StatCard | Faz 2 | |
+| AppShell | `app.rs` | Kabuk, global kısayollar, sayfa geçişinde odak |
+| Sidebar, NavigationItem | `components/shell.rs` | Etkin, hover, odak; daraltılmışken ipucu; Alt+1…9 |
+| TopBar, PageHeader | `components/shell.rs` | Geri/ileri (devre dışı durumlu), bölüm + başlık, arama yuvası |
+| Button, IconButton | `components/button.rs` | Birincil, ikincil, hayalet, tehlike; devre dışı, yükleniyor; Enter/Space |
+| SearchInput, TextField | `components/input.rs` | Kendi yer tutucusu, temizle, kısayol ipucu; hata, ipucu, devre dışı |
+| Dropdown | `components/menu.rs` | ↑/↓/Enter/Esc, dışarı tıklayınca kapanır, sağa/sola hizalı, devre dışı |
+| ContextMenu | `components/menu.rs` | Fare ve Shift+F10/Menü tuşu; pencere kenarında ters açılır; devre dışı ve tehlike öğeleri |
+| Modal, ConfirmationDialog | `components/overlay.rs` | Odak alır, Esc/arka plan kapatır; onayda Enter, meşgul durumu |
+| Toast (ToastHost) | `components/toast.rs` | Bilgi/başarı/hata, en fazla 3, hata 6 s |
+| Tooltip | `components/tooltip.rs` | Hover ve klavye odağı (saf CSS) |
+| FilterChip, FilterPanel | `components/filter.rs` | Seçili, sayaç, devre dışı; panelde etkin sayısı + Temizle |
+| TabBar | `components/tabs.rs` | Sayaçlı sekmeler, ←/→ |
+| Pagination | `components/pagination.rs` | Üç noktalı sayfa düğmeleri, uçlarda devre dışı |
+| RatingControl | `components/rating.rs` | 0–100 (web'deki gibi), sürükle, ←/→ ±1, Shift ±10, Home/End |
+| StatusBadge, UserAvatar, StatCard | `components/badge.rs` | 5 izleme durumu rengi; baş harf ya da görsel; ilerleme çubuklu sayaç |
+| SettingsPanel, SettingsRow, Toggle | `components/settings.rs` | Anahtar: açık/kapalı/devre dışı, geçişli |
+| MediaPoster, MediaMetadata, MediaCard, MediaGrid | `components/media.rs` | Sanal ızgara, yön tuşları + PageUp/Down + Ctrl+Home/End, seçimi görünür tutan kaydırma |
+| MediaTable | `components/table.rs` | Sanal satırlar, sütuna göre sıralama, ↑/↓, Enter |
+| LoadingSkeleton (CardSkeleton, RowSkeleton), EmptyState, ErrorState | `components/feedback.rs` | Gerçek ölçüde iskelet; eylemli boş durum; yeniden dene |
+| SortableList | `components/sortable.rs` | Fareyle sürükle (canlı yer açma), Alt+↑/↓ |
+
+Kurallar:
+
+- Bileşenler ham renk yazmaz, `var(--…)` kullanır. Sınıf adları bileşen önekiyle yazılır: Faz 2'de rozetin `overlay` sınıfı modalın `.overlay` kuralıyla çakışıp tam ekran oldu; bu yüzden genel adlar (`overlay`, `active`…) yalnızca kendi bileşeniyle birlikte seçicide kullanılır.
+- Kaydırma kabının çevresindeki sabit parçalar (kenar çubuğu, üst çubuk, sayfa başlığı, araç çubuğu, tablo başlığı, modal başlık/altlığı) `position: relative; z-index: 2` taşır; neden: RENDERER_EVALUATION L12.
+- Etkileşimli öğeler `user-select: none` (sürüklerken metin seçilmesin), dekoratif katmanlar `pointer-events: none`.
 
 ## Hareket
 
-Blitz'te CSS geçişleri doğrulanmadı (RENDERER_EVALUATION L2). İlke: hareket bilgi taşır (modal açılışı 120–160 ms opaklık + 8 px kayma, hover anında). Destek yoksa animasyon eklenmez; titreşimli ya da yarım animasyon yerine anlık değişim tercih edilir.
+Stylo'nun CSS `@keyframes` animasyonları ve `transition` geçişleri Blitz'te çalışıyor; iki headless test zamana göre ara değerleri ölçüyor (opaklık t=0 → 0, t=0.3 s → 0.68, sonda 1; genişlik 100 → 300 → 500 px). Süreler: `--motion-fast` 120 ms (menü, bildirim, anahtar), `--motion-base` 180 ms (modal, sayfa geçişi). Ortak animasyonlar `base.css`'te: `k-fade-in`, `k-rise-in` (opaklık + 8 px kayma), `k-shimmer` (iskelet), `k-spin`. Ayarlar → "Hareketi azalt" tüm animasyon ve geçişleri kapatır. İlke: hareket bilgi taşır, hover anında değişir.
 
 ## Ekran görüntüleri
 
-Prototip, Linux'ta gerçek pencerede (wgpu + Vello, Xvfb):
+Faz 2, headless (Vello CPU, `cargo test` üretir):
+
+![Tasarım sistemi](img/faz2-headless-tasarim-sistemi.png)
+![Sanal kart ızgarası](img/faz2-headless-izgara.png)
+![Sanal tablo, 10 000 satır](img/faz2-headless-tablo.png)
+![Ayarlar, daraltılmış kenar çubuğu](img/faz2-headless-ayarlar-dar.png)
+![API'ye bağlanmamış sayfanın durumu](img/faz2-headless-ana-sayfa.png)
+
+Faz 2, gerçek pencerede (wgpu + Vello, Xvfb, `scripts/e2e-linux.sh`):
+
+![Onay iletişim kutusu](img/faz2-pencere-05-onay.png)
+![Ayrıntı modalı](img/faz2-pencere-11-ayrinti-modal.png)
+![Sağ tık menüsü](img/faz2-pencere-13-sag-tik.png)
+![Ctrl+K arama](img/faz2-pencere-14-arama.png)
+![Sürükle-bırak sonrası](img/faz2-pencere-16-birakildi.png)
+![Daraltılmış kenar çubuğu](img/faz2-pencere-17-ayarlar-dar.png)
+
+Faz 1 prototipi:
 
 ![Açılış](img/prototip-acilis.png)
 ![Ayrıntı modalı](img/prototip-modal.png)

@@ -1,10 +1,10 @@
 [package]
 name = "kiroku-desktop"
-version = "0.0.1"
+version = "0.1.0"
 edition = "2024"
 rust-version = "1.88"
 publish = false
-description = "Kiroku masaüstü: Dioxus Native (Blitz) renderer prototipi (Faz 1)"
+description = "Kiroku masaüstü uygulaması (Dioxus Native, WebView yok)"
 
 # Masaüstü uygulaması depodaki diğer projelerden bağımsız derlenir.
 [workspace]
@@ -21,7 +21,7 @@ perf-log = ["dioxus-native/log-times"]
 [dependencies]
 # Alpha/beta sürümler bilerek tam sürüme sabitlendi (=): Blitz/Dioxus Native API'si sürümler arasında değişiyor.
 # `dioxus` crate'inin `native` özelliği kullanılmıyor; o, dioxus-native'i varsayılan özellikleriyle (GPU) zorla açıyor.
-dioxus = { version = "=0.8.0-alpha.4", default-features = false, features = ["lib", "logger"] }
+dioxus = { version = "=0.8.0-alpha.4", default-features = false, features = ["lib"] }
 dioxus-native = { version = "=0.8.0-alpha.4", default-features = false, features = [
     "accessibility",
     "net",
@@ -40,6 +40,9 @@ reqwest = { version = "0.13", default-features = false, features = ["rustls", "j
 tracing = "0.1"
 thiserror = "2"
 futures-channel = "0.3"
+directories = "6"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+tracing-appender = "0.2"
 png = "0.18"
 base64 = "0.22"
 
@@ -51,3 +54,6 @@ blitz-paint = "=0.3.0-beta.6"
 blitz-traits = "=0.3.0-beta.6"
 anyrender = "0.15"
 anyrender_vello_cpu = "0.19"
+
+[dev-dependencies.tempfile]
+version = "3"
