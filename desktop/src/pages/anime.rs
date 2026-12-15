@@ -115,6 +115,17 @@ pub fn AnimePage() -> Element {
         });
     });
 
+    // Komut paletinden "Yeni anime ekle" (web `/anime?new=1`, yalnızca yönetici)
+    let create_req = *ui.create_anime.read();
+    use_effect(use_reactive!(|create_req, admin| {
+        if create_req {
+            ui.create_anime.set(false);
+            if admin {
+                creating.set(true);
+            }
+        }
+    }));
+
     // Watchlist'ten "İzledim, tamamla" (web fromWatchList: WatchStatus -1, PlanToWatch false)
     let complete_req = *ui.complete_from_watchlist.read();
     let complete_auth = auth.clone();

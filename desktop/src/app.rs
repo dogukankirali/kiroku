@@ -187,9 +187,11 @@ pub fn App(props: AppProps) -> Element {
         let alt = m.alt();
         let typing = *ui.text_input_focused.peek();
         match e.key() {
+            // Ctrl+K komut paletini açar / kapatır (web `CommandPalette`)
             Key::Character(c) if ctrl && c.eq_ignore_ascii_case("k") => {
                 e.prevent_default();
-                ui.focus_search();
+                let open = *ui.palette_open.peek();
+                ui.palette_open.set(!open);
             }
             Key::Character(c) if c == "/" && !typing && !ctrl => {
                 e.prevent_default();
@@ -295,6 +297,9 @@ pub fn App(props: AppProps) -> Element {
             }
             if gate.is_none() {
                 crate::state::sync::SyncProgressCard {}
+            }
+            if gate.is_none() && *ui.palette_open.read() {
+                crate::pages::palette::CommandPalette {}
             }
             ToastHost {}
             if props.native {

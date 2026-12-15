@@ -50,6 +50,10 @@ pub struct Ui {
     pub complete_from_watchlist: Signal<Option<i64>>,
     /// Pencere her odak kazandığında artar; listeler sessizce yenilenir (web `focus` olayı)
     pub window_focus: Signal<u64>,
+    /// Komut paleti açık mı (Ctrl+K, web `CommandPalette`)
+    pub palette_open: Signal<bool>,
+    /// Paletten "Yeni anime ekle": Anime sayfası ekleme penceresini açar (web `/anime?new=1`)
+    pub create_anime: Signal<bool>,
 }
 
 impl Ui {
@@ -69,6 +73,8 @@ impl Ui {
             open_anime: Signal::new_in_scope(None, root),
             complete_from_watchlist: Signal::new_in_scope(None, root),
             window_focus: Signal::new_in_scope(0, root),
+            palette_open: Signal::new_in_scope(false, root),
+            create_anime: Signal::new_in_scope(false, root),
         }
     }
 

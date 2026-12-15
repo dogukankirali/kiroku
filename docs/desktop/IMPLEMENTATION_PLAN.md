@@ -65,7 +65,8 @@ Anime arşivi (sanal ızgara + tablo, sunucu tarafı filtre/sıralama), ayrınt�
 - ✅ Düzenleyici web `AnimeForm` ile birebir (kapak, çoklu tür, seri, takvimli izleme tarihleri, notlar); "Yeni anime" (AniList araması + ekleme) ve yöneticiye silme. `scripts/e2e-anime-admin-linux.sh` sahte AniList ile dener.
 - ✅ Yönetici senkronu: tümü (ilerleme kartı, durdurma) ve tek anime.
 - ✅ Watchlist (sürükle-bırak ve klavyeyle sıralama, çıkarma, "İzledim, tamamla") ve Waitlist (yayınlanmamış anime ekleme, Watchlist'e taşıma) sayfaları. `scripts/e2e-lists-linux.sh` yerel Worker ve sahte AniList ile dener.
-- ⬜ Komut paleti, ayrıntı sayfası, 5 000+ kayıt testi.
+- ✅ Komut paleti (Ctrl+K): anime araması, sayfalar, yönetici işlemleri, çıkış. `scripts/e2e-palette-linux.sh`.
+- ⬜ Ayrıntı sayfası, 5 000+ kayıt testi.
 
 ![Kart ızgarası](img/faz4-kartlar.png)
 ![Tablo](img/faz4-tablo.png)
@@ -73,6 +74,7 @@ Anime arşivi (sanal ızgara + tablo, sunucu tarafı filtre/sıralama), ayrınt�
 ![Yeni anime](img/faz4-yeni-anime.png)
 ![Watchlist](img/faz4-watchlist.png)
 ![Waitlist](img/faz4-waitlist.png)
+![Komut paleti](img/faz4-komut-paleti.png)
 
 ## Faz 5 — Diğer medya
 

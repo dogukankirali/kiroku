@@ -183,6 +183,7 @@ pub fn AnimeSearchBox() -> Element {
                 value: query.clone(),
                 placeholder: "Anime ara…",
                 shortcut: "Ctrl K",
+                on_shortcut: move |_| ui.palette_open.set(true),
                 on_input,
                 on_mounted: move |el| ui.register_search(el),
                 on_focus_change: on_focus,
@@ -255,7 +256,7 @@ pub const CSS: &str = r#"
 }
 .search-hit { display: flex; align-items: center; gap: 10px; padding: 6px 12px; cursor: pointer; }
 .search-hit:hover { background: var(--surface-2); }
-.search-hit.selected { background: var(--accent-soft); }
+.search-hit.selected { background: var(--accent-wash); }
 .search-hit-cover { width: 28px; height: 40px; border-radius: 4px; overflow: hidden; flex-shrink: 0; background: var(--surface-3); }
 .search-hit-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .search-hit-text { display: flex; flex-direction: column; min-width: 0; flex: 1 1 0px; }

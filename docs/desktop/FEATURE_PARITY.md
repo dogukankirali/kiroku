@@ -14,7 +14,7 @@ Kaynak: `frontend/src/app/**` (sayfalar), `frontend/src/components/**`, `fronten
 | Bildirim zili | `NotificationBell.tsx` | Üst çubukta, avatarın solunda | 6 | ⬜ |
 | Kenar çubuğu alt kısmı | `Sidebar.tsx` UserCard + sürüm + « / » | Kullanıcı kartı (kullanıcı adı, Yönetici / Kullanıcı) → Profil; altında sürüm ve daraltma düğmesi (Ctrl+B) | 3 | ✅ |
 | Üst çubuk araması (`SearchBox`): 2+ karakterde 200 ms sonra ilk 8 anime, kapak ve "Film / N bölüm · durum", ↑/↓, Enter, "Tüm sonuçları göster" | `Navbar.tsx`, `CommandPalette.tsx` `useAnimeSearch` | Aynı (`pages/search.rs`), her sayfada. Enter seçili animenin ayrıntısını açar (ayrı ayrıntı sayfası gelene kadar Anime sayfasında modal), seçim yoksa Anime sayfası aramayla süzülür | 4 | ✅ |
-| Komut paleti (`Ctrl K`) | `CommandPalette.tsx` (cmdk) | Global arama + komutlar | 4 | ⬜ (şimdilik Ctrl K üst çubuk aramasına odaklanır) |
+| Komut paleti (`Ctrl K`) | `CommandPalette.tsx` (cmdk) | `pages/palette.rs`: Ctrl+K aç/kapat, üst çubuktaki "Ctrl K" ipucu da açar; Animeler (2+ harf, 200 ms, ilk 8; seçince Anime sayfasında aranır), İşlemler (yönetici: "Yeni anime ekle"), Sayfalar (+ Profil), Hesap ("Çıkış yap"); cmdk gibi bulanık süzme, ↑/↓ döngülü, Enter, Esc. "CSV ile toplu içe aktar" içe aktarma gelince eklenecek | 4 | 🟡 |
 | Tema: aydınlık/karanlık, 20 vurgu rengi | `profile/AppearanceSettings.tsx`, `theme/customTheme.ts`, `localStorage` | Karanlık öncelikli; vurgu seçimi yerel tercih | 6 | ⬜ |
 | Ana sayfa (sayaçlar, watchlist önizleme) | `app/page.tsx` | Ev ekranı | 4 | ⬜ |
 

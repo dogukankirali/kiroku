@@ -6,6 +6,7 @@ pub mod account;
 pub mod anime;
 pub mod anime_form;
 pub mod design_system;
+pub mod palette;
 pub mod pending;
 pub mod search;
 pub mod settings;
@@ -27,6 +28,7 @@ pub const STYLES: &[&str] = &[
     search::CSS,
     watchlist::CSS,
     waitlist::CSS,
+    palette::CSS,
     crate::state::sync::CSS,
 ];
 

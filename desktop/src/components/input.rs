@@ -25,6 +25,9 @@ pub fn SearchInput(
     /// Tuşlar önce buraya gelir (ör. öneri listesinde ↑/↓/Enter); işleyen yayılımı durdurur
     #[props(default)]
     on_key: EventHandler<KeyboardEvent>,
+    /// Kısayol ipucuna tıklanınca (ör. "Ctrl K" komut paletini açar)
+    #[props(default)]
+    on_shortcut: Option<EventHandler<()>>,
 ) -> Element {
     let mut ui = use_ui();
     let style = width.map(|w| format!("width: {w}px;")).unwrap_or_default();
@@ -68,7 +71,14 @@ pub fn SearchInput(
                     Icon { name: IconName::Close, class: "icon-s".to_string() }
                 }
             } else if !shortcut.is_empty() {
-                span { class: "kbd", "{shortcut}" }
+                if let Some(cb) = on_shortcut {
+                    span { class: "kbd clickable", title: "Komut paleti", id: "search-shortcut",
+                        onclick: move |e: MouseEvent| { e.stop_propagation(); e.prevent_default(); cb.call(()) },
+                        "{shortcut}"
+                    }
+                } else {
+                    span { class: "kbd", "{shortcut}" }
+                }
             }
         }
     }
