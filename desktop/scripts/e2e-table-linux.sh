@@ -9,6 +9,12 @@ OUT=${2:-/tmp/kiroku-e2e-table}
 mkdir -p "$OUT"
 export KIROKU_HOME="$OUT/home"
 rm -rf "$KIROKU_HOME"
+# Uygulama girişsizken yalnızca giriş ekranını gösterir. Kabuğu sınamak için çevrimdışı bir oturum
+# yerleştirilir: sunucu kapalı bir yerel port, profil alınamaz, oturum "çevrimdışı" sürer.
+# (Giriş akışının kendisi scripts/e2e-auth-linux.sh'ta yerel Worker'a karşı denenir.)
+export KIROKU_API_ORIGIN=http://127.0.0.1:9 KIROKU_CREDENTIALS=file
+mkdir -p "$KIROKU_HOME/config"
+echo '{"http://127.0.0.1:9":"{\"token\":\"kk_e2e_cevrimdisi\",\"token_id\":null,\"username\":\"e2e\",\"is_admin\":true}"}' > "$KIROKU_HOME/config/dev-session.json"
 "$BIN" >> "$OUT/app.log" 2>&1 &
 APP=$!
 trap 'kill $APP 2>/dev/null || true' EXIT

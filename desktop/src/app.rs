@@ -11,9 +11,11 @@ use dioxus::prelude::*;
 use crate::api::ApiClient;
 use crate::components::{SearchInput, Sidebar, ToastHost, TopBar};
 use crate::config::AppConfig;
+use crate::models::User;
 use crate::native::credentials::CredentialStore;
 use crate::native::paths::AppPaths;
 use crate::pages::PageView;
+use crate::pages::account::{AuthScreen, AuthSplash};
 use crate::pages::design_system::DemoConfig;
 use crate::router::{History, Route};
 use crate::state::prefs::LocalPrefs;
@@ -44,6 +46,10 @@ pub struct AppProps {
     /// Oturum anahtarının deposu; `None`: bellek içi (headless testler, diske/OS'a yazılmaz)
     #[props(default)]
     pub store: Option<CredentialStore>,
+    /// Yalnızca testler: bu kullanıcıyla giriş yapılmış başlar, saklı oturum sunucuya sorulmaz.
+    /// Uygulama (`main.rs`) bunu hiçbir zaman vermez.
+    #[props(default)]
+    pub signed_in: Option<User>,
 }
 
 impl Route {
@@ -71,9 +77,15 @@ pub fn App(props: AppProps) -> Element {
     let auth = use_context_provider(move || Auth::new(ApiClient::new(&auth_config).expect("HTTP istemcisi"), store));
     // Açılışta saklı oturumu geri yükle (yoksa hemen "giriş yapılmadı" olur, ağa gidilmez)
     let restore_auth = auth.clone();
+    let test_user = props.signed_in.clone();
     use_hook(move || {
         let auth = restore_auth.clone();
-        spawn(async move { auth.restore().await });
+        match test_user {
+            Some(user) => auth.state.clone().set(AuthState::SignedIn { user: Box::new(user), offline: false }),
+            None => {
+                spawn(async move { auth.restore().await });
+            }
+        }
     });
 
     // Tercihler değişince (gecikmeli) diske yaz
@@ -110,6 +122,12 @@ pub fn App(props: AppProps) -> Element {
 
     let route = nav.current();
     let p = prefs();
+    // Web gibi: giriş yapılmadan kabuk (kenar çubuğu, üst çubuk, sayfalar) gösterilmez
+    let gate = match &*auth.state.read() {
+        AuthState::Checking => Some(false),
+        AuthState::SignedOut => Some(true),
+        AuthState::SignedIn { .. } => None,
+    };
     let sidebar_user = match &*auth.state.read() {
         AuthState::SignedIn { user, offline } => (
             user.display_name(),
@@ -131,7 +149,12 @@ pub fn App(props: AppProps) -> Element {
         (h.can_go_back(), h.can_go_forward())
     };
 
+    let auth_state = auth.state;
     let onkeydown = move |e: KeyboardEvent| {
+        // Giriş ekranında uygulama kısayolları (gezinme, kenar çubuğu, arama) çalışmaz
+        if !matches!(*auth_state.peek(), AuthState::SignedIn { .. }) {
+            return;
+        }
         let m = e.modifiers();
         let ctrl = m.ctrl() || m.meta();
         let alt = m.alt();
@@ -212,6 +235,9 @@ pub fn App(props: AppProps) -> Element {
                     ui.focus_shell();
                 }
             },
+            if let Some(signed_out) = gate {
+                if signed_out { AuthScreen {} } else { AuthSplash {} }
+            } else {
             Sidebar {
                 collapsed: p.sidebar_collapsed,
                 active: route,
@@ -238,6 +264,7 @@ pub fn App(props: AppProps) -> Element {
                 div { class: "page-body", key: "{route:?}", id: "page-{route:?}",
                     PageView { route }
                 }
+            }
             }
             ToastHost {}
             if props.native {

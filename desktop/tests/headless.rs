@@ -13,6 +13,8 @@ use blitz_traits::shell::{ColorScheme, Viewport};
 use dioxus::prelude::*;
 use dioxus_native_dom::DioxusDocument;
 use kiroku_desktop::app::{App, AppProps};
+use kiroku_desktop::config::AppConfig;
+use kiroku_desktop::models::User;
 use kiroku_desktop::pages::design_system::DemoConfig;
 use kiroku_desktop::router::Route;
 use kiroku_desktop::state::prefs::LocalPrefs;
@@ -20,16 +22,26 @@ use kiroku_desktop::state::prefs::LocalPrefs;
 const W: u32 = 1360;
 const H: u32 = 860;
 
+/// Testler giriş yapılmış başlar (uygulama girişsizken yalnızca giriş ekranını gösterir)
+fn test_user() -> User {
+    User { id: 1, username: "dogukan".into(), first_name: "Doğukan".into(), ..Default::default() }
+}
+
+fn signed_in() -> AppProps {
+    AppProps { signed_in: Some(test_user()), ..Default::default() }
+}
+
 fn props(route: Route) -> AppProps {
-    AppProps { start: Some(route), ..Default::default() }
+    AppProps { start: Some(route), ..signed_in() }
+}
+
+/// Girişsiz; sunucu olarak kapalı yerel bir port verilir ki testler üretime istek atmasın
+fn signed_out(route: Route) -> AppProps {
+    AppProps { start: Some(route), config: AppConfig::with_origin("http://127.0.0.1:9").unwrap(), ..Default::default() }
 }
 
 fn demo(tab: &'static str, grid_items: usize, virtualize: bool) -> AppProps {
-    AppProps {
-        start: Some(Route::DesignSystem),
-        demo: DemoConfig { grid_items, table_items: 10_000, virtualize, tab },
-        ..Default::default()
-    }
+    AppProps { start: Some(Route::DesignSystem), demo: DemoConfig { grid_items, table_items: 10_000, virtualize, tab }, ..signed_in() }
 }
 
 fn build(props: AppProps) -> DioxusDocument {
@@ -140,7 +152,8 @@ fn shell_lays_out_sidebar_topbar_and_page() {
         "İstatistikler",
         "Tasarım sistemi",
         "Ana Sayfa henüz bağlanmadı",
-        "Giriş yapılmadı",
+        "Doğukan",
+        "@dogukan",
     ] {
         assert!(text.contains(expected), "'{expected}' çizilmedi");
     }
@@ -166,7 +179,7 @@ fn collapsed_sidebar_comes_from_prefs() {
     let mut doc = build(AppProps {
         start: Some(Route::Settings),
         prefs: LocalPrefs { sidebar_collapsed: true, ..Default::default() },
-        ..Default::default()
+        ..signed_in()
     });
     let (_, _, w, _) = element_rect(&doc, "sidebar");
     assert_eq!(w, 72.0);
@@ -178,20 +191,45 @@ fn collapsed_sidebar_comes_from_prefs() {
 
 /// Giriş yapılmamışken Hesap sayfası web'deki giriş formunu gösterir; ağa gidilmez (depo boş)
 #[test]
-fn account_page_shows_login_form_when_signed_out() {
-    let mut doc = build(props(Route::Account));
-    settle(&mut doc);
-    let inner = doc.inner.borrow();
-    let text = text_of(&inner);
-    for t in ["Tekrar hoş geldin", "KULLANICI ADI YA DA E-POSTA", "ŞİFRE", "Şifremi unuttum", "Giriş yap", "Kayıt ol"] {
-        assert!(text.contains(t), "'{t}' yok");
+fn signed_out_shows_full_screen_login_like_web() {
+    // Hangi sayfadan açılırsa açılsın: web'deki gibi kenar çubuğu ve üst çubuk yok, yalnızca giriş
+    // Vitrin kapakları reqwest ile istenir: Tokio çalışma zamanı gerekir (uygulamada dioxus-native sağlar)
+    let rt = tokio::runtime::Runtime::new().unwrap();
+    let _guard = rt.enter();
+    for route in [Route::Home, Route::Anime, Route::Account, Route::DesignSystem] {
+        let mut doc = build(signed_out(route));
+        settle(&mut doc);
+        let inner = doc.inner.borrow();
+        let text = text_of(&inner);
+        for t in [
+            "Tekrar hoş geldin",
+            "Arşivine devam etmek için giriş yap.",
+            "KULLANICI ADI YA DA E-POSTA",
+            "ŞİFRE",
+            "Şifremi unuttum",
+            "Giriş yap",
+            "Hesabın yok mu?",
+            "Kayıt ol",
+            "İzlediğin her şey,",
+            "tek bir arşivde.",
+            "medya arşivi",
+        ] {
+            assert!(text.contains(t), "{route:?}: '{t}' yok");
+        }
+        for id in ["auth-screen", "auth-showcase", "login-user", "login-password", "login-submit"] {
+            assert!(inner.get_element_by_id(id).is_some(), "{route:?}: #{id} yok");
+        }
+        for id in ["sidebar", "profile-chip", "topbar", "content"] {
+            assert!(inner.get_element_by_id(id).is_none(), "{route:?}: girişsizken #{id} görünmemeli");
+        }
+        drop(inner);
+        if route == Route::Home {
+            // Web gibi iki sütun: solda vitrin (%55), sağda form
+            let (_, _, sw, _) = element_rect(&doc, "auth-showcase");
+            assert!((sw - W as f32 * 0.55).abs() < 40.0, "vitrin genişliği {sw}");
+            save_png("giris.png", &snapshot(&mut doc));
+        }
     }
-    for id in ["login-user", "login-password", "login-submit", "profile-chip"] {
-        assert!(inner.get_element_by_id(id).is_some(), "#{id} yok");
-    }
-    assert!(text.contains("Giriş yapılmadı"));
-    drop(inner);
-    save_png("giris.png", &snapshot(&mut doc));
 }
 
 #[test]

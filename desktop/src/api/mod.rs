@@ -8,6 +8,7 @@
 //! - Loglara yalnızca yöntem, yol, durum ve süre yazılır; başlıklar, gövdeler ve sorgu değerleri asla.
 
 pub mod auth;
+pub mod showcase;
 
 use std::sync::{Arc, RwLock};
 use std::time::{Duration, Instant};

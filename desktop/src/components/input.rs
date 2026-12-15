@@ -85,6 +85,10 @@ pub fn TextField(
     /// Etiketin sağındaki küçük bağlantı (ör. "Şifremi unuttum")
     #[props(default)]
     label_action: Option<Element>,
+    /// Açılınca odağı alır (web `autoFocus`). Blitz programla verilen odakta `focus` olayı
+    /// göndermediği için metin girdisi bayrağı burada elle açılır (RENDERER_EVALUATION L4).
+    #[props(default)]
+    autofocus: bool,
 ) -> Element {
     let mut ui = use_ui();
     let mut revealed = use_signal(|| false);
@@ -118,6 +122,18 @@ pub fn TextField(
                         oninput: move |e: FormEvent| on_input.call(e.value()),
                         onfocus: move |_| ui.text_input_focused.set(true),
                         onblur: move |_| ui.text_input_focused.set(false),
+                        onmounted: move |e: MountedEvent| {
+                            if autofocus {
+                                let el = e.data();
+                                ui.text_input_focused.set(true);
+                                spawn(async move {
+                                    // Aynı karede kalkan bileşenler odağı kabuğa geri verebiliyor
+                                    // (Ui::focus_shell); bir kare sonra odaklan
+                                    crate::utils::time::sleep_ms(30).await;
+                                    let _ = el.set_focus(true).await;
+                                });
+                            }
+                        },
                         onkeydown: move |e: KeyboardEvent| {
                             if let Some(h) = on_enter && matches!(e.key(), Key::Named(NamedKey::Enter)) {
                                 e.prevent_default();

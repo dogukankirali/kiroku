@@ -43,12 +43,12 @@ Durum: **tamamlandı** (Google girişi hariç, karar bekliyor).
 - [x] `api/auth.rs`: `POST /auth/extension-token` (ad: "Kiroku Masaüstü (<bilgisayar adı>)", 60 karakter), `POST /auth/register`, `POST /auth/forgot-password`, `GET /profile`, `GET/DELETE /profile/tokens`; kayıt doğrulaması web'in mesajlarıyla, şifre gücü (Zayıf/Orta/İyi/Güçlü)
 - [x] `native/credentials.rs`: anahtar Windows Kimlik Bilgisi Yöneticisi'nde (`keyring`, hizmet "Kiroku Masaüstü", hesap = sunucu kökü); şifre hiç saklanmaz. `KIROKU_CREDENTIALS=memory|file` yalnızca test ve geliştirme için
 - [x] `state/session.rs`: açılışta oturumu geri yükleme (`GET /profile`), 401'de oturumu düşürüp "Oturumun sona erdi" bildirimi, ağ yokken çevrimdışı oturum, çıkışta anahtarı sunucuda iptal edip yerelden silme
-- [x] Hesap sayfası: giriş (kullanıcı adı ya da e-posta), kayıt, şifremi unuttum, oturum özeti; kenar çubuğundaki kullanıcı kartı ve Ayarlar → Hesap gerçek oturumu gösterir
+- [x] Web gibi girişsizken uygulama kapalı: kenar çubuğu ve sayfalar yerine tam ekran giriş düzeni (kapak mozaiği + form, `pages/account.rs` `AuthScreen`); giriş, kayıt, şifremi unuttum web'in metinleriyle. Hesap sayfası oturum özeti ve çıkış; kenar çubuğundaki kullanıcı kartı gerçek oturumu gösterir (Doğukan'ın "giriş yapmadan neden sidebar gözüksün" geri bildirimiyle)
 - [x] Testler: 65 birim + 12 headless; yerel `wrangler dev` ile 2 entegrasyon testi (`KIROKU_TEST_API`); Linux'ta gerçek pencerede giriş e2e'si (`scripts/e2e-auth-linux.sh`: yanlış şifre, giriş, şifreyi göster, yeniden açılışta oturum, çıkış, loglarda anahtar/şifre olmadığı). Windows Kimlik Bilgisi Yöneticisi testi CI'daki Windows koşucusunda
 - [ ] Google ile giriş: Worker'a loopback + PKCE eklemesi gerektirir (API_COMPATIBILITY §11.1), karar bekliyor
 - Not: `extension-token` `lastLogin` alanını güncellemez; masaüstü girişi profilde "son giriş" olarak görünmez
 
-Gerçek pencere (Linux e2e, yerel Worker): yanlış şifre ve maskeli şifre alanı, giriş sonrası hesap.
+Gerçek pencere (Linux e2e, yerel Worker; mozaikteki kapaklar yerel deneme görselleri): yanlış şifre ve maskeli şifre alanı, giriş sonrası hesap.
 
 ![Giriş](img/faz3-giris.png)
 ![Hesap](img/faz3-hesap.png)

@@ -32,20 +32,23 @@ trap 'kill ${APP:-0} 2>/dev/null || true' EXIT
 shot() { sleep "${2:-1.2}"; import -window root "$OUT/$1.png"; echo "✓ $1"; }
 
 start_app
-xdotool mousemove 100 818 click 1; shot 01-giris-formu
-xdotool mousemove 795 329 click 1; sleep 0.6; xdotool type --delay 40 "$USER_NAME"; sleep 0.3
-xdotool mousemove 760 407 click 1; sleep 0.6; xdotool type --delay 40 "yanlis-sifre"; sleep 0.3
+# Girişsizken web gibi tam ekran giriş düzeni (kenar çubuğu yok); kullanıcı adı alanı odaklı gelir
+# Form dikeyde ortalı: hata kutusu çıkınca alanlar yukarı kayar (koordinatlar buna göre)
+shot 01-giris-formu
+xdotool type --delay 40 "$USER_NAME"; sleep 0.3
+xdotool mousemove 1054 514 click 1; sleep 0.6; xdotool type --delay 40 "yanlis-sifre"; sleep 0.3
 xdotool key Return; shot 02-yanlis-sifre 2
-xdotool mousemove 760 461 click 1; xdotool key ctrl+a BackSpace; xdotool type --delay 30 "$PASS"
-xdotool mousemove 945 461 click 1; shot 03-sifre-goster 0.8
-xdotool mousemove 945 461 click 1; sleep 0.4
-xdotool mousemove 795 514 click 1; shot 04-giris-yapildi 2.5
+xdotool mousemove 1054 544 click 1; xdotool key ctrl+a BackSpace; xdotool type --delay 30 "$PASS"
+xdotool mousemove 1217 544 click 1; shot 03-sifre-goster 0.8
+xdotool mousemove 1217 544 click 1; sleep 0.4
+xdotool mousemove 1054 597 click 1; shot 04-giris-yapildi 2.5
 stop_app
 start_app; shot 05-yeniden-acilis 1.5
 xdotool mousemove 100 818 click 1; shot 06-hesap 1.2
 grep -q "oturum geri yüklendi" "$OUT/app.log" && echo "✓ oturum geri yüklendi" || { echo "oturum geri gelmedi"; exit 1; }
 # Çıkış: anahtar sunucuda iptal edilir, depo temizlenir
 xdotool mousemove "${LOGOUT_X:-675}" "${LOGOUT_Y:-332}" click 1; shot 07-cikis 2
+# Çıkıştan sonra yine tam ekran giriş düzeni
 grep -q "çıkış yapıldı" "$OUT/app.log" && echo "✓ çıkış yapıldı" || { echo "çıkış olmadı"; exit 1; }
 grep -q "kk_" "$KIROKU_HOME/config/dev-session.json" && { echo "depo temizlenmedi"; exit 1; } || echo "✓ depo temizlendi"
 grep -E "kk_[A-Za-z0-9]" "$OUT/app.log" "$KIROKU_HOME"/logs/* && { echo "anahtar loga sızdı"; exit 1; } || echo "✓ loglarda anahtar yok"

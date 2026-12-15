@@ -62,6 +62,8 @@ KIROKU_API_ORIGIN=http://127.0.0.1:8787 DISPLAY=:99 scripts/e2e-auth-linux.sh ta
 KIROKU_TEST_API=http://127.0.0.1:8787 cargo test --test api_integration   # yerel wrangler dev'e karşı kayıt/giriş/profil/iptal
 ```
 
+Uygulama girişsizken yalnızca giriş ekranını gösterir; `e2e-linux.sh` ve `e2e-table-linux.sh` kabuğu sınamak için çevrimdışı bir deneme oturumu yerleştirir (sunucu olarak kapalı yerel port). Headless testler `AppProps { signed_in: Some(user), .. }` ile başlar.
+
 Entegrasyon ve giriş e2e'si için yerel Worker: `cd worker && cp .dev.vars.example .dev.vars && npm ci && npx wrangler d1 migrations apply DB --local && npx wrangler dev --port 8787`. Test kullanıcısını kayıt ekranından ya da entegrasyon testinden oluşturun; üretim sunucusu testlerde kullanılmaz.
 
 Headless testler ekran görüntülerini `target/tmp/screenshots/` altına yazar. CI: `.github/workflows/desktop.yml` (Windows runner: fmt, clippy, test, GPU+CPU .exe, WebView denetimi; exe'ler iş artefaktı olarak indirilebilir).

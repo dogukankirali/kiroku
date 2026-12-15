@@ -61,7 +61,7 @@ blitz-traits = "=0.3.0-beta.6"
 anyrender = "0.15"
 anyrender_vello_cpu = "0.19"
 # API entegrasyon testleri (yerel `wrangler dev`)
-tokio = { version = "1", features = ["rt", "macros"] }
+tokio = { version = "1", features = ["rt", "rt-multi-thread", "macros"] }
 
 [dev-dependencies.tempfile]
 version = "3"

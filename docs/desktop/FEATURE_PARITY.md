@@ -52,8 +52,10 @@ Kaynak: `frontend/src/app/**` (sayfalar), `frontend/src/components/**`, `fronten
 
 | Özellik | Web'de | Masaüstü | Faz | Durum |
 | --- | --- | --- | --- | --- |
-| Giriş (kullanıcı adı ya da e-posta + şifre) | `app/login`, `AuthContext` (JWT, `localStorage`) | Hesap sayfası; `kk_` anahtarı Windows Kimlik Bilgisi Yöneticisi'nde | 3 | ✅ |
-| Kayıt, doğrulama mesajları, şifre gücü | `app/register` | Aynı kurallar ve mesajlar | 3 | ✅ |
+| Girişsizken uygulamanın kapalı olması | `Layout.tsx` (AUTH_ROUTES tam ekran), `ProtectedRoute` (girişsiz → `/login`) | Girişsizken kenar çubuğu, üst çubuk ve sayfalar çizilmez; yalnızca tam ekran giriş düzeni. Açılışta oturum sorulurken bekleme ekranı | 3 | ✅ |
+| Giriş düzeni (`AuthShell`): solda kayan kapak mozaiği (`/anime-showcase`, 1 hafta önbellek) ve başlık, sağda form; dar pencerede yalnızca form | `components/auth/AuthShell.tsx` | Aynı | 3 | ✅ |
+| Giriş (kullanıcı adı ya da e-posta + şifre) | `app/login`, `AuthContext` (JWT, `localStorage`) | Aynı ekran; `kk_` anahtarı Windows Kimlik Bilgisi Yöneticisi'nde. İlk alan odaklı açılır | 3 | ✅ |
+| Kayıt, doğrulama mesajları, şifre gücü | `app/register` | Aynı kurallar ve mesajlar; güç etiketi + 4 parçalı çubuk, "Eşleşmiyor" uyarısı | 3 | ✅ |
 | Şifremi unuttum | `app/forgot-password` | Aynı uç; sıfırlama bağlantısı web'de açılır | 3 | ✅ |
 | Oturumun sürmesi, süresi dolunca çıkış | JWT 24 saat, 401'de çıkış | Anahtar iptal edilene kadar; 401'de çıkış + bildirim; ağ yokken çevrimdışı | 3 | ✅ |
 | Çıkış | Token silinir | Anahtar sunucuda iptal edilir ve yerelden silinir | 3 | ✅ |
