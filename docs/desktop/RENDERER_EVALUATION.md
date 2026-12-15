@@ -139,4 +139,21 @@ Sonuçlar bu dosyanın §7'sine eklenecek.
 
 ## 7. Windows sonuçları
 
-_Henüz yapılmadı._
+15 Aralık 2026, kişinin Windows makinesi, GPU sürümü (`kiroku-desktop-gpu.exe`, MinGW çapraz derleme):
+
+| # | Madde | Sonuç |
+| --- | --- | --- |
+| 1 | Pencere açılıyor, GPU renderer | ✅ |
+| 2 | Netlik / DPI | ✅ "iyi gibi" (ölçek oranı belirtilmedi) |
+| 3 | Türkçe ve Japonca metin | Ayrıca belirtilmedi |
+| 4 | Kaydırma | ✅ |
+| 5 | Klavye (oklar, Enter, Esc) | ✅ |
+| 6 | Açılır menü, sıralama | ✅ |
+| 7 | Ctrl+K arama, Türkçe yazma | ✅ |
+| 8 | Sağ tık menüsü | ✅ |
+| 9–10 | Yeniden boyutlandırma, tam ekran | ✅ |
+| 11 | AniList'ten gerçek HTTPS kapaklar | ✅ |
+| — | Ctrl+B kenar çubuğu | ✅ |
+| 8 (IME), 12 (5000 kayıt), 13 (CPU), 14 (Narrator) | Denenmedi |
+
+Sonuç: renderer karar kapısı **geçildi**; kişi Dioxus Native 0.8 alfayı (sabit sürüm) seçti. Geri bildirim: masaüstü deneyimi web uygulamasıyla "birebir" olmalı; kapsamı (görünüm mü, özellikler mi) netleştiriliyor.

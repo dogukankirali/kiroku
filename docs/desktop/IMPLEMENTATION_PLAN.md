@@ -6,15 +6,15 @@ Her faz ayrı PR(lar), her PR derlenir ve testleri geçer, belgeler faz sonunda 
 
 Çıktılar: ARCHITECTURE, FEATURE_PARITY, API_COMPATIBILITY, IMPLEMENTATION_PLAN, DESIGN_SYSTEM, RENDERER_EVALUATION.
 
-## Faz 1 — Renderer prototipi ✅ Linux'ta, ⏳ Windows doğrulaması bekliyor (bu PR)
+## Faz 1 — Renderer prototipi ✅ (bu PR)
 
 - [x] Renderer seçeneklerini karşılaştır (Dioxus Native 0.7 / 0.8 alfa, Freya, diğerleri)
 - [x] `desktop/` prototipi: pencere, kenar çubuğu, sanallaştırılmış ızgara, görseller, metin, arama, modal, açılır menü, sağ tık, klavye, fare, yeniden boyutlandırma, GPU ve CPU renderer
 - [x] `cargo test` (birim + headless yerleşim/çizim), gerçek pencerede e2e (Linux/Xvfb)
 - [x] Temel performans ölçümü (headless CPU)
 - [x] Windows .exe çapraz derlemesi (MinGW)
-- [ ] **Windows 10/11 elle doğrulama** (RENDERER_EVALUATION §6) → sonuçlar §7'ye
-- [ ] **Karar kapısı: kişinin onayı** (öneri: Dioxus Native 0.8 alfa, sabit sürüm)
+- [x] **Windows 10/11 elle doğrulama**: 11 temel madde geçti (RENDERER_EVALUATION §7); IME, 5000 kayıt, CPU sürümü ve Narrator denenmedi
+- [x] **Karar kapısı**: Dioxus Native 0.8 alfa, sabit sürüm (kişi onayladı)
 
 Kapı geçilmeden Faz 2'ye başlanmaz.
 
