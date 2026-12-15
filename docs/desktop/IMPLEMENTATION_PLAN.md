@@ -62,11 +62,13 @@ Anime arşivi (sanal ızgara + tablo, sunucu tarafı filtre/sıralama), ayrınt�
 - ✅ Anime API istemcisi (`api/anime.rs`): liste ve `filterArray`, tek kayıt, tam kayıtla güncelleme, silme, türler, seriler.
 - ✅ Anime sayfası: kart ızgarası (sonsuz kaydırma) ve tablo (sayfalama), sıralama, filtre paneli, üst çubuk aramasıyla ad filtresi, ayrıntı modalı, düzenleyici, watchlist'e ekleme, silme (admin). Yerel Worker'a karşı `scripts/e2e-anime-linux.sh` ile denendi.
 - ✅ Üst çubukta canlı anime araması (web `SearchBox`): öneri listesi, klavye, "Tüm sonuçları göster".
-- ⬜ Komut paleti, AniList araması ve ekleme, admin senkronu, katalog düzenleme (tür/seri), izleme tarihleri, ayrıntı sayfası, Watchlist ve Waitlist sayfaları, 5 000+ kayıt testi.
+- ✅ Düzenleyici web `AnimeForm` ile birebir (kapak, çoklu tür, seri, takvimli izleme tarihleri, notlar); "Yeni anime" (AniList araması + ekleme) ve yöneticiye silme. `scripts/e2e-anime-admin-linux.sh` sahte AniList ile dener.
+- ⬜ Komut paleti, admin senkronu, ayrıntı sayfası, Watchlist ve Waitlist sayfaları, 5 000+ kayıt testi.
 
 ![Kart ızgarası](img/faz4-kartlar.png)
 ![Tablo](img/faz4-tablo.png)
 ![Düzenleyici](img/faz4-duzenleyici.png)
+![Yeni anime](img/faz4-yeni-anime.png)
 
 ## Faz 5 — Diğer medya
 

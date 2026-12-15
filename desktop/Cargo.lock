@@ -3005,6 +3005,7 @@ dependencies = [
  "keyring",
  "png 0.18.1",
  "reqwest",
+ "rfd",
  "serde",
  "serde_json",
  "tempfile",

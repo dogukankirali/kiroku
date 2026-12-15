@@ -99,10 +99,24 @@ pub fn TextField(
     /// göndermediği için metin girdisi bayrağı burada elle açılır (RENDERER_EVALUATION L4).
     #[props(default)]
     autofocus: bool,
+    /// Kutunun sağındaki öğe (ör. "Tamamlandı olarak işaretle" düğmesi; web `endAdornment`)
+    #[props(default)]
+    trailing: Option<Element>,
+    /// Odak bırakılınca (ör. URL alanını uygulamak için)
+    #[props(default)]
+    on_blur: Option<EventHandler<()>>,
+    /// Çok satırlı metin (notlar): `textarea`
+    #[props(default)]
+    multiline: bool,
 ) -> Element {
     let mut ui = use_ui();
     let mut revealed = use_signal(|| false);
-    let class = format!("textfield{}{}", if error.is_some() { " invalid" } else { "" }, if disabled { " disabled" } else { "" });
+    let class = format!(
+        "textfield{}{}{}",
+        if error.is_some() { " invalid" } else { "" },
+        if disabled { " disabled" } else { "" },
+        if multiline { " multiline" } else { "" }
+    );
     let empty = value.is_empty();
     // Blitz `type="password"` girdisini maskelemiyor (RENDERER_EVALUATION L14): metin saydam
     // çizilir, üstüne aynı eşaralıklı yazı tipinde • katmanı konur; imleç (caret-color) görünür kalır.
@@ -122,6 +136,18 @@ pub fn TextField(
                     if masked && !empty {
                         span { class: "field-mask", aria_hidden: "true", "{bullets}" }
                     }
+                    if multiline {
+                        textarea {
+                            id: id.clone(),
+                            class: "field-input field-area",
+                            aria_label: "{label}",
+                            disabled,
+                            value: "{value}",
+                            oninput: move |e: FormEvent| on_input.call(e.value()),
+                            onfocus: move |_| ui.text_input_focused.set(true),
+                            onblur: move |_| { ui.text_input_focused.set(false); if let Some(h) = on_blur { h.call(()) } },
+                        }
+                    } else {
                     input {
                         id,
                         class: if masked { "field-input masked" } else if password { "field-input mono" } else { "field-input" },
@@ -131,7 +157,7 @@ pub fn TextField(
                         value: "{value}",
                         oninput: move |e: FormEvent| on_input.call(e.value()),
                         onfocus: move |_| ui.text_input_focused.set(true),
-                        onblur: move |_| ui.text_input_focused.set(false),
+                        onblur: move |_| { ui.text_input_focused.set(false); if let Some(h) = on_blur { h.call(()) } },
                         onmounted: move |e: MountedEvent| {
                             if autofocus {
                                 let el = e.data();
@@ -152,7 +178,9 @@ pub fn TextField(
                             }
                         },
                     }
+                    }
                 }
+                if let Some(t) = trailing { {t} }
                 if password {
                     div {
                         class: "field-reveal",
@@ -195,6 +223,9 @@ pub const CSS: &str = r#"
 .kbd { white-space: nowrap; font-size: 11px; color: var(--text-faint); border: 1px solid var(--hairline); border-radius: 5px; padding: 1px 6px; }
 
 .textfield { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.textfield.multiline .textfield-box { height: auto; min-height: 84px; align-items: flex-start; padding-top: 8px; padding-bottom: 8px; }
+.textfield.multiline .field-wrap { height: auto; min-height: 66px; align-items: flex-start; }
+.field-area { height: 66px; min-height: 66px; resize: none; line-height: 1.45; }
 .textfield-label { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
 .field-input.masked, .field-input.mono, .field-mask { font-family: "Cascadia Mono", "Consolas", "DejaVu Sans Mono", "Noto Sans Mono", monospace; font-size: 14px; letter-spacing: 0; }
 .field-input.masked { color: transparent; caret-color: var(--text); }

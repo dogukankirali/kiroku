@@ -136,6 +136,12 @@ impl ApiClient {
         Ok(())
     }
 
+    /// Yeni anime (web `createAnime`): aynı adda kayıt varsa sunucu onu kullanıcının listesine ekler
+    pub async fn create_anime(&self, anime: &Anime) -> Result<(), AppError> {
+        let _: Value = self.post("/create-anime", anime).await?;
+        Ok(())
+    }
+
     pub async fn delete_anime(&self, id: i64) -> Result<(), AppError> {
         let _: Value = self.delete("/delete-anime", &[("id", id.to_string())]).await?;
         Ok(())

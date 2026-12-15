@@ -8,6 +8,7 @@ pub mod badge;
 pub mod button;
 pub mod feedback;
 pub mod filter;
+pub mod form;
 pub mod icon;
 pub mod input;
 pub mod media;
@@ -29,6 +30,7 @@ pub use badge::{StatCard, StatusBadge, UserAvatar};
 pub use button::{Button, ButtonVariant, IconButton};
 pub use feedback::{CardSkeleton, EmptyState, ErrorState, RowSkeleton};
 pub use filter::{FilterChip, FilterPanel};
+pub use form::{ComboBox, DateField, SegmentOption, Segmented};
 pub use icon::{Icon, IconName};
 pub use input::{SearchInput, TextField};
 pub use media::{MediaCard, MediaGrid, MediaMetadata, MediaPoster};
@@ -51,6 +53,7 @@ pub const STYLES: &[&str] = &[
     input::CSS,
     menu::CSS,
     filter::CSS,
+    form::CSS,
     tabs::CSS,
     pagination::CSS,
     rating::CSS,

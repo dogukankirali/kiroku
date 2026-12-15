@@ -26,11 +26,11 @@ Kaynak: `frontend/src/app/**` (sayfalar), `frontend/src/components/**`, `fronten
 | Sonsuz kaydırma / sayfalama | `get-anime-table` `page/count` | Izgarada 24'lük sayfalarla sonsuz kaydırma, tabloda sayfalama; ikisi de `get-anime-table` | 4 | ✅ |
 | Arama, filtre (tür, format, durum, puan, bölüm, seri), sıralama | `TableFilters/*`; filtreler sunucuda (`filterArray`) | Aynı `filterArray` sözleşmesi (`api/anime.rs`); filtre paneli (yayın durumu, format, watchlist, puan, bölüm sayısı, türler); üst çubuk araması (Enter) ad filtresine bağlı. Seri filtresi henüz yok | 4 | 🟡 |
 | Sütun gizleme / satır sayısı | `TableViewSettings.tsx`, `localStorage` | Yerel tercih | 4 | ✅ |
-| Ayrıntı, düzenleme, silme (admin) | `anime/detail`, `AnimeDetailPanel/Modal`, `AnimeEditorDialog`, `AnimeForm` | Ayrıntı modalı, düzenleyici (tam kayıtla `update-anime-table`, yönetici değilse katalog alanları kilitli), silme onayı (admin). Ayrı ayrıntı sayfası henüz yok | 4 | 🟡 |
-| İzleme tarihleri | `WatchDates.tsx` → `/my-anime/dates` | Tarih alanları (yerel tarih seçici yazılacak) | 4 | ⬜ |
-| Notlar, not içe aktarma | `NotesImportDialog.tsx`, `notesEvents.ts` | Notlar düzenleyicide (4); içe aktarma: 6 | 4/6 | 🟡 |
+| Ayrıntı, düzenleme, silme (admin) | `anime/detail`, `AnimeDetailPanel/Modal`, `AnimeEditorDialog`, `AnimeForm` | Ayrıntı modalı; düzenleyici web `AnimeForm` ile aynı alanlarda (kapak yükleme/URL, yayın durumu, TV/Film, bölüm ve "Tamamlandı", 0–100 puan, çoklu tür, seri, MAL puanı, Watchlist/Waitlist, linkler, notlar); tam kayıtla `update-anime-table`; yönetici değilse katalog alanları kilitli; yöneticiye "Sil" ve onay. Ayrı ayrıntı sayfası henüz yok | 4 | 🟡 |
+| İzleme tarihleri | `WatchDates.tsx` → `/my-anime/dates` | "Başladım" / "Bitirdim": GG.AA.YYYY yazarak ya da takvimden; ileri tarih ve başlamadan önce bitiş yok; 2000-01-01 "Eski kayıt" ipucu; kayıtla birlikte gider | 4 | ✅ |
+| Notlar, not içe aktarma | `NotesImportDialog.tsx`, `notesEvents.ts` | Notlar düzenleyicide çok satırlı alan (✅); notlardan içe aktarma: 6 | 4/6 | 🟡 |
 | Toplu içe aktarma (CSV), dışa aktarma (CSV/XLSX) | `BulkImportDialog`, `ExportMenu`, `lib/animeCsv.ts`, `write-excel-file` | Yerel dosya diyaloğu (`rfd`) + Rust CSV/XLSX | 6 | ⬜ |
-| AniList ile anime ekleme (arama) | `Services/anilist.ts` (tarayıcıdan GraphQL) | `anilist_service.rs` doğrudan AniList (prototipte trend sorgusu çalışıyor) | 4 | ⬜ |
+| AniList ile anime ekleme (arama) | `Services/anilist.ts` (tarayıcıdan GraphQL) | "Yeni anime" (yönetici): doğrudan AniList araması (`anilist.rs`, en az 3 harf, 400 ms), sonuç forma yazılır (türler Türkçeye çevrilir), `create-anime` | 4 | ✅ |
 | AniList toplu senkron (admin): eksik bilgi, kapak, İngilizce ad | `AnimeServices.syncPending…`, `SyncProgressIndicator.tsx` | Arka plan görevi + ilerleme | 4 | ⬜ |
 | Seri ilişkileri / başlık | `lib/seriesTitle.ts`, `lib/anilistDetail.ts` | Aynı mantık Rust'a taşınır | 4 | ⬜ |
 | Kapak rengi çıkarımı | `hooks/useCoverColor.ts` (canvas) | Görsel çözülürken Rust'ta baskın renk | 5 | ⬜ |

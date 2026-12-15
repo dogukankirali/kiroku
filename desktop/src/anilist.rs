@@ -1,15 +1,34 @@
-//! AniList GraphQL istemcisinin prototip parçası.
+//! AniList GraphQL istemcisi.
 //!
 //! Kiroku'da AniList istekleri Worker'dan değil istemciden yapılır (AniList Cloudflare Workers
 //! çıkış IP'lerini engelliyor; frontend/src/Services/anilist.ts). Masaüstü uygulaması da aynı
-//! şekilde doğrudan AniList'e gider. Prototipte yalnızca gerçek HTTPS kapak görsellerinin Blitz
-//! tarafından yüklenip çizildiğini doğrulamak için "trend" listesi çekilir.
+//! şekilde doğrudan AniList'e gider.
+//!
+//! - `search_anime`: "Yeni anime" penceresindeki arama (web `searchAnime`, sayfa başına 10).
+//! - `fetch_trending`: prototipten kalan trend listesi (Tasarım sistemi).
+//!
+//! Testler ve yerel denemeler için uç `KIROKU_ANILIST_URL` ile değiştirilebilir.
 
 use serde::Deserialize;
 
-use crate::models::{MediaItem, WatchState};
+use crate::models::{Anime, MediaItem, WatchState};
 
 const ANILIST: &str = "https://graphql.anilist.co";
+
+fn endpoint() -> String {
+    std::env::var("KIROKU_ANILIST_URL").ok().filter(|u| !u.trim().is_empty()).unwrap_or_else(|| ANILIST.to_string())
+}
+
+const SEARCH_QUERY: &str = r#"
+  query ($search: String, $page: Int, $perPage: Int) {
+    Page(page: $page, perPage: $perPage) {
+      pageInfo { currentPage lastPage hasNextPage }
+      media(search: $search, type: ANIME) {
+        id idMal title { romaji english native } episodes status format averageScore genres
+        coverImage { extraLarge large medium } siteUrl
+      }
+    }
+  }"#;
 
 const TRENDING_QUERY: &str = r#"
 query ($perPage: Int) {
@@ -40,8 +59,8 @@ pub enum AniListError {
 }
 
 #[derive(Deserialize)]
-struct Envelope {
-    data: Option<PageData>,
+struct Envelope<T> {
+    data: Option<T>,
 }
 #[derive(Deserialize)]
 struct PageData {
@@ -75,16 +94,16 @@ struct Cover {
     large: Option<String>,
 }
 
-/// AniList'in trend listesini prototip kartlarına çevirir.
-pub async fn fetch_trending(per_page: u32) -> Result<Vec<MediaItem>, AniListError> {
+async fn query<T: serde::de::DeserializeOwned>(query: &str, variables: serde_json::Value) -> Result<T, AniListError> {
     let client = reqwest::Client::builder()
         .timeout(std::time::Duration::from_secs(15))
         .user_agent(concat!("Kiroku-Desktop/", env!("CARGO_PKG_VERSION")))
         .build()
         .map_err(|e| AniListError::Network(e.to_string()))?;
     let res = client
-        .post(ANILIST)
-        .json(&serde_json::json!({ "query": TRENDING_QUERY, "variables": { "perPage": per_page } }))
+        .post(endpoint())
+        .header("Accept", "application/json")
+        .json(&serde_json::json!({ "query": query, "variables": variables }))
         .send()
         .await
         .map_err(|e| AniListError::Network(e.to_string()))?;
@@ -96,9 +115,139 @@ pub async fn fetch_trending(per_page: u32) -> Result<Vec<MediaItem>, AniListErro
     if !status.is_success() {
         return Err(AniListError::Status(status.as_u16()));
     }
-    let body: Envelope = res.json().await.map_err(|e| AniListError::Decode(e.to_string()))?;
-    let media = body.data.ok_or_else(|| AniListError::Decode("data alanı yok".into()))?.page.media;
-    Ok(media.into_iter().map(to_item).collect())
+    let body: Envelope<T> = res.json().await.map_err(|e| AniListError::Decode(e.to_string()))?;
+    body.data.ok_or_else(|| AniListError::Decode("data alanı yok".into()))
+}
+
+/// AniList'in trend listesini prototip kartlarına çevirir.
+pub async fn fetch_trending(per_page: u32) -> Result<Vec<MediaItem>, AniListError> {
+    let data: PageData = query(TRENDING_QUERY, serde_json::json!({ "perPage": per_page })).await?;
+    Ok(data.page.media.into_iter().map(to_item).collect())
+}
+
+/// "Yeni anime" aramasının bir sonucu (web `searchAnime` eşlemesi: AniList → MAL biçimi)
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct AniListHit {
+    pub id: i64,
+    pub mal_id: i64,
+    pub title: String,
+    pub title_english: String,
+    pub cover: String,
+    /// "Movie", "TV", "OVA" …
+    pub kind: String,
+    pub episodes: i64,
+    pub status: String,
+    pub airing: bool,
+    pub genres: Vec<String>,
+    /// 0–10 (AniList ortalaması / 10)
+    pub score: f64,
+    pub url: String,
+}
+
+impl AniListHit {
+    /// Listede başlığın altındaki satır (web: tür · N bölüm · ★ puan)
+    pub fn meta(&self) -> String {
+        let mut parts = Vec::new();
+        if !self.kind.is_empty() {
+            parts.push(self.kind.clone());
+        }
+        if self.episodes > 0 {
+            parts.push(format!("{} bölüm", self.episodes));
+        }
+        if self.score > 0.0 {
+            parts.push(format!("★ {}", self.score));
+        }
+        parts.join(" · ")
+    }
+
+    /// Sonucu forma yazar (web `fromSearch`): ad, İngilizce ad, kapak, yayın durumu, bölüm
+    /// sayısı, format, Türkçeye çevrilmiş türler, MAL puanı ve sayfası. Diğer alanlar korunur.
+    pub fn apply_to(&self, a: &mut Anime) {
+        a.name = if self.title.is_empty() { self.title_english.clone() } else { self.title.clone() };
+        a.english_name = self.title_english.clone();
+        a.cover = self.cover.clone();
+        a.anime_status = if self.airing {
+            "Currently Airing".into()
+        } else if self.status == "NOT_YET_RELEASED" {
+            "Not yet aired".into()
+        } else {
+            "Finished".into()
+        };
+        a.total_episodes = self.episodes;
+        a.is_movie = self.kind == "Movie";
+        a.genre = crate::utils::genres::translate_genres(&self.genres.join(", "));
+        a.mal_score = self.score;
+        a.mal_anime_link = self.url.clone();
+    }
+}
+
+#[derive(Deserialize)]
+struct SearchData {
+    #[serde(rename = "Page")]
+    page: SearchPage,
+}
+#[derive(Deserialize)]
+struct SearchPage {
+    media: Vec<SearchMedia>,
+}
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct SearchMedia {
+    id: i64,
+    id_mal: Option<i64>,
+    title: SearchTitle,
+    episodes: Option<i64>,
+    status: Option<String>,
+    format: Option<String>,
+    average_score: Option<i64>,
+    #[serde(default)]
+    genres: Vec<String>,
+    cover_image: Option<SearchCover>,
+    #[serde(default)]
+    site_url: String,
+}
+#[derive(Deserialize)]
+struct SearchTitle {
+    romaji: Option<String>,
+    english: Option<String>,
+}
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct SearchCover {
+    extra_large: Option<String>,
+    large: Option<String>,
+    medium: Option<String>,
+}
+
+fn to_hit(m: SearchMedia) -> AniListHit {
+    let cover = m.cover_image.and_then(|c| c.extra_large.or(c.large).or(c.medium)).unwrap_or_default();
+    AniListHit {
+        id: m.id,
+        mal_id: m.id_mal.unwrap_or(m.id),
+        title: m.title.romaji.clone().or(m.title.english.clone()).unwrap_or_default(),
+        title_english: m.title.english.unwrap_or_default(),
+        cover,
+        kind: match m.format.as_deref() {
+            Some("MOVIE") => "Movie".into(),
+            Some(f) => f.to_string(),
+            None => String::new(),
+        },
+        episodes: m.episodes.unwrap_or(0),
+        airing: m.status.as_deref() == Some("RELEASING"),
+        status: m.status.unwrap_or_default(),
+        genres: m.genres,
+        score: m.average_score.map(|s| s as f64 / 10.0).unwrap_or(0.0),
+        url: match m.id_mal {
+            Some(mal) => format!("https://myanimelist.net/anime/{mal}"),
+            None => m.site_url,
+        },
+    }
+}
+
+/// AniList'te adla arama (web `searchAnime`: sayfa başına 10 sonuç)
+pub async fn search_anime(search: &str, page: u32) -> Result<Vec<AniListHit>, AniListError> {
+    let data: SearchData = query(SEARCH_QUERY, serde_json::json!({ "search": search, "page": page, "perPage": 10 })).await?;
+    Ok(data.page.media.into_iter().map(to_hit).collect())
 }
 
 fn to_item(m: Media) -> MediaItem {
@@ -115,5 +264,45 @@ fn to_item(m: Media) -> MediaItem {
         genres: m.genres,
         poster: m.cover_image.and_then(|c| c.large).unwrap_or_default(),
         status: WatchState::Planning,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const SAMPLE: &str = r#"{"Page":{"pageInfo":{"currentPage":1,"lastPage":1,"hasNextPage":false},"media":[
+      {"id":154587,"idMal":52991,"title":{"romaji":"Sousou no Frieren","english":"Frieren: Beyond Journey's End","native":"葬送のフリーレン"},
+       "episodes":28,"status":"FINISHED","format":"TV","averageScore":90,"genres":["Adventure","Drama","Fantasy"],
+       "coverImage":{"extraLarge":"https://img/x.jpg","large":null,"medium":null},"siteUrl":"https://anilist.co/anime/154587"},
+      {"id":1,"idMal":null,"title":{"romaji":null,"english":"Film X","native":null},"episodes":null,"status":"RELEASING",
+       "format":"MOVIE","averageScore":null,"genres":[],"coverImage":null,"siteUrl":"https://anilist.co/anime/1"}]}}"#;
+
+    #[test]
+    fn search_results_map_like_web() {
+        let data: SearchData = serde_json::from_str(SAMPLE).unwrap();
+        let hits: Vec<AniListHit> = data.page.media.into_iter().map(to_hit).collect();
+        assert_eq!(hits[0].title, "Sousou no Frieren");
+        assert_eq!(hits[0].mal_id, 52991);
+        assert_eq!(hits[0].url, "https://myanimelist.net/anime/52991");
+        assert_eq!(hits[0].score, 9.0);
+        assert_eq!(hits[0].meta(), "TV · 28 bölüm · ★ 9");
+        assert_eq!(hits[1].title, "Film X");
+        assert_eq!(hits[1].kind, "Movie");
+        assert!(hits[1].airing);
+        assert_eq!(hits[1].url, "https://anilist.co/anime/1");
+
+        let mut a = Anime { notes: "kalsın".into(), ..Default::default() };
+        hits[0].apply_to(&mut a);
+        assert_eq!(a.name, "Sousou no Frieren");
+        assert_eq!(a.english_name, "Frieren: Beyond Journey's End");
+        assert_eq!(a.anime_status, "Finished");
+        assert_eq!(a.total_episodes, 28);
+        assert!(!a.is_movie);
+        assert_eq!(a.genre, "Macera, Dram, Fantezi");
+        assert_eq!(a.notes, "kalsın");
+        hits[1].apply_to(&mut a);
+        assert_eq!(a.anime_status, "Currently Airing");
+        assert!(a.is_movie);
     }
 }

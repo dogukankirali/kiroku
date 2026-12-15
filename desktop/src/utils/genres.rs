@@ -118,3 +118,12 @@ pub const GENRE_TR: &[(&str, &str)] = &[
 pub fn genre_label(genre: &str) -> &str {
     GENRE_TR.iter().find(|(en, _)| *en == genre).map(|(_, tr)| *tr).unwrap_or(genre)
 }
+
+/// Web `translateGenres`: ", " ile ayrılmış İngilizce türleri Türkçeye çevirir (yeni anime
+/// eklenirken türler DB'ye böyle yazılır)
+pub fn translate_genres(english: &str) -> String {
+    if english.is_empty() {
+        return String::new();
+    }
+    english.split(", ").map(genre_label).collect::<Vec<_>>().join(", ")
+}

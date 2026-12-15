@@ -57,6 +57,11 @@ pub enum IconName {
     Logout,
     Eye,
     EyeOff,
+    Upload,
+    Image,
+    Calendar,
+    Hourglass,
+    DoneAll,
 }
 
 #[component]
@@ -136,6 +141,19 @@ pub fn Icon(name: IconName, #[props(default = "icon".to_string())] class: String
         IconName::Eye => {
             rsx! { path { d: "M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" } circle { cx: "12", cy: "12", r: "3" } }
         }
+        IconName::Upload => {
+            rsx! { path { d: "M12 15.5V4.5M7.5 9 12 4.5 16.5 9" } path { d: "M4.5 15v3a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3" } }
+        }
+        IconName::Image => {
+            rsx! { rect { x: "3.5", y: "4.5", width: "17", height: "15", rx: "2" } circle { cx: "9", cy: "10", r: "1.6" } path { d: "M4 17.5l5-4.5 3.5 3 3-2.5 4.5 4" } }
+        }
+        IconName::Calendar => {
+            rsx! { rect { x: "3.5", y: "5", width: "17", height: "15", rx: "2" } path { d: "M3.5 10h17M8 3v4M16 3v4" } }
+        }
+        IconName::Hourglass => {
+            rsx! { path { d: "M6.5 3.5h11M6.5 20.5h11M7.5 3.5c0 5 9 5 9 8.5s-9 3.5-9 8.5M16.5 3.5c0 5-9 5-9 8.5s9 3.5 9 8.5" } }
+        }
+        IconName::DoneAll => rsx! { path { d: "M2.5 12.5l4.5 4.5L16.5 7.5M12 16.5l.5.5L22 7.5" } },
         IconName::EyeOff => {
             rsx! { path { d: "M4 4l16 16M10.6 6A9.6 9.6 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-2.9 3.7M6.6 7.5A16.6 16.6 0 0 0 2.5 12S6 18.5 12 18.5c1.6 0 3-.4 4.2-1" } path { d: "M9.9 9.9a3 3 0 0 0 4.2 4.2" } }
         }

@@ -37,19 +37,29 @@ grep -c "get-anime-table" /tmp/wrangler.log > /dev/null 2>&1 || true
 xdotool mousemove 420 300 click 1; shot 04-ayrinti 1.5
 xdotool key Escape; sleep 0.8
 # Tablo görünümü
-xdotool mousemove "${TABLE_X:-1290}" "${HEAD_Y:-106}" click 1; shot 05-tablo 3
+xdotool mousemove "${TABLE_X:-1150}" "${HEAD_Y:-106}" click 1; shot 05-tablo 3
 # Filtreler → "Tamamlandı"
-xdotool mousemove "${FILTER_X:-890}" "${HEAD_Y:-103}" click 1; shot 06-filtreler 1.5
+xdotool mousemove "${FILTER_X:-765}" "${HEAD_Y:-103}" click 1; shot 06-filtreler 1.5
 # "Film" çipi: sunucu filtresi, liste ve sayaç değişir
 xdotool mousemove 640 291 click 1; shot 07-film-filtresi 2.5
 # Çipe tekrar basınca filtre kalkar; Filtreler düğmesi paneli kapatır
 xdotool mousemove 640 291 click 1; sleep 2
-xdotool mousemove "${FILTER_X:-890}" "${HEAD_Y:-103}" click 1; sleep 1.2
-# İlk satırı düzenle
-xdotool mousemove 1258 214 click 1; shot 08-duzenleme 1.5
-# "Tamamlandı olarak işaretle" (izlenen = toplam), sonra Kaydet → tam kayıtla update-anime-table
-xdotool mousemove 654 330 click 1; sleep 0.5
+xdotool mousemove "${FILTER_X:-765}" "${HEAD_Y:-103}" click 1; sleep 1.2
+# İkinci satırı düzenle (web AnimeForm): bölüm tamamla, puan, kaydır, tarih, not, kaydet
+xdotool mousemove 1258 287 click 1; shot 08-duzenleme 1.5
+xdotool mousemove 754 331 click 1; sleep 0.4
+xdotool mousemove 800 430 click 1; sleep 0.4
+xdotool mousemove 780 500; for _ in $(seq 1 8); do xdotool click 5; done; shot 09a-form-alt 1
+# "Başladım" takvimi: aç, bir gün seç; sonra notlar
+xdotool mousemove 745 642 click 1; shot 09b-takvim 1
+xdotool mousemove "${DAY_X:-572}" "${DAY_Y:-419}" click 1; sleep 0.5
+xdotool mousemove 780 500; for _ in $(seq 1 8); do xdotool click 5; done; sleep 0.5
+xdotool mousemove 782 675 click 1; sleep 0.3; xdotool type --delay 40 "Masaustunden not"; shot 09c-form-son 0.6
+# Kaydet (tam kayıt: bölüm, puan, tarih, not), sonra yeniden açıp kalıcılığı gör
 xdotool mousemove 1055 765 click 1; shot 09-kaydedildi 2.5
+xdotool mousemove 1258 287 click 1; sleep 1.5
+xdotool mousemove 780 500; for _ in $(seq 1 8); do xdotool click 5; done; shot 09d-yeniden-acildi 1
+xdotool key Escape; sleep 0.8
 # İlk satırdaki "Watchlist'e ekle"
 xdotool mousemove 1225 214 click 1; shot 10-watchlist 2.5
 # Üst çubuk araması (web SearchBox): Ana Sayfa'da Ctrl+K, yaz, öneri listesi

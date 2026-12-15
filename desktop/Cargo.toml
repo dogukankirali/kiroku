@@ -47,6 +47,8 @@ png = "0.18"
 base64 = "0.22"
 # Sistem tarayıcısında bağlantı açmak için (Blitz zaten aynı sürümü kullanıyor; WebView değil)
 webbrowser = "1"
+# Kapak görseli seçmek için yerel dosya penceresi (Blitz'in `file-dialog` özelliği de aynı sürümü kullanıyor)
+rfd = { version = "0.17", default-features = false, features = ["xdg-portal"] }
 # Yerel saat dilimi (sıradaki bölüm saati web gibi kullanıcının saatinde gösterilir)
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
 # Oturum anahtarı: Windows Kimlik Bilgileri Yöneticisi (Linux geliştirmede çekirdek anahtarlığı)

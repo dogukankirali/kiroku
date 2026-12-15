@@ -18,7 +18,9 @@ use crate::components::*;
 use crate::models::Anime;
 use crate::state::prefs::LocalPrefs;
 use crate::state::session::use_auth;
-use crate::state::ui::use_ui;
+use crate::state::ui::{use_nav, use_ui};
+
+use super::anime_form::{AnimeCreateDialog, AnimeEditorDialog};
 
 /// Web `SORT_OPTIONS`
 pub const SORT_OPTIONS: &[(&str, &str)] = &[
@@ -80,18 +82,20 @@ pub fn AnimePage() -> Element {
     let mut show_view = use_signal(|| false);
     let mut editing = use_signal(|| None::<Anime>);
     let mut deleting = use_signal(|| None::<Anime>);
+    let mut creating = use_signal(|| false);
     let mut detail = use_signal(|| None::<i64>);
     // Aramadan açılan anime listede olmayabilir: tek kayıt olarak alınır
     let mut detail_fetched = use_signal(|| None::<Anime>);
     let mut busy = use_signal(|| false);
     let mut genre_list = use_signal(Vec::<String>::new);
-    let mut series_list = use_signal(Vec::<String>::new);
+    let mut series_list = use_signal(Vec::<crate::api::anime::Series>::new);
 
     let p = prefs();
     let grid_view = p.anime_grid_view;
     let rpp = p.table_rows_per_page;
     let columns = p.anime_grid_columns;
     let admin = auth.is_admin();
+    let mut nav = use_nav();
     let cover_origin = auth.api.origin().to_string();
 
     // Türler ve seriler (filtre seçenekleri), bir kez
@@ -103,7 +107,7 @@ pub fn AnimePage() -> Element {
                 genre_list.set(g.into_iter().map(|g| g.name).collect());
             }
             if let Ok(s) = api.series().await {
-                series_list.set(s.into_iter().map(|s| s.name).collect());
+                series_list.set(s);
             }
         });
     });
@@ -247,6 +251,26 @@ pub fn AnimePage() -> Element {
             busy.set(false);
         });
     });
+    // Yeni anime (web createAnime → refreshAfterMutation("create"): liste baştan alınır)
+    let create_auth = auth.clone();
+    let create = use_callback(move |a: Anime| {
+        let auth = create_auth.clone();
+        busy.set(true);
+        spawn(async move {
+            match auth.api.create_anime(&a).await {
+                Ok(()) => {
+                    creating.set(false);
+                    ui.success("Anime eklendi");
+                    fetch.call((1, false));
+                }
+                Err(e) => {
+                    auth.handle_error(&e);
+                    ui.error(format!("Anime eklenirken hata oluştu: {}", e.user_message()));
+                }
+            }
+            busy.set(false);
+        });
+    });
     let on_action = move |(action, id): (AnimeAction, i64)| {
         let Some(a) = data.peek().as_ref().and_then(|d| d.items.iter().find(|x| x.id == id).cloned()) else { return };
         match action {
@@ -313,9 +337,13 @@ pub fn AnimePage() -> Element {
                     div { class: if grid_view { "view-btn active" } else { "view-btn" }, id: "view-grid", role: "button", title: "Kart görünümü",
                         onclick: move |_| prefs.write().anime_grid_view = true, Icon { name: IconName::Grid, class: "icon-s".to_string() } }
                 }
+                Button { id: "anime-watchlist", label: "Watchlist", icon: IconName::Watchlist, onclick: move |_| nav.go(crate::router::Route::Watchlist) }
+                if admin {
+                    Button { id: "anime-new", label: "Yeni anime", icon: IconName::Plus, variant: ButtonVariant::Primary, onclick: move |_| creating.set(true) }
+                }
             }
             if show_filters() {
-                AnimeFilterPanel { filters: f.clone(), genres: genre_list(), series: series_list(), on_change: move |nf: AnimeFilters| {
+                AnimeFilterPanel { filters: f.clone(), genres: genre_list(), series: series_list().into_iter().map(|s| s.name).collect(), on_change: move |nf: AnimeFilters| {
                     if nf.name != f.name { ui.anime_query.set(nf.name.clone()); ui.search_query.set(nf.name.clone()); }
                     filters.set(nf);
                 } }
@@ -376,12 +404,32 @@ pub fn AnimePage() -> Element {
             }
         }
         if let Some(a) = editing() {
-            AnimeEditor { anime: a, admin, busy: busy(), on_close: move |_| editing.set(None), on_save: move |a: Anime| save.call((a, "Anime güncellendi")) }
+            AnimeEditorDialog {
+                anime: a,
+                admin,
+                busy: busy(),
+                genres: genre_list(),
+                series: series_list(),
+                cover_origin: cover_origin.clone(),
+                on_close: move |_| editing.set(None),
+                on_save: move |a: Anime| save.call((a, "Anime güncellendi")),
+                on_delete: admin.then_some(EventHandler::new(move |a: Anime| { editing.set(None); deleting.set(Some(a)); })),
+            }
+        }
+        if creating() {
+            AnimeCreateDialog {
+                busy: busy(),
+                genres: genre_list(),
+                series: series_list(),
+                cover_origin: cover_origin.clone(),
+                on_close: move |_| creating.set(false),
+                on_create: move |a: Anime| create.call(a),
+            }
         }
         if let Some(a) = deleting() {
             ConfirmationDialog {
                 title: "Anime silinsin mi?",
-                message: format!("\"{}\" arşivden silinir. Bu işlem geri alınamaz.", a.name),
+                message: format!("{}: bu kayıt, türleri ve watchlist girdisiyle birlikte kalıcı olarak silinir.", a.name),
                 confirm_label: "Sil",
                 destructive: true,
                 busy: busy(),
@@ -512,80 +560,6 @@ fn AnimeFilterPanel(filters: AnimeFilters, genres: Vec<String>, series: Vec<Stri
     }
 }
 
-/// Web `AnimeEditorDialog` + `AnimeForm`: kullanıcı alanları herkes için, katalog alanları
-/// (isim, yayın durumu, format, toplam bölüm, MAL puanı, linkler) yalnızca yöneticiye açık.
-#[component]
-fn AnimeEditor(anime: Anime, admin: bool, busy: bool, on_close: EventHandler<()>, on_save: EventHandler<Anime>) -> Element {
-    let mut draft = use_signal(|| anime.clone());
-    let d = draft();
-    let locked = !admin;
-    let status_opts: Vec<MenuOption> = ["Finished", "Currently Airing", "Not yet aired"]
-        .iter()
-        .map(|s| MenuOption::new(*s, crate::utils::anime::anime_status_tr(s)))
-        .collect();
-    let format_opts = vec![MenuOption::new("tv", "TV"), MenuOption::new("movie", "Film")];
-    let parse_i = |v: &str| v.trim().parse::<i64>().unwrap_or(0);
-    let parse_f = |v: &str| v.trim().replace(',', ".").parse::<f64>().unwrap_or(0.0);
-    let score = d.score.max(0.0) as u32;
-    rsx! {
-        Modal { title: if d.name.is_empty() { "Anime düzenle".to_string() } else { d.name.clone() }, id: "anime-editor", size: ModalSize::Large, on_close: move |_| on_close.call(()),
-            footer: rsx! {
-                Button { label: "İptal", onclick: move |_| on_close.call(()) }
-                Button { id: "editor-save", label: "Kaydet", variant: ButtonVariant::Primary, loading: busy, onclick: move |_| on_save.call(draft()) }
-            },
-            div { class: "editor-sub muted", "Bilgileri güncelle" }
-            div { class: "editor-grid",
-                div { class: "wide", TextField { id: "ed-name", label: "İsim", value: d.name.clone(), disabled: locked, on_input: move |v| draft.write().name = v } }
-                div { class: "col gap-1",
-                    span { class: "t-label faint", "{crate::utils::text::tr_upper(\"Yayın durumu\")}" }
-                    Dropdown { label: "Yayın durumu", value: d.anime_status.clone(), options: status_opts, disabled: locked, on_change: move |v| draft.write().anime_status = v }
-                }
-                div { class: "col gap-1",
-                    span { class: "t-label faint", "FORMAT" }
-                    Dropdown { label: "Format", value: if d.is_movie { "movie".to_string() } else { "tv".to_string() }, options: format_opts, disabled: locked, on_change: move |v: String| draft.write().is_movie = v == "movie" }
-                }
-                div { class: "row gap-2 align-end",
-                    div { class: "grow", TextField { id: "ed-watched", label: "İzlenen bölüm", value: d.watch_status.max(0).to_string(), on_input: move |v: String| draft.write().watch_status = parse_i(&v) } }
-                    IconButton { id: "ed-complete", icon: IconName::Check, label: "Tamamlandı olarak işaretle", onclick: move |_| { let t = draft.peek().total_episodes; draft.write().watch_status = t; } }
-                }
-                TextField { id: "ed-total", label: "Toplam bölüm", value: d.total_episodes.to_string(), disabled: locked, on_input: move |v: String| draft.write().total_episodes = parse_i(&v) }
-                div { class: "wide col gap-1",
-                    div { class: "row",
-                        span { class: "t-label faint grow", "PUANIN" }
-                        span { class: "t-meta faint", if score > 0 { "{score} / 100" } else { "Puanlanmadı" } }
-                    }
-                    RatingControl { id: "ed-score", value: score, on_change: move |v: u32| draft.write().score = v as f64, width: 520.0 }
-                }
-                if !d.genre.is_empty() {
-                    div { class: "wide col gap-1",
-                        span { class: "t-label faint", "TÜRLER" }
-                        GenreChips { genres: d.genre.clone(), max: 12, align_start: true }
-                    }
-                }
-                TextField { id: "ed-mal", label: "MAL puanı", value: if d.mal_score > 0.0 { format!("{}", d.mal_score) } else { String::new() }, disabled: locked, on_input: move |v: String| draft.write().mal_score = parse_f(&v) }
-                TextField { id: "ed-series", label: "Seri", value: d.series_name.clone(), disabled: true, on_input: move |_| {} }
-                div { class: "editor-switch",
-                    div { class: "col gap-1 grow",
-                        span { class: "t-body", "Watchlist" }
-                        span { class: "t-meta faint", "İzlemeyi planladıkların" }
-                    }
-                    Toggle { id: "ed-watchlist", label: "Watchlist", checked: d.plan_to_watch, on_change: move |v| draft.write().plan_to_watch = v }
-                }
-                div { class: "editor-switch",
-                    div { class: "col gap-1 grow",
-                        span { class: "t-body", "Waitlist" }
-                        span { class: "t-meta faint", "Yayınlanmasını beklediklerin" }
-                    }
-                    Toggle { id: "ed-waitlist", label: "Waitlist", checked: d.wait_list, on_change: move |v| draft.write().wait_list = v }
-                }
-                TextField { id: "ed-link", label: "İzleme linki", value: d.anime_link.clone(), disabled: locked, on_input: move |v| draft.write().anime_link = v }
-                TextField { id: "ed-mal-link", label: "MAL sayfası", value: d.mal_anime_link.clone(), disabled: locked, on_input: move |v| draft.write().mal_anime_link = v }
-                div { class: "wide", TextField { id: "ed-notes", label: "Notlar", value: d.notes.clone(), on_input: move |v| draft.write().notes = v } }
-            }
-        }
-    }
-}
-
 pub const CSS: &str = r#"
 .anime-page { flex-grow: 1; display: flex; flex-direction: column; min-height: 0; }
 .anime-head { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-4) var(--space-6) var(--space-3); flex-shrink: 0; position: relative; z-index: 4; background: var(--bg); }
@@ -602,12 +576,7 @@ pub const CSS: &str = r#"
 .filter-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .anime-error { display: flex; align-items: center; gap: var(--space-2); margin: 0 var(--space-6) var(--space-3); padding: 10px 12px; border-radius: var(--radius-m); color: var(--danger); background: rgba(239, 107, 115, 0.1); border: 1px solid rgba(239, 107, 115, 0.3); font-size: 13px; }
 .editor-sub { margin-top: -8px; margin-bottom: var(--space-3); font-size: 13px; }
-.editor-grid { display: flex; flex-wrap: wrap; gap: var(--space-4); }
-.editor-grid > * { width: calc(50% - 8px); }
-.editor-grid > .wide { width: 100%; }
 .align-end { align-items: flex-end; }
-.editor-switch { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-3) var(--space-4); background: var(--surface-2); border: 1px solid var(--hairline); border-radius: var(--radius-m); }
-.editor-switch .grow { flex: 1 1 0px; min-width: 0; }
 "#;
 
 #[cfg(test)]

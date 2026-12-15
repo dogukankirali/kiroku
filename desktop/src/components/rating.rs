@@ -23,6 +23,9 @@ pub fn RatingControl(
     #[props(default = 240.0)] width: f64,
     #[props(default)] disabled: bool,
     #[props(default, into)] id: Option<String>,
+    /// Sağdaki "N / 100" yazısı (formda değer ayrı bir sayı alanında durduğunda gizlenir)
+    #[props(default = true)]
+    show_value: bool,
 ) -> Element {
     let mut dragging = use_signal(|| false);
     let percent = if max > 0 { value as f64 / max as f64 * 100.0 } else { 0.0 };
@@ -72,7 +75,9 @@ pub fn RatingControl(
                 div { class: "rating-fill", width: "{percent}%" }
                 div { class: "rating-thumb", left: "{percent}%" }
             }
-            span { class: if value > 0 { "rating-value" } else { "rating-value faint" }, "{label}" }
+            if show_value {
+                span { class: if value > 0 { "rating-value" } else { "rating-value faint" }, "{label}" }
+            }
         }
     }
 }
