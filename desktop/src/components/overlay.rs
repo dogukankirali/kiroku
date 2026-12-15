@@ -18,6 +18,11 @@ pub enum ModalSize {
     Large,
 }
 
+/// Bir `Modal`ın içinde olunduğunu bildirir. Pencerenin açılış animasyonundaki `transform`, sabit
+/// konumlu torunların kapsayıcısı olduğundan oradaki açılır menüler `position: absolute` kalır.
+#[derive(Clone, Copy, PartialEq)]
+pub struct InModal(pub bool);
+
 #[component]
 pub fn Modal(
     #[props(into)] title: String,
@@ -29,6 +34,8 @@ pub fn Modal(
 ) -> Element {
     let ui = use_ui();
     use_drop(move || ui.focus_shell());
+    // İçerideki açılır menüler bunu görüp mutlak konuma döner (bkz. `Dropdown`)
+    use_context_provider(|| InModal(true));
     let size_class = match size {
         ModalSize::Small => "modal small",
         ModalSize::Medium => "modal",

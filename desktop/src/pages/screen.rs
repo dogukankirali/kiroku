@@ -58,12 +58,12 @@ fn kind_icon(kind: ScreenKind) -> IconName {
     if kind.is_series() { IconName::Series } else { IconName::Movie }
 }
 
-fn count_text(v: i64) -> String {
+pub(crate) fn count_text(v: i64) -> String {
     if v <= 0 { String::new() } else { v.to_string() }
 }
 
 #[component]
-fn LabeledDropdown(#[props(into)] label: String, children: Element) -> Element {
+pub(crate) fn LabeledDropdown(#[props(into)] label: String, children: Element) -> Element {
     rsx! {
         div { class: "textfield se-dd",
             div { class: "textfield-label", span { class: "t-label faint", "{crate::utils::text::tr_upper(&label)}" } }
@@ -72,7 +72,7 @@ fn LabeledDropdown(#[props(into)] label: String, children: Element) -> Element {
     }
 }
 
-fn num_text(v: f64) -> String {
+pub(crate) fn num_text(v: f64) -> String {
     if v <= 0.0 {
         String::new()
     } else if v.fract() == 0.0 {
@@ -403,31 +403,31 @@ fn TitleRow(
 
 // ---------- ekleme / düzenleme ----------
 
-fn parse_num(v: &str) -> f64 {
+pub(crate) fn parse_num(v: &str) -> f64 {
     v.trim().replace(',', ".").parse::<f64>().unwrap_or(0.0)
 }
 
-fn parse_count(v: &str) -> i64 {
+pub(crate) fn parse_count(v: &str) -> i64 {
     v.trim().parse::<i64>().unwrap_or(0).max(0)
 }
 
-fn split_genres(v: &str) -> Vec<String> {
+pub(crate) fn split_genres(v: &str) -> Vec<String> {
     v.split(',').map(|g| g.trim().to_string()).filter(|g| !g.is_empty()).collect()
 }
 
-fn norm_num(v: &str) -> String {
+pub(crate) fn norm_num(v: &str) -> String {
     num_text(parse_num(v))
 }
 
-fn norm_count(v: &str) -> String {
+pub(crate) fn norm_count(v: &str) -> String {
     count_text(parse_count(v))
 }
 
-fn norm_genres(v: &str) -> String {
+pub(crate) fn norm_genres(v: &str) -> String {
     split_genres(v).join(", ")
 }
 
-fn score_error(v: f64) -> Option<String> {
+pub(crate) fn score_error(v: f64) -> Option<String> {
     (!(0.0..=10.0).contains(&v)).then(|| "0 ile 10 arasında olmalı".to_string())
 }
 
@@ -687,7 +687,7 @@ pub fn ScreenEditor(
 // ---------- ayrıntı ----------
 
 #[component]
-fn Info(#[props(into)] label: String, value: String) -> Element {
+pub(crate) fn Info(#[props(into)] label: String, value: String) -> Element {
     if value.is_empty() {
         return rsx! {};
     }

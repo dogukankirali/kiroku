@@ -9,6 +9,7 @@
 
 pub mod anime;
 pub mod auth;
+pub mod books;
 pub mod lists;
 pub mod profile;
 pub mod screen;

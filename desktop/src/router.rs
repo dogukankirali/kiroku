@@ -32,6 +32,8 @@ pub enum Route {
     SeriesDetail(i64),
     /// Film ayrıntı sayfası (web `/movies/detail?id=`)
     MovieDetail(i64),
+    /// Kitap ayrıntı sayfası (web `/book/detail?id=`)
+    BookDetail(i64),
 }
 
 pub struct NavSection {
@@ -67,6 +69,7 @@ impl Route {
             Route::AnimeDetail(_) => "Anime",
             Route::SeriesDetail(_) => "Diziler",
             Route::MovieDetail(_) => "Filmler",
+            Route::BookDetail(_) => "Kitaplar",
         }
     }
 
@@ -79,7 +82,7 @@ impl Route {
             Route::Settings | Route::DesignSystem => "Ayarlar",
             Route::Account => "Sen",
             Route::AnimeDetail(_) => "Kütüphane",
-            Route::SeriesDetail(_) | Route::MovieDetail(_) => "Medya",
+            Route::SeriesDetail(_) | Route::MovieDetail(_) | Route::BookDetail(_) => "Medya",
         }
     }
 
@@ -103,6 +106,7 @@ impl Route {
             Route::AnimeDetail(_) => IconName::Anime,
             Route::SeriesDetail(_) => IconName::Series,
             Route::MovieDetail(_) => IconName::Movie,
+            Route::BookDetail(_) => IconName::Book,
         }
     }
 
@@ -112,6 +116,7 @@ impl Route {
             Route::AnimeDetail(_) => Route::Anime,
             Route::SeriesDetail(_) => Route::Series,
             Route::MovieDetail(_) => Route::Movies,
+            Route::BookDetail(_) => Route::Books,
             r => r,
         }
     }

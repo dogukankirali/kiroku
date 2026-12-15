@@ -121,6 +121,7 @@ pub fn TextField(
 ) -> Element {
     let mut ui = use_ui();
     let mut revealed = use_signal(|| false);
+    let initial_text = use_hook(|| value.clone());
     let class = format!(
         "textfield{}{}{}",
         if error.is_some() { " invalid" } else { "" },
@@ -156,6 +157,10 @@ pub fn TextField(
                             oninput: move |e: FormEvent| on_input.call(e.value()),
                             onfocus: move |_| ui.text_input_focused.set(true),
                             onblur: move |_| { ui.text_input_focused.set(false); if let Some(h) = on_blur { h.call(()) } },
+                            // Blitz çok satırlı düzenleyiciyi ilk kurarken metni `value`dan değil
+                            // içerikten alıyor; yoksa var olan not/özet boş görünüyordu. Sonraki
+                            // değişiklikler `value` ile gelir, içerik yalnızca ilk değerdir.
+                            "{initial_text}"
                         }
                     } else {
                     input {
@@ -238,7 +243,7 @@ pub const CSS: &str = r#"
 .field-area { height: 66px; min-height: 66px; resize: none; line-height: 1.45; }
 .textfield-label { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
 /* Blitz: flex-basis auto metin yeniden çizimde kelime kelime kırılıyordu (bkz. .pf-fill) */
-.textfield-label > .t-label { flex: 1 1 0px; min-width: 0; }
+.textfield-label > .t-label { flex: 1 1 0px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .field-input.masked, .field-input.mono, .field-mask { font-family: "Cascadia Mono", "Consolas", "DejaVu Sans Mono", "Noto Sans Mono", monospace; font-size: 14px; letter-spacing: 0; }
 .field-input.masked { color: transparent; caret-color: var(--text); }
 .field-mask { position: absolute; left: 0; top: 0; height: 30px; display: flex; align-items: center; color: var(--text); white-space: nowrap; overflow: hidden; right: 0; pointer-events: none; }

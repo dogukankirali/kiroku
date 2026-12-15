@@ -6,6 +6,7 @@ pub mod account;
 pub mod anime;
 pub mod anime_detail;
 pub mod anime_form;
+pub mod books;
 pub mod design_system;
 pub mod palette;
 pub mod pending;
@@ -35,6 +36,7 @@ pub const STYLES: &[&str] = &[
     palette::CSS,
     profile::CSS,
     screen::CSS,
+    books::CSS,
     crate::state::sync::CSS,
 ];
 
@@ -62,6 +64,12 @@ pub fn PageView(route: Route) -> Element {
                 }
             }
         }
+        Route::Books => rsx! { books::BookLibraryPage {} },
+        Route::BookDetail(id) => rsx! {
+            for i in [id] {
+                books::BookDetailPage { key: "{i}", id: i }
+            }
+        },
         Route::SeriesDetail(_) | Route::MovieDetail(_) => {
             let (kind, id) = match route {
                 Route::SeriesDetail(id) => (crate::api::screen::ScreenKind::Series, id),

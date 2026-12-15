@@ -43,6 +43,8 @@ pub struct LocalPrefs {
     pub series_grid_view: bool,
     /// Filmler kart görünümünde mi (web `localStorage.kirokuMoviesView`)
     pub movies_grid_view: bool,
+    /// Kitaplar kart görünümünde mi (web `localStorage.kirokuBooksView`)
+    pub books_grid_view: bool,
 }
 
 impl Default for LocalPrefs {
@@ -64,6 +66,7 @@ impl Default for LocalPrefs {
             discover_hidden: Default::default(),
             series_grid_view: true,
             movies_grid_view: true,
+            books_grid_view: true,
         }
     }
 }
@@ -124,7 +127,10 @@ impl LocalPrefs {
         {
             self.anime_grid_columns = d.anime_grid_columns;
         }
-        if matches!(self.last_route, Route::DesignSystem | Route::Account | Route::SeriesDetail(_) | Route::MovieDetail(_)) {
+        if matches!(
+            self.last_route,
+            Route::DesignSystem | Route::Account | Route::SeriesDetail(_) | Route::MovieDetail(_) | Route::BookDetail(_)
+        ) {
             self.last_route = Route::Home;
         }
         self
