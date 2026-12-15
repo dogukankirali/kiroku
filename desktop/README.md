@@ -27,6 +27,8 @@ Ortam değişkenleri (hepsi isteğe bağlı):
 | `KIROKU_HOME` | Tercih ve logları bu klasöre yazar (taşınabilir kullanım, testler) |
 | `KIROKU_API_ORIGIN` | Sunucu kökü; varsayılan `https://app.dogukankirali.com`, yerel Worker için `http://localhost:8787` |
 | `KIROKU_DEMO_ITEMS` | Tasarım sistemi ızgarasındaki örnek kayıt sayısı (varsayılan 240) |
+| `KIROKU_CREDENTIALS` | Yalnızca test/geliştirme: `memory` (kalıcı değil) ya da `file` (yapılandırma klasöründe `dev-session.json`, düz metin). Varsayılan sistem kimlik deposu (Windows Kimlik Bilgisi Yöneticisi) |
+| `KIROKU_TEST_API` | `cargo test --test api_integration` için yerel Worker adresi, ör. `http://127.0.0.1:8787`; yalnızca localhost kabul edilir, boşsa test atlanır |
 
 Dosyalar (Windows): tercihler `%APPDATA%\Kiroku\Kiroku\config\prefs.json`, loglar `%LOCALAPPDATA%\Kiroku\Kiroku\data\logs\` (günlük, son 7 gün). Loglarda parola, belirteç ya da çerez bulunmaz.
 
@@ -47,7 +49,7 @@ Dosyalar (Windows): tercihler `%APPDATA%\Kiroku\Kiroku\config\prefs.json`, logla
 
 ## Kod yapısı
 
-`src/`: `app.rs` (kök, kısayollar), `router.rs`, `theme/` (token'lar + CSS), `components/` (bileşen başına modül, her biri kendi CSS'iyle), `pages/`, `state/` (tercihler, arayüz durumu), `native/` (klasörler, pencere olayları), `logging.rs`, `error.rs`, `config.rs`. Ayrıntı: [ARCHITECTURE.md](../docs/desktop/ARCHITECTURE.md) §3, bileşenler: [DESIGN_SYSTEM.md](../docs/desktop/DESIGN_SYSTEM.md).
+`src/`: `app.rs` (kök, kısayollar), `router.rs`, `theme/` (token'lar + CSS), `components/` (bileşen başına modül, her biri kendi CSS'iyle), `pages/`, `api/` (istemci, kimlik uçları), `state/` (tercihler, arayüz durumu, oturum), `native/` (klasörler, pencere olayları, kimlik deposu), `logging.rs`, `error.rs`, `config.rs`. Ayrıntı: [ARCHITECTURE.md](../docs/desktop/ARCHITECTURE.md) §3, bileşenler: [DESIGN_SYSTEM.md](../docs/desktop/DESIGN_SYSTEM.md).
 
 ## Testler
 
@@ -56,7 +58,11 @@ cargo test                                                   # birim + headless 
 cargo test --release --test headless -- --nocapture perf     # performans sayıları
 DISPLAY=:99 scripts/e2e-linux.sh target/debug/kiroku-desktop /tmp/e2e   # Linux: Xvfb + xdotool ile gerçek pencere, 20 adım
 DISPLAY=:99 scripts/e2e-table-linux.sh target/debug/kiroku-desktop /tmp/e2e-table  # Anime tablosu: önizleme, açılır satır, sıralama, sütun taşıma/genişlik, görünüm ayarları, sayfalama, klavye
+KIROKU_API_ORIGIN=http://127.0.0.1:8787 DISPLAY=:99 scripts/e2e-auth-linux.sh target/debug/kiroku-desktop /tmp/e2e-auth  # Giriş: yanlış şifre, giriş, yeniden açılış, çıkış, loglarda anahtar yok
+KIROKU_TEST_API=http://127.0.0.1:8787 cargo test --test api_integration   # yerel wrangler dev'e karşı kayıt/giriş/profil/iptal
 ```
+
+Entegrasyon ve giriş e2e'si için yerel Worker: `cd worker && cp .dev.vars.example .dev.vars && npm ci && npx wrangler d1 migrations apply DB --local && npx wrangler dev --port 8787`. Test kullanıcısını kayıt ekranından ya da entegrasyon testinden oluşturun; üretim sunucusu testlerde kullanılmaz.
 
 Headless testler ekran görüntülerini `target/tmp/screenshots/` altına yazar. CI: `.github/workflows/desktop.yml` (Windows runner: fmt, clippy, test, GPU+CPU .exe, WebView denetimi; exe'ler iş artefaktı olarak indirilebilir).
 

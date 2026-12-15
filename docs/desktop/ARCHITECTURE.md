@@ -43,7 +43,7 @@ Kök `.gitignore`'a dokunmamak için `desktop/.gitignore` kendi `target/` klasö
 
 ## 3. Masaüstü katmanları
 
-Faz 2'de kurulan yapı (✅ var, ○ sonraki fazlar):
+Faz 2–3'te kurulan yapı (✅ var, ○ sonraki fazlar):
 
 ```
 desktop/src/
@@ -54,13 +54,14 @@ desktop/src/
 ├── error.rs         ✅ AppError: kullanıcı metni Türkçe, teknik ayrıntı yalnızca logda
 ├── logging.rs       ✅ konsol + dönen dosya, KIROKU_LOG filtresi, redact(), panik kancası
 ├── theme/           ✅ tokens.rs (renk, boşluk, ölçü, yazı), base.css, stylesheet()
-├── state/           ✅ prefs.rs (yerel tercihler), ui.rs (Ui: bildirimler, odak, arama; Nav)
+├── api/             ✅ Faz 3: mod.rs (ApiClient), auth.rs (giriş, kayıt, profil, anahtarlar)
+├── state/           ✅ prefs.rs (yerel tercihler), ui.rs (Ui: bildirimler, odak, arama; Nav), session.rs (Auth: oturum)
 ├── components/      ✅ 28 bileşen, her biri kendi CSS'iyle (DESIGN_SYSTEM.md)
 ├── pages/           ✅ settings, design_system, pending (API'siz sayfaların dürüst durumu)
-├── native/          ✅ paths.rs (klasörler, KIROKU_HOME), window.rs (boyut kaydı, fare geri/ileri)
+├── native/          ✅ paths.rs (klasörler, KIROKU_HOME), window.rs (boyut kaydı, fare geri/ileri), credentials.rs (Windows Kimlik Bilgisi Yöneticisi)
 ├── utils/           ✅ time.rs (zamanlayıcı), list.rs (taşıma, sayfalama)
 ├── models.rs        ✅ (Faz 3'te models/ altına bölünecek)
-├── services/        ○ Faz 3: api_client + kaynak başına servisler
+├── services/        ○ Faz 4+: kaynak başına servisler (api/ altında)
 └── fixtures.rs      yalnızca tasarım galerisi ve testler
 ```
 
@@ -91,6 +92,7 @@ desktop/src/
 - Güvenli yeniden deneme yalnızca GET ve idempotent PUT (`/watchlist/order`) için, üstel bekleme ile; POST'lar (ör. `create-anime`) yeniden denenmez.
 - İstek iptali: Dioxus görevleri (`spawn`) bileşen kaldırılınca düşer; arama yazarken önceki istek iptal edilir (sürüm sayacı).
 - Loglar `tracing`; `Authorization` başlığı ve anahtarlar hiçbir zaman loglanmaz.
+- Faz 3 durumu: `ApiClient` ve 401/403/5xx eşlemesi var; yeniden deneme ve iptal Faz 4'te veri istekleriyle gelecek. Anahtarı taşıyan tipler (`StoredSession`, `IssuedToken`, `ApiClient`) `Debug` çıktısında anahtarı gizler.
 
 ### 3.2 Durum
 
@@ -98,7 +100,7 @@ Dioxus sinyalleri ve bağlam (`use_context_provider`). Tek global yapı yok:
 
 | Depo | İçerik | Kalıcılık |
 | --- | --- | --- |
-| `AuthState` | kullanıcı, `kk_` anahtarı | Windows Credential Manager (`keyring`) |
+| `AuthState` (`state/session.rs`, ✅ Faz 3) | Checking / SignedOut / SignedIn{kullanıcı, çevrimdışı}; `kk_` anahtarı ve iptal için anahtar id'si | Windows Credential Manager (`keyring`); şifre saklanmaz |
 | `Prefs` | pencere boyutu, kenar çubuğu, görünüm, vurgu rengi, Salon klasörleri, oynatıcı dil tercihleri | `%APPDATA%\Kiroku\prefs.json` (yalnızca yerel) |
 | `ArchiveCache` | sayfa sayfa anime/dizi/kitap listeleri, ID → kayıt | Bellek; isteğe bağlı disk görsel önbelleği |
 | `Filters`, `Search` | sayfa başına | Bellek (son kullanılan yerel tercihte) |

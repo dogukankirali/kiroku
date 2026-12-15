@@ -100,6 +100,8 @@ Faz 2 kabuğuyla (kenar çubuğu, üst çubuk, sayfa başlığı, sekmeler, ara�
 | L11 | İkili boyutu: sürüm .exe 43 MB (strip'li, GPU) | Dağıtım | LTO, `opt-level="z"` denemesi Faz 8 |
 | L12 | **İsabet testi kaydırma kabının kırpmasını hesaba katmıyor** (`blitz-dom` `Node::hit_inner`): yukarı kaydırılmış ve görünmeyen içerik, üstündeki başlık/sekmelere yapılan tıklamaları alıyor | Kaydırınca başlıktaki sekme, açılır menü tıklanamıyordu (Faz 2 e2e'de bulundu) | Kaydırma kabının çevresindeki sabit parçalar `position: relative; z-index: 2`: pozitif z-index'li öğeler isabet testinde önce denenir. e2e'de regresyon adımı var (09). Blitz'e hata bildirimi önerilir |
 | L13 | `pointer-events: none`, `user-select: none`, `position: fixed` | | Çalışıyor (Faz 2'de kullanıldı) |
+| L14 | `<input type="password">` metni **maskelemiyor** (Faz 3'te bulundu) | Şifre ekranda açık görünürdü | `TextField { password }`: girdinin yazısı saydam (`caret-color` ile imleç görünür), üstünde eş genişlikli fontla • katmanı; göz düğmesi açıp kapatır. Headless ve e2e testte doğrulandı |
+| L15 | CSS `text-transform: uppercase` Türkçe değil ("İSIM") | Büyük harfli etiketler | `utils::text::tr_upper` (i→İ, ı→I) metinde uygulanır |
 
 ## 5. Native oynatma seçenekleri (Salon, Faz 7)
 

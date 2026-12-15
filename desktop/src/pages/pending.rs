@@ -22,7 +22,16 @@ pub fn page_plan(route: Route) -> (&'static str, u8) {
         Route::Readlist => ("Sıradaki okumalar ve sürükle-bırak sıralama", 5),
         Route::Salon => ("Yerel video kütüphanesi ve oynatıcı", 7),
         Route::Stats => ("İzleme ve okuma istatistikleri", 6),
-        Route::Settings | Route::DesignSystem => ("", 2),
+        Route::Settings | Route::DesignSystem | Route::Account => ("", 2),
+    }
+}
+
+/// Sayının bulunma eki (3'te, 6'da, 7'de)
+pub fn locative(n: u8) -> &'static str {
+    match n % 10 {
+        3..=5 => "te",
+        6 | 9 | 0 => "da",
+        _ => "de",
     }
 }
 
@@ -35,7 +44,7 @@ pub fn PendingPage(route: Route) -> Element {
             EmptyState {
                 icon: route.icon(),
                 title: "{route.label()} henüz bağlanmadı",
-                message: "{what} burada olacak. Bu sayfa web'deki karşılığıyla aynı özelliklerle Faz {phase}'te hesabına bağlanacak; o zamana kadar örnek veri gösterilmez.",
+                message: "{what} burada olacak. Bu sayfa web'deki karşılığıyla aynı özelliklerle Faz {phase}'{locative(phase)} hesabına bağlanacak; o zamana kadar örnek veri gösterilmez.",
                 action_label: "Tasarım sistemini aç",
                 on_action: move |_| nav.go(Route::DesignSystem),
             }

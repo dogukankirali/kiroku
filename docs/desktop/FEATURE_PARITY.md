@@ -48,6 +48,17 @@ Kaynak: `frontend/src/app/**` (sayfalar), `frontend/src/components/**`, `fronten
 | Kitaplar: başlık/yazar/ISBN, sayfa ilerlemesi | `components/book/*`, `BookService.ts` | Aynı | 5 |
 | Open Library (tarayıcıdan), Google Books (Worker) | `BookService.ts` | Open Library doğrudan Rust'tan, Google Books Worker'dan | 5 |
 
+## Kimlik
+
+| Özellik | Web'de | Masaüstü | Faz | Durum |
+| --- | --- | --- | --- | --- |
+| Giriş (kullanıcı adı ya da e-posta + şifre) | `app/login`, `AuthContext` (JWT, `localStorage`) | Hesap sayfası; `kk_` anahtarı Windows Kimlik Bilgisi Yöneticisi'nde | 3 | ✅ |
+| Kayıt, doğrulama mesajları, şifre gücü | `app/register` | Aynı kurallar ve mesajlar | 3 | ✅ |
+| Şifremi unuttum | `app/forgot-password` | Aynı uç; sıfırlama bağlantısı web'de açılır | 3 | ✅ |
+| Oturumun sürmesi, süresi dolunca çıkış | JWT 24 saat, 401'de çıkış | Anahtar iptal edilene kadar; 401'de çıkış + bildirim; ağ yokken çevrimdışı | 3 | ✅ |
+| Çıkış | Token silinir | Anahtar sunucuda iptal edilir ve yerelden silinir | 3 | ✅ |
+| Google ile giriş | `/auth/google/*` | Worker eklemesi gerekir, karar bekliyor | 3 | ⬜ |
+
 ## Profil, istatistik, öneriler, bildirimler
 
 | Özellik | Web'de | Masaüstü | Faz |

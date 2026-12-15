@@ -97,7 +97,7 @@ impl LocalPrefs {
         if !crate::components::table::ROWS_PER_PAGE_OPTIONS.contains(&self.table_rows_per_page) {
             self.table_rows_per_page = d.table_rows_per_page;
         }
-        if self.last_route == Route::DesignSystem {
+        if matches!(self.last_route, Route::DesignSystem | Route::Account) {
             self.last_route = Route::Home;
         }
         self

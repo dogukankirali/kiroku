@@ -37,7 +37,21 @@ Veri sayfaları (Ana Sayfa, Anime, Watchlist…) henüz API'ye bağlı değil; s
 
 ## Faz 3 — Kimlik ve API
 
-`api_client.rs` + servisler, `kk_` anahtarıyla giriş (`/auth/extension-token`), Windows Credential Manager, oturum sürekliliği, `GET /profile`, 401 akışı, hata tipleri; yerel `wrangler dev` ile entegrasyon testleri (`worker/.dev.vars.example`, test kullanıcısı). Google girişi kararı.
+Durum: **tamamlandı** (Google girişi hariç, karar bekliyor).
+
+- [x] `api/mod.rs`: tek `ApiClient` (rustls, 15 sn zaman aşımı, `Authorization: Bearer`), hata gövdesi `message` → `error` sırasıyla okunur; 401 (anahtarla) `Unauthorized`, 403 `Forbidden`, 5xx "Sunucu hatası oluştu". Loglarda yalnızca yöntem, yol, durum ve süre; adres ve anahtar yok (`without_url`)
+- [x] `api/auth.rs`: `POST /auth/extension-token` (ad: "Kiroku Masaüstü (<bilgisayar adı>)", 60 karakter), `POST /auth/register`, `POST /auth/forgot-password`, `GET /profile`, `GET/DELETE /profile/tokens`; kayıt doğrulaması web'in mesajlarıyla, şifre gücü (Zayıf/Orta/İyi/Güçlü)
+- [x] `native/credentials.rs`: anahtar Windows Kimlik Bilgisi Yöneticisi'nde (`keyring`, hizmet "Kiroku Masaüstü", hesap = sunucu kökü); şifre hiç saklanmaz. `KIROKU_CREDENTIALS=memory|file` yalnızca test ve geliştirme için
+- [x] `state/session.rs`: açılışta oturumu geri yükleme (`GET /profile`), 401'de oturumu düşürüp "Oturumun sona erdi" bildirimi, ağ yokken çevrimdışı oturum, çıkışta anahtarı sunucuda iptal edip yerelden silme
+- [x] Hesap sayfası: giriş (kullanıcı adı ya da e-posta), kayıt, şifremi unuttum, oturum özeti; kenar çubuğundaki kullanıcı kartı ve Ayarlar → Hesap gerçek oturumu gösterir
+- [x] Testler: 65 birim + 12 headless; yerel `wrangler dev` ile 2 entegrasyon testi (`KIROKU_TEST_API`); Linux'ta gerçek pencerede giriş e2e'si (`scripts/e2e-auth-linux.sh`: yanlış şifre, giriş, şifreyi göster, yeniden açılışta oturum, çıkış, loglarda anahtar/şifre olmadığı). Windows Kimlik Bilgisi Yöneticisi testi CI'daki Windows koşucusunda
+- [ ] Google ile giriş: Worker'a loopback + PKCE eklemesi gerektirir (API_COMPATIBILITY §11.1), karar bekliyor
+- Not: `extension-token` `lastLogin` alanını güncellemez; masaüstü girişi profilde "son giriş" olarak görünmez
+
+Gerçek pencere (Linux e2e, yerel Worker): yanlış şifre ve maskeli şifre alanı, giriş sonrası hesap.
+
+![Giriş](img/faz3-giris.png)
+![Hesap](img/faz3-hesap.png)
 
 ## Faz 4 — Anime deneyimi (ilk kullanılabilir sürüm)
 

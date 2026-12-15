@@ -36,7 +36,7 @@ dioxus-native = { version = "=0.8.0-alpha.4", default-features = false, features
 ] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-reqwest = { version = "0.13", default-features = false, features = ["rustls", "json", "charset"] }
+reqwest = { version = "0.13", default-features = false, features = ["rustls", "json", "charset", "query"] }
 tracing = "0.1"
 thiserror = "2"
 futures-channel = "0.3"
@@ -49,6 +49,8 @@ base64 = "0.22"
 webbrowser = "1"
 # Yerel saat dilimi (sıradaki bölüm saati web gibi kullanıcının saatinde gösterilir)
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+# Oturum anahtarı: Windows Kimlik Bilgileri Yöneticisi (Linux geliştirmede çekirdek anahtarlığı)
+keyring = { version = "3.6", default-features = false, features = ["windows-native", "linux-native"] }
 
 [dev-dependencies]
 # Headless testler: aynı Dioxus bileşen ağacı pencere açmadan Blitz ile yerleşimlenir ve CPU'da PNG'ye çizilir.
@@ -58,6 +60,8 @@ blitz-paint = "=0.3.0-beta.6"
 blitz-traits = "=0.3.0-beta.6"
 anyrender = "0.15"
 anyrender_vello_cpu = "0.19"
+# API entegrasyon testleri (yerel `wrangler dev`)
+tokio = { version = "1", features = ["rt", "macros"] }
 
 [dev-dependencies.tempfile]
 version = "3"

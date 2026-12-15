@@ -7,8 +7,10 @@ use dioxus::prelude::*;
 use crate::components::{Button, ButtonVariant, ConfirmationDialog, SettingsPanel, SettingsRow, Toggle};
 use crate::config::{APP_VERSION, AppConfig, renderer_name};
 use crate::native::paths::AppPaths;
+use crate::router::Route;
 use crate::state::prefs::LocalPrefs;
-use crate::state::ui::use_ui;
+use crate::state::session::use_auth;
+use crate::state::ui::{use_nav, use_ui};
 
 #[component]
 pub fn SettingsPage() -> Element {
@@ -17,6 +19,9 @@ pub fn SettingsPage() -> Element {
     let config = try_use_context::<AppConfig>().unwrap_or_default();
     let mut ui = use_ui();
     let mut confirm_reset = use_signal(|| false);
+    let auth = use_auth();
+    let mut nav = use_nav();
+    let account = auth.user();
     let p = prefs();
 
     rsx! {
@@ -35,7 +40,11 @@ pub fn SettingsPage() -> Element {
                         }
                     }
                 }
-                SettingsPanel { title: "Hesap", description: "Giriş ve profil ayarları Kiroku sunucusuna bağlanınca burada olacak (Faz 3 ve 6).",
+                SettingsPanel { title: "Hesap", description: "Profil, avatar ve şifre ayarları web'deki Profil sayfasıyla aynı uçlara Faz 6'da bağlanır.",
+                    SettingsRow { label: "Oturum",
+                        description: match &account { Some(u) => format!("{} olarak giriş yapıldı", u.username), None => "Giriş yapılmadı".to_string() },
+                        Button { id: "settings-account", label: if account.is_some() { "Hesabı aç" } else { "Giriş yap" }, onclick: move |_| nav.go(Route::Account) }
+                    }
                     SettingsRow { label: "Sunucu", description: "Web uygulamasıyla aynı arka uç.",
                         span { class: "t-meta muted nowrap", "{config.api_origin}" }
                     }

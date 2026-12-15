@@ -104,6 +104,65 @@ pub struct AnimeTablePage {
     pub pagination: AnimePagination,
 }
 
+/// `GET /profile` ve giriş yanıtlarındaki kullanıcı (worker `toUserResponse`, camelCase)
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct User {
+    pub id: i64,
+    pub username: String,
+    pub email: String,
+    pub first_name: String,
+    pub last_name: String,
+    pub is_active: bool,
+    pub is_admin: bool,
+    /// ISO zaman damgası; hiç giriş yapılmadıysa `null`
+    pub last_login: Option<String>,
+    pub avatar_url: String,
+    pub bio: String,
+    pub show_recommendations: bool,
+    pub notify_new_episodes: bool,
+    pub created_at: String,
+    pub updated_at: String,
+}
+
+impl User {
+    /// Ad soyad varsa o, yoksa kullanıcı adı
+    pub fn display_name(&self) -> String {
+        let full = format!("{} {}", self.first_name.trim(), self.last_name.trim()).trim().to_string();
+        if full.is_empty() { self.username.clone() } else { full }
+    }
+}
+
+/// `POST /auth/extension-token` yanıtı. `token` yalnızca bu yanıtta bir kez görünür.
+#[derive(Clone, PartialEq, Default, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct IssuedToken {
+    pub token: String,
+    pub username: String,
+    pub is_admin: bool,
+}
+
+impl std::fmt::Debug for IssuedToken {
+    // Anahtar asla loglara düşmesin
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("IssuedToken")
+            .field("token", &"<gizli>")
+            .field("username", &self.username)
+            .field("is_admin", &self.is_admin)
+            .finish()
+    }
+}
+
+/// `GET /profile/tokens` satırı
+#[derive(Debug, Clone, PartialEq, Default, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct ApiTokenInfo {
+    pub id: i64,
+    pub name: String,
+    pub created_at: String,
+    pub last_used_at: Option<String>,
+}
+
 /// Prototipte ızgaranın gösterdiği, kaynaktan bağımsız medya kartı.
 #[derive(Debug, Clone, PartialEq)]
 pub struct MediaItem {
@@ -196,6 +255,21 @@ mod tests {
         for key in ["ID", "Name", "MALScore", "PlanToWatch", "WatchStatus", "Notes", "StartedAt", "WaitList"] {
             assert!(v.get(key).is_some(), "{key} eksik");
         }
+    }
+
+    #[test]
+    fn decodes_user_and_hides_token_in_debug() {
+        let u: User = serde_json::from_str(
+            r#"{"id":1,"username":"dogu","email":"a@b.c","firstName":"","lastName":"","isActive":true,"isAdmin":true,
+                "lastLogin":null,"avatarUrl":"","bio":"","showRecommendations":true,"notifyNewEpisodes":false,
+                "createdAt":"2024-01-01T00:00:00.000Z","updatedAt":"2024-01-01T00:00:00.000Z"}"#,
+        )
+        .unwrap();
+        assert!(u.is_admin);
+        assert_eq!(u.last_login, None);
+        assert_eq!(u.display_name(), "dogu");
+        let t: IssuedToken = serde_json::from_str(r#"{"token":"kk_abc123","username":"dogu","isAdmin":false}"#).unwrap();
+        assert!(!format!("{t:?}").contains("kk_abc123"));
     }
 
     #[test]

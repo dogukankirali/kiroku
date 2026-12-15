@@ -76,28 +76,65 @@ pub fn TextField(
     #[props(default, into)] hint: String,
     #[props(default)] disabled: bool,
     #[props(default, into)] id: Option<String>,
+    /// Şifre alanı: karakterler • ile gizlenir, göz düğmesi gösterir (bkz. aşağıdaki not)
+    #[props(default)]
+    password: bool,
+    /// Enter'a basılınca (formu göndermek için)
+    #[props(default)]
+    on_enter: Option<EventHandler<()>>,
+    /// Etiketin sağındaki küçük bağlantı (ör. "Şifremi unuttum")
+    #[props(default)]
+    label_action: Option<Element>,
 ) -> Element {
     let mut ui = use_ui();
+    let mut revealed = use_signal(|| false);
     let class = format!("textfield{}{}", if error.is_some() { " invalid" } else { "" }, if disabled { " disabled" } else { "" });
     let empty = value.is_empty();
+    // Blitz `type="password"` girdisini maskelemiyor (RENDERER_EVALUATION L14): metin saydam
+    // çizilir, üstüne aynı eşaralıklı yazı tipinde • katmanı konur; imleç (caret-color) görünür kalır.
+    let masked = password && !revealed();
+    let bullets: String = "•".repeat(value.chars().count());
     rsx! {
         label { class: "{class}",
-            span { class: "t-label faint", "{crate::utils::text::tr_upper(&label)}" }
+            div { class: "textfield-label",
+                span { class: "t-label faint", "{crate::utils::text::tr_upper(&label)}" }
+                if let Some(action) = label_action { {action} }
+            }
             div { class: "textfield-box",
                 div { class: "field-wrap",
                     if empty && !placeholder.is_empty() {
                         span { class: "field-placeholder", aria_hidden: "true", "{placeholder}" }
                     }
+                    if masked && !empty {
+                        span { class: "field-mask", aria_hidden: "true", "{bullets}" }
+                    }
                     input {
                         id,
-                        class: "field-input",
-                        r#type: "text",
+                        class: if masked { "field-input masked" } else if password { "field-input mono" } else { "field-input" },
+                        r#type: if password { "password" } else { "text" },
                         aria_label: "{label}",
                         disabled,
                         value: "{value}",
                         oninput: move |e: FormEvent| on_input.call(e.value()),
                         onfocus: move |_| ui.text_input_focused.set(true),
                         onblur: move |_| ui.text_input_focused.set(false),
+                        onkeydown: move |e: KeyboardEvent| {
+                            if let Some(h) = on_enter && matches!(e.key(), Key::Named(NamedKey::Enter)) {
+                                e.prevent_default();
+                                e.stop_propagation();
+                                h.call(());
+                            }
+                        },
+                    }
+                }
+                if password {
+                    div {
+                        class: "field-reveal",
+                        role: "button",
+                        aria_label: if revealed() { "Şifreyi gizle" } else { "Şifreyi göster" },
+                        title: if revealed() { "Şifreyi gizle" } else { "Şifreyi göster" },
+                        onclick: move |e: MouseEvent| { e.prevent_default(); e.stop_propagation(); revealed.toggle() },
+                        Icon { name: if revealed() { IconName::EyeOff } else { IconName::Eye }, class: "icon-s".to_string() }
                     }
                 }
             }
@@ -132,6 +169,12 @@ pub const CSS: &str = r#"
 .kbd { white-space: nowrap; font-size: 11px; color: var(--text-faint); border: 1px solid var(--hairline); border-radius: 5px; padding: 1px 6px; }
 
 .textfield { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.textfield-label { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.field-input.masked, .field-input.mono, .field-mask { font-family: "Cascadia Mono", "Consolas", "DejaVu Sans Mono", "Noto Sans Mono", monospace; font-size: 14px; letter-spacing: 0; }
+.field-input.masked { color: transparent; caret-color: var(--text); }
+.field-mask { position: absolute; left: 0; top: 0; height: 30px; display: flex; align-items: center; color: var(--text); white-space: nowrap; overflow: hidden; right: 0; pointer-events: none; }
+.field-reveal { width: 28px; height: 28px; border-radius: 14px; display: flex; align-items: center; justify-content: center; color: var(--text-faint); cursor: pointer; flex-shrink: 0; }
+.field-reveal:hover { background: var(--surface-3); color: var(--text); }
 .textfield-box {
   height: 38px; display: flex; align-items: center; padding: 0 var(--space-3);
   background: var(--surface-2); border: 1px solid var(--hairline); border-radius: var(--radius-m);

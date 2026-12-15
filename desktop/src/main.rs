@@ -4,6 +4,7 @@
 use dioxus_native::{Config, LogicalSize, WindowAttributes};
 use kiroku_desktop::app::{App, AppProps};
 use kiroku_desktop::config::{APP_VERSION, AppConfig, renderer_name};
+use kiroku_desktop::native::credentials::CredentialStore;
 use kiroku_desktop::native::paths::AppPaths;
 use kiroku_desktop::state::prefs::{LocalPrefs, MIN_WINDOW};
 
@@ -28,6 +29,14 @@ fn main() {
         .with_surface_size(LogicalSize::new(prefs.window_width, prefs.window_height))
         .with_min_surface_size(LogicalSize::new(MIN_WINDOW.0, MIN_WINDOW.1))
         .with_maximized(prefs.window_maximized);
-    let props = AppProps { native: true, paths, prefs, config, ..Default::default() };
+    let paths_config = paths.as_ref().map(|p| p.config_dir.clone());
+    let props = AppProps {
+        native: true,
+        paths,
+        prefs,
+        config,
+        store: Some(CredentialStore::from_env(paths_config.as_deref())),
+        ..Default::default()
+    };
     dioxus_native::launch_cfg_with_props(App, props, vec![], vec![Box::new(Config::new().with_window_attributes(window))]);
 }

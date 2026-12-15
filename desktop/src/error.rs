@@ -18,6 +18,9 @@ pub enum AppError {
     Network(String),
     #[error("Oturumun sona erdi. Lütfen yeniden giriş yap.")]
     Unauthorized,
+    /// 403: yetki yok (ör. admin işlemi). Metin sunucudan gelir.
+    #[error("{0}")]
+    Forbidden(String),
     #[error("{0}")]
     Api(String),
     #[error("Beklenmeyen yanıt alındı.")]

@@ -49,6 +49,8 @@ pub fn Sidebar(
     on_navigate: EventHandler<Route>,
     #[props(into)] user_name: String,
     #[props(into)] user_meta: String,
+    #[props(default, into)] user_image: String,
+    #[props(default)] on_profile: EventHandler<()>,
 ) -> Element {
     let mut n = 0usize;
     rsx! {
@@ -78,8 +80,15 @@ pub fn Sidebar(
             }
             div { class: "grow" }
             NavigationItem { route: Route::DesignSystem, active: active == Route::DesignSystem, collapsed, on_navigate }
-            div { class: "profile-chip",
-                UserAvatar { name: user_name.clone() }
+            div {
+                class: if active == Route::Account { "profile-chip active" } else { "profile-chip" },
+                id: "profile-chip",
+                role: "button",
+                tabindex: "0",
+                aria_label: "Hesap: {user_name}",
+                onclick: move |e: MouseEvent| { e.stop_propagation(); on_profile.call(()) },
+                onkeydown: move |e: KeyboardEvent| if crate::components::button::is_activation_key(&e) { e.prevent_default(); on_profile.call(()) },
+                UserAvatar { name: user_name.clone(), image: user_image.clone() }
                 if !collapsed {
                     div { class: "col",
                         div { class: "profile-name ellipsis", "{user_name}" }

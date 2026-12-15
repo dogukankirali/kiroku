@@ -34,6 +34,14 @@ Bu belge, masaüstü istemcisinin konuşacağı **mevcut** backend sözleşmesin
 
 **Masaüstü önerisi:** Giriş ekranı kullanıcı adı/e-posta + şifre alır ve `POST /auth/extension-token` ile `name: "Kiroku Masaüstü (<bilgisayar adı>)"` anahtarı üretir. Anahtar Windows Kimlik Bilgisi Yöneticisi'nde (`keyring` crate, Windows Credential Manager) saklanır; şifre saklanmaz. Neden JWT değil: JWT 24 saatte düşer ve yenileme ucu yok; `kk_` anahtarı Profil sayfasında görünür ve iptal edilebilir, bu yüzden web ile aynı güvenlik modelinde kalır. Bu, mevcut bir uç noktanın **amacı dışında** kullanımı değil: uç uzun ömürlü istemci anahtarı üretmek için var, adı eklentiden kalma. Kullanıcı bilgisi ardından `GET /profile` ile alınır.
 
+**Faz 3'te uygulandı** (`desktop/src/api/auth.rs`, `state/session.rs`), yerel `wrangler dev` ile entegrasyon testinde doğrulandı (`desktop/tests/api_integration.rs`):
+
+- Giriş: `extension-token` → `GET /profile` → `GET /profile/tokens` listesinden aynı adlı en yeni anahtarın `id`'si saklanır (çıkışta iptal için).
+- Çıkış: `DELETE /profile/tokens?id=` ardından yerel kayıt silinir; sunucuya ulaşılamazsa yerel kayıt yine silinir ve anahtar Profil'den iptal edilebilir.
+- 401 gövdeleri `{error: "Yetkilendirme başlığı eksik" | "Geçersiz veya süresi dolmuş token"}`; anahtarla gelen 401 oturumu düşürür. Bilinmeyen yol 404 `{message: "Bulunamadı"}`.
+- Kayıt 409 mesajı ("Bu kullanıcı adı zaten kullanılıyor") ve şifre sıfırlamada hesabın var olup olmadığını belli etmeyen aynı yanıt olduğu gibi gösterilir.
+- `extension-token` `lastLogin`'i güncellemez (Worker'a dokunulmadı).
+
 ## 3. Anime
 
 `toAnime()` (PascalCase): `ID, Name, EnglishName, AnimeStatus, WatchStatus, TotalNumberOfEpisodes, IsMovie, Genre ("A, B"), Score, MALScore, Notes, AnimeLink, MALAnimeLink, Cover, Series, SeriesName, PlanToWatch, InMyList, AnilistID, NextEpisode, NextEpisodeAt, AiredEpisodes, StartedAt, FinishedAt, WaitList, StartDate`. Rust karşılığı ve testleri: `desktop/src/models.rs`.

@@ -24,6 +24,8 @@ pub enum Route {
     Stats,
     Settings,
     DesignSystem,
+    /// Giriş / kayıt / şifre sıfırlama ve hesap özeti (kenar çubuğundaki profil alanından açılır)
+    Account,
 }
 
 pub struct NavSection {
@@ -55,6 +57,7 @@ impl Route {
             Route::Stats => "İstatistikler",
             Route::Settings => "Ayarlar",
             Route::DesignSystem => "Tasarım sistemi",
+            Route::Account => "Hesap",
         }
     }
 
@@ -65,6 +68,7 @@ impl Route {
             Route::Series | Route::Movies | Route::Books | Route::Manga | Route::Library => "Medya",
             Route::Salon | Route::Stats => "Sen",
             Route::Settings | Route::DesignSystem => "Ayarlar",
+            Route::Account => "Sen",
         }
     }
 
@@ -84,6 +88,7 @@ impl Route {
             Route::Stats => IconName::Stats,
             Route::Settings => IconName::Settings,
             Route::DesignSystem => IconName::Palette,
+            Route::Account => IconName::User,
         }
     }
 

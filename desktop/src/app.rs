@@ -8,13 +8,16 @@ use std::path::PathBuf;
 
 use dioxus::prelude::*;
 
+use crate::api::ApiClient;
 use crate::components::{SearchInput, Sidebar, ToastHost, TopBar};
 use crate::config::AppConfig;
+use crate::native::credentials::CredentialStore;
 use crate::native::paths::AppPaths;
 use crate::pages::PageView;
 use crate::pages::design_system::DemoConfig;
 use crate::router::{History, Route};
 use crate::state::prefs::LocalPrefs;
+use crate::state::session::{Auth, AuthState};
 use crate::state::ui::{Nav, Ui};
 use crate::utils::time::sleep_ms;
 
@@ -38,6 +41,9 @@ pub struct AppProps {
     pub demo: DemoConfig,
     #[props(default)]
     pub config: AppConfig,
+    /// Oturum anahtarının deposu; `None`: bellek içi (headless testler, diske/OS'a yazılmaz)
+    #[props(default)]
+    pub store: Option<CredentialStore>,
 }
 
 impl Route {
@@ -60,6 +66,15 @@ pub fn App(props: AppProps) -> Element {
     use_context_provider(move || config);
     let paths = props.paths.clone();
     use_context_provider(move || paths);
+    let auth_config = props.config.clone();
+    let store = props.store.clone().unwrap_or_else(CredentialStore::memory);
+    let auth = use_context_provider(move || Auth::new(ApiClient::new(&auth_config).expect("HTTP istemcisi"), store));
+    // Açılışta saklı oturumu geri yükle (yoksa hemen "giriş yapılmadı" olur, ağa gidilmez)
+    let restore_auth = auth.clone();
+    use_hook(move || {
+        let auth = restore_auth.clone();
+        spawn(async move { auth.restore().await });
+    });
 
     // Tercihler değişince (gecikmeli) diske yaz
     let prefs_file: Option<PathBuf> = props.paths.as_ref().map(AppPaths::prefs_file);
@@ -95,6 +110,21 @@ pub fn App(props: AppProps) -> Element {
 
     let route = nav.current();
     let p = prefs();
+    let sidebar_user = match &*auth.state.read() {
+        AuthState::SignedIn { user, offline } => (
+            user.display_name(),
+            if *offline {
+                "Çevrimdışı".to_string()
+            } else if user.is_admin {
+                "Yönetici".to_string()
+            } else {
+                format!("@{}", user.username)
+            },
+            user.avatar_url.clone(),
+        ),
+        AuthState::Checking => ("Oturum açılıyor…".to_string(), String::new(), String::new()),
+        AuthState::SignedOut => ("Giriş yapılmadı".to_string(), "Giriş yap".to_string(), String::new()),
+    };
     let stylesheet = use_memo(move || crate::theme::stylesheet(prefs.read().reduce_motion));
     let (can_back, can_forward) = {
         let h = nav.history.read();
@@ -186,8 +216,10 @@ pub fn App(props: AppProps) -> Element {
                 collapsed: p.sidebar_collapsed,
                 active: route,
                 on_navigate: move |r| nav.go(r),
-                user_name: "Giriş yapılmadı",
-                user_meta: "Hesap bağlantısı Faz 3'te",
+                user_name: sidebar_user.0,
+                user_meta: sidebar_user.1,
+                user_image: sidebar_user.2,
+                on_profile: move |_| nav.go(Route::Account),
             }
             div { class: "main",
                 TopBar {

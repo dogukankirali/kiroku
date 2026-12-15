@@ -176,6 +176,24 @@ fn collapsed_sidebar_comes_from_prefs() {
     save_png("ayarlar-dar.png", &snapshot(&mut doc));
 }
 
+/// Giriş yapılmamışken Hesap sayfası web'deki giriş formunu gösterir; ağa gidilmez (depo boş)
+#[test]
+fn account_page_shows_login_form_when_signed_out() {
+    let mut doc = build(props(Route::Account));
+    settle(&mut doc);
+    let inner = doc.inner.borrow();
+    let text = text_of(&inner);
+    for t in ["Tekrar hoş geldin", "KULLANICI ADI YA DA E-POSTA", "ŞİFRE", "Şifremi unuttum", "Giriş yap", "Kayıt ol"] {
+        assert!(text.contains(t), "'{t}' yok");
+    }
+    for id in ["login-user", "login-password", "login-submit", "profile-chip"] {
+        assert!(inner.get_element_by_id(id).is_some(), "#{id} yok");
+    }
+    assert!(text.contains("Giriş yapılmadı"));
+    drop(inner);
+    save_png("giris.png", &snapshot(&mut doc));
+}
+
 #[test]
 fn every_route_renders() {
     for route in [
