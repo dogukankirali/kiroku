@@ -458,3 +458,58 @@ fn anime_search_is_in_top_bar_on_every_page_like_web() {
         assert!(text_of(&inner).contains("Anime ara…"), "{route:?}: yer tutucu yok");
     }
 }
+
+/// 5 000+ kayıtlık gerçek anime kart ızgarası (Anime sayfasındaki `AnimeGrid`): yalnızca görünen
+/// satırlar çizilir, DOM düğümü kayıt sayısıyla büyümez. Ölçümler `--nocapture` ile görünür.
+#[test]
+fn anime_grid_with_5000_records_stays_bounded() {
+    use kiroku_desktop::components::anime_grid::AnimeGrid;
+    use kiroku_desktop::components::table::ActionAccess;
+    use kiroku_desktop::models::Anime;
+    use kiroku_desktop::state::ui::Ui;
+
+    #[component]
+    fn Probe(count: usize) -> Element {
+        use_context_provider(Ui::new);
+        let items: Vec<Anime> = (0..count)
+            .map(|i| Anime {
+                id: i as i64 + 1,
+                name: format!("Yük Testi {i:04}"),
+                anime_status: "Finished".into(),
+                total_episodes: 12,
+                mal_score: 7.5,
+                genre: "Action, Drama".into(),
+                ..Default::default()
+            })
+            .collect();
+        rsx! {
+            style { {kiroku_desktop::theme::stylesheet(true)} }
+            div { style: "width: {W}px; height: {H}px; display: flex; flex-direction: column;",
+                AnimeGrid {
+                    items,
+                    columns: 5,
+                    has_more: false,
+                    access: ActionAccess { logged_in: true, ..Default::default() },
+                    on_action: |_| {},
+                    on_open: |_| {},
+                    on_load_more: |_| {},
+                }
+            }
+        }
+    }
+
+    let mut nodes = Vec::new();
+    for count in [240usize, 5000, 10_000] {
+        let t0 = Instant::now();
+        let mut doc = build_vdom(VirtualDom::new_with_props(Probe, ProbeProps { count }));
+        let build_ms = t0.elapsed().as_secs_f64() * 1000.0;
+        let t1 = Instant::now();
+        doc.vdom.mark_dirty(ScopeId::APP);
+        settle(&mut doc);
+        let relayout_ms = t1.elapsed().as_secs_f64() * 1000.0;
+        let n = doc.inner.borrow().tree().len();
+        println!("anime ızgarası: {count:>6} kayıt → DOM düğümü {n:>5}, kurulum {build_ms:>7.1} ms, yeniden çizim {relayout_ms:>7.1} ms");
+        nodes.push(n);
+    }
+    assert!(nodes[1] < nodes[0] + 200 && nodes[2] < nodes[0] + 200, "DOM kayıt sayısıyla büyümemeli: {nodes:?}");
+}

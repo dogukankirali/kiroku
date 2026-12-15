@@ -67,7 +67,10 @@ Anime arşivi (sanal ızgara + tablo, sunucu tarafı filtre/sıralama), ayrınt�
 - ✅ Watchlist (sürükle-bırak ve klavyeyle sıralama, çıkarma, "İzledim, tamamla") ve Waitlist (yayınlanmamış anime ekleme, Watchlist'e taşıma) sayfaları. `scripts/e2e-lists-linux.sh` yerel Worker ve sahte AniList ile dener.
 - ✅ Komut paleti (Ctrl+K): anime araması, sayfalar, yönetici işlemleri, çıkış. `scripts/e2e-palette-linux.sh`.
 - ✅ Anime ayrıntı sayfası (AniList ayrıntıları, ilişkili/önerilen animeler arşive bağlı). `scripts/e2e-detail-linux.sh`.
-- ⬜ 5 000+ kayıt testi.
+- ✅ 5 000+ kayıt testi (yerel D1'e 5 000 kayıt eklenerek, gerçek pencerede):
+  - Kart ızgarası sanal pencereyle çizilir: 240, 5 000 ve 10 000 kayıtta DOM düğümü aynı (878); yeniden çizim 5 000'de ~12 ms, 10 000'de ~21 ms (`anime_grid_with_5000_records_stays_bounded`).
+  - Kaydırırken bellek sabit (~235 MB); tablo son sayfası (508/508) ve arama sunucuda süzüldüğü için kayıt sayısından bağımsız (15–70 ms).
+  - Ayrıntı sayfasının "arşivde mi" kataloğu 6 istekte (~220 ms) gelir.
 
 ![Kart ızgarası](img/faz4-kartlar.png)
 ![Tablo](img/faz4-tablo.png)
