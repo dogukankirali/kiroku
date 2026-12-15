@@ -69,13 +69,17 @@ Kaynak: `frontend/src/app/**` (sayfalar), `frontend/src/components/**`, `fronten
 
 | Özellik | Web'de | Masaüstü | Faz |
 | --- | --- | --- | --- |
-| Profil düzenleme, avatar, bio, şifre | `app/profile/page.tsx` → `PUT /profile` | Ayarlar paneli; avatar dosya diyaloğu + data URL | 6 |
-| Eklenti anahtarları yönetimi | `/profile/tokens` | Liste + iptal (masaüstü anahtarı da burada görünür) | 6 |
-| Top 10, öneriler, "Rewatch" çarkı | `profile/*`, `DiscoverRecommendations.tsx`, `RewatchWheel.tsx`, `lib/discover.ts` | Top 10 + öneriler: 6; çark animasyonu Blitz'te CSS animasyonu olmadan elle çizim gerektirir | 6 |
+| Profil başlığı ve sayaçlar | `app/profile/page.tsx` | `pages/profile.rs`: avatar, ad, @kullanıcı adı, Yönetici rozeti, hakkında, "… tarihinden beri üye"; Anime / Tamamlanan / Ort. puan (web ilk 1000 kayıttan, masaüstü tüm sayfalardan hesaplar) | 4 | ✅ |
+| Profil düzenleme, avatar, bio, şifre | `app/profile/page.tsx` → `PUT /profile` | Aynı alanlar, doğrulamalar ve metinler; "Görsel yükle" dosya penceresiyle 256 px kare JPEG data URL; "Şifremi unuttum" hesabın e-postasına sıfırlama bağlantısı gönderen pencereyi açar | 4 | ✅ |
+| Eklenti anahtarları yönetimi | `/profile/tokens` | Liste, yeni anahtar (yalnızca bir kez gösterilir, panoya kopyalama), iptal; bu bilgisayarın anahtarı "Bu bilgisayar" diye işaretlenir, iptal edilirse onay sorulur ve oturum kapanır | 4 | ✅ |
+| En yüksek puanlı 10 | `/profile/top-anime` | Aynı (kart tıklanınca ayrıntı sayfası) | 4 | ✅ |
+| Sana özel öneriler | `DiscoverRecommendations.tsx`, `lib/discover.ts` | `src/discover.rs`: aynı algoritma (zevk profili, tohumlar, tür keşfi, devam sezonu kuralı, ağırlıklı rastgele seçim, son iki seçki cezası); Karıştır, İzleneceklere ekle, İzledim, İlgilenmiyorum (bu bilgisayarda saklanır), AniList'te aç | 4 | ✅ |
+| Rewatch çarkı | `RewatchWheel.tsx` | SVG dilimler, kare kare dönen çark (4,6 s, aynı eğri), tür filtresi, kazanan kartı; "Hareketi azalt" açıksa çark anında durur | 4 | ✅ |
+| Görünüm (tema, 20 vurgu rengi) | `AppearanceSettings.tsx` | Karanlık/Aydınlık ve aynı 20 renk; seçim bu bilgisayarda saklanır, yeniden başlatmadan uygulanır ("Mor" masaüstünün kendi tonu) | 4 | ✅ |
 | İstatistikler | Profil ve ana sayfada sayaçlar | Ayrı İstatistik sayfası; grafikler Rust'ta (ör. `plotters` → SVG ya da custom paint) | 6 |
 | Uygulama içi bildirimler | `NotificationBell.tsx` → `/notifications` | Bildirim merkezi + yoklama | 6 |
 | Web Push | `lib/push.ts`, `public/sw.js` | **Yok** (tarayıcıya özgü); yerine yoklama + Windows yerel bildirimi | 8 |
-| Bildirim tercihi, yayın takibi (admin) | `/profile`, `/admin/airing` | Aynı | 6 |
+| Bildirim tercihi, yayın takibi (admin) | `/profile`, `/admin/airing` | Aynı anahtarlar ve "Deneme bildirimi gönder" (kayıtlı tarayıcılara gider). "Bu cihazı ekle" yok: masaüstü tarayıcı değil, yerel bildirim Faz 6 | 4 | ✅ |
 
 ## Salon
 

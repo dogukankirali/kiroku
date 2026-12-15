@@ -174,15 +174,29 @@ pub fn Icon(name: IconName, #[props(default = "icon".to_string())] class: String
             rsx! { path { d: "M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z", fill: "currentColor" } }
         }
         IconName::BookmarkFilled => rsx! { path { d: "M6 3.5h12v17l-6-4-6 4z", fill: "currentColor" } },
-        IconName::Trophy => rsx! { path { d: "M8 4h8v5a4 4 0 0 1-8 0z" } path { d: "M8 6H5v1.5A3 3 0 0 0 8 10.5M16 6h3v1.5a3 3 0 0 1-3 3" } path { d: "M12 13v4M8.5 20.5h7M9.5 20.5l.5-3.5h4l.5 3.5" } },
-        IconName::Sparkle => rsx! { path { d: "M10 3.5l1.6 4.4L16 9.5l-4.4 1.6L10 15.5l-1.6-4.4L4 9.5l4.4-1.6z" } path { d: "M17.5 14l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z" } },
-        IconName::Dice => rsx! { rect { x: "4", y: "4", width: "16", height: "16", rx: "3.5" } circle { cx: "8.5", cy: "8.5", r: "1.1", fill: "currentColor" } circle { cx: "15.5", cy: "15.5", r: "1.1", fill: "currentColor" } circle { cx: "12", cy: "12", r: "1.1", fill: "currentColor" } circle { cx: "15.5", cy: "8.5", r: "1.1", fill: "currentColor" } circle { cx: "8.5", cy: "15.5", r: "1.1", fill: "currentColor" } },
+        IconName::Trophy => {
+            rsx! { path { d: "M8 4h8v5a4 4 0 0 1-8 0z" } path { d: "M8 6H5v1.5A3 3 0 0 0 8 10.5M16 6h3v1.5a3 3 0 0 1-3 3" } path { d: "M12 13v4M8.5 20.5h7M9.5 20.5l.5-3.5h4l.5 3.5" } }
+        }
+        IconName::Sparkle => {
+            rsx! { path { d: "M10 3.5l1.6 4.4L16 9.5l-4.4 1.6L10 15.5l-1.6-4.4L4 9.5l4.4-1.6z" } path { d: "M17.5 14l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z" } }
+        }
+        IconName::Dice => {
+            rsx! { rect { x: "4", y: "4", width: "16", height: "16", rx: "3.5" } circle { cx: "8.5", cy: "8.5", r: "1.1", fill: "currentColor" } circle { cx: "15.5", cy: "15.5", r: "1.1", fill: "currentColor" } circle { cx: "12", cy: "12", r: "1.1", fill: "currentColor" } circle { cx: "15.5", cy: "8.5", r: "1.1", fill: "currentColor" } circle { cx: "8.5", cy: "15.5", r: "1.1", fill: "currentColor" } }
+        }
         IconName::Key => rsx! { circle { cx: "8", cy: "14", r: "4" } path { d: "M11 11l8.5-8.5M16 6l2.5 2.5M14 8l2 2" } },
-        IconName::Copy => rsx! { rect { x: "8.5", y: "8.5", width: "11", height: "11", rx: "2" } path { d: "M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5" } },
+        IconName::Copy => {
+            rsx! { rect { x: "8.5", y: "8.5", width: "11", height: "11", rx: "2" } path { d: "M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5" } }
+        }
         IconName::Moon => rsx! { path { d: "M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z" } },
-        IconName::Sun => rsx! { circle { cx: "12", cy: "12", r: "4" } path { d: "M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" } },
-        IconName::Shuffle => rsx! { path { d: "M3.5 7h3.5c4 0 6 10 10 10h3.5M3.5 17h3.5c1.6 0 2.8-1.6 3.8-3.6M13.2 9.6C14.2 8.2 15.3 7 17 7h3.5M18 4.5L20.5 7 18 9.5M18 14.5l2.5 2.5-2.5 2.5" } },
-        IconName::Camera => rsx! { path { d: "M4 8.5A1.5 1.5 0 0 1 5.5 7h2.5l1.5-2h5l1.5 2h2.5A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z" } circle { cx: "12", cy: "13", r: "3.5" } },
+        IconName::Sun => {
+            rsx! { circle { cx: "12", cy: "12", r: "4" } path { d: "M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" } }
+        }
+        IconName::Shuffle => {
+            rsx! { path { d: "M3.5 7h3.5c4 0 6 10 10 10h3.5M3.5 17h3.5c1.6 0 2.8-1.6 3.8-3.6M13.2 9.6C14.2 8.2 15.3 7 17 7h3.5M18 4.5L20.5 7 18 9.5M18 14.5l2.5 2.5-2.5 2.5" } }
+        }
+        IconName::Camera => {
+            rsx! { path { d: "M4 8.5A1.5 1.5 0 0 1 5.5 7h2.5l1.5-2h5l1.5 2h2.5A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z" } circle { cx: "12", cy: "13", r: "3.5" } }
+        }
         IconName::BookmarkAdd => rsx! { path { d: "M6 3.5h7M6 3.5v17l6-4 6 4v-8M18 2.5v6M15 5.5h6" } },
         IconName::EyeOff => {
             rsx! { path { d: "M4 4l16 16M10.6 6A9.6 9.6 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-2.9 3.7M6.6 7.5A16.6 16.6 0 0 0 2.5 12S6 18.5 12 18.5c1.6 0 3-.4 4.2-1" } path { d: "M9.9 9.9a3 3 0 0 0 4.2 4.2" } }

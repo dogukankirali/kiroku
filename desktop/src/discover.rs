@@ -42,7 +42,8 @@ const SKIP_GENRES: [&str; 2] = ["Ecchi", "Hentai"];
 const OK_FORMATS: [&str; 4] = ["TV", "TV_SHORT", "MOVIE", "ONA"];
 const SERIES_FORMATS: [&str; 3] = ["TV", "TV_SHORT", "ONA"];
 
-const FIELDS: &str = "id idMal title { romaji english native } synonyms format episodes seasonYear averageScore status genres isAdult siteUrl
+const FIELDS: &str =
+    "id idMal title { romaji english native } synonyms format episodes seasonYear averageScore status genres isAdult siteUrl
   coverImage { extraLarge large }
   relations { edges { relationType node { id idMal type format title { romaji } } } }";
 
@@ -124,7 +125,8 @@ pub fn norm_title(s: &str) -> String {
 }
 
 fn title_keys(m: &DiscoverMedia) -> Vec<String> {
-    let mut v: Vec<&str> = [m.title.romaji.as_deref(), m.title.english.as_deref(), m.title.native.as_deref()].into_iter().flatten().collect();
+    let mut v: Vec<&str> =
+        [m.title.romaji.as_deref(), m.title.english.as_deref(), m.title.native.as_deref()].into_iter().flatten().collect();
     v.extend(m.synonyms.iter().map(String::as_str));
     v.into_iter().map(norm_title).filter(|k| !k.is_empty()).collect()
 }
@@ -206,7 +208,11 @@ pub fn build_taste_profile(catalog: &[Anime], excluded: impl IntoIterator<Item =
         .iter()
         .filter(|(_, s)| *s >= mean)
         .filter_map(|(a, s)| {
-            mal_id_from_link(&a.mal_anime_link).map(|mal_id| Seed { mal_id, name: a.name.clone(), weight: (s - mean + 5.0).max(1.0).powi(2) })
+            mal_id_from_link(&a.mal_anime_link).map(|mal_id| Seed {
+                mal_id,
+                name: a.name.clone(),
+                weight: (s - mean + 5.0).max(1.0).powi(2),
+            })
         })
         .collect();
     p
@@ -290,7 +296,14 @@ fn is_special(m: &DiscoverMedia) -> bool {
 }
 
 /// AniList yanıtını puanlar ve `count` tanesini ağırlıklı rastgele seçer
-pub fn pick(rng: &mut fastrand::Rng, profile: &TasteProfile, q: &DiscoverQuery, data: &Value, count: usize, recently_shown: &HashSet<i64>) -> Vec<Discovery> {
+pub fn pick(
+    rng: &mut fastrand::Rng,
+    profile: &TasteProfile,
+    q: &DiscoverQuery,
+    data: &Value,
+    count: usize,
+    recently_shown: &HashSet<i64>,
+) -> Vec<Discovery> {
     let mut order: Vec<i64> = Vec::new();
     let mut candidates: HashMap<i64, Candidate> = HashMap::new();
     let mut add = |m: DiscoverMedia, seed: Option<(&str, f64)>| {
@@ -350,7 +363,9 @@ pub fn pick(rng: &mut fastrand::Rng, profile: &TasteProfile, q: &DiscoverQuery, 
         let edges = m.relations.as_ref().map(|r| r.edges.as_slice()).unwrap_or_default();
         let prequels: Vec<&DRelEdge> = edges
             .iter()
-            .filter(|e| e.relation_type == "PREQUEL" && e.node.kind == "ANIME" && SERIES_FORMATS.contains(&e.node.format.as_deref().unwrap_or("")))
+            .filter(|e| {
+                e.relation_type == "PREQUEL" && e.node.kind == "ANIME" && SERIES_FORMATS.contains(&e.node.format.as_deref().unwrap_or(""))
+            })
             .collect();
         let mut sequel_of: Option<String> = None;
         if !prequels.is_empty() {
@@ -359,7 +374,8 @@ pub fn pick(rng: &mut fastrand::Rng, profile: &TasteProfile, q: &DiscoverQuery, 
         }
 
         let labels = labels_of(&m.genres.join(","));
-        let mut liked: Vec<(String, f64)> = labels.iter().map(|l| (l.clone(), profile.genre_weights.get(l).copied().unwrap_or(0.0))).collect();
+        let mut liked: Vec<(String, f64)> =
+            labels.iter().map(|l| (l.clone(), profile.genre_weights.get(l).copied().unwrap_or(0.0))).collect();
         liked.sort_by(|a, b| b.1.total_cmp(&a.1));
         let affinity = liked.iter().map(|x| x.1).sum::<f64>() / (labels.len().max(1) as f64).sqrt();
         let quality = m.average_score.unwrap_or(60) as f64 / 100.0;
@@ -437,7 +453,12 @@ pub async fn discover(profile: &TasteProfile, count: usize, recently_shown: &Has
 
 impl DiscoverMedia {
     pub fn display_title(&self) -> String {
-        self.title.romaji.clone().or_else(|| self.title.english.clone()).filter(|s| !s.is_empty()).unwrap_or_else(|| format!("#{}", self.id))
+        self.title
+            .romaji
+            .clone()
+            .or_else(|| self.title.english.clone())
+            .filter(|s| !s.is_empty())
+            .unwrap_or_else(|| format!("#{}", self.id))
     }
 
     pub fn cover(&self) -> String {
@@ -555,7 +576,8 @@ mod tests {
     fn pick_filters_archive_sequels_specials_and_explains() {
         let cat = vec![anime("Seed Show", 1, 95.0, "Action"), anime("Other", 2, 60.0, "Drama")];
         let p = build_taste_profile(&cat, [500]);
-        let q = DiscoverQuery { text: String::new(), vars: json!({}), seeds: vec![Seed { mal_id: 1, name: "Seed Show".into(), weight: 1.0 }] };
+        let q =
+            DiscoverQuery { text: String::new(), vars: json!({}), seeds: vec![Seed { mal_id: 1, name: "Seed Show".into(), weight: 1.0 }] };
         let mut sequel_ok = media(10, 100, "Sequel Two", &["Action"]);
         sequel_ok["relations"] = json!({ "edges": [{ "relationType": "PREQUEL", "node": { "id": 9, "idMal": 1, "type": "ANIME", "format": "TV", "title": { "romaji": "Seed Show" } } }] });
         let mut sequel_bad = media(11, 101, "Sequel Unwatched", &["Action"]);
@@ -598,10 +620,11 @@ mod tests {
 
     #[test]
     fn discovery_to_anime_matches_web() {
-        let m: DiscoverMedia = serde_json::from_value(json!({ "id": 5, "idMal": 77, "title": { "romaji": "R", "english": "E" }, "format": "MOVIE",
+        let m: DiscoverMedia =
+            serde_json::from_value(json!({ "id": 5, "idMal": 77, "title": { "romaji": "R", "english": "E" }, "format": "MOVIE",
             "episodes": 1, "status": "RELEASING", "averageScore": 83, "genres": ["Action", "Drama"],
             "coverImage": { "extraLarge": "xl", "large": "l" } }))
-        .unwrap();
+            .unwrap();
         let a = m.to_anime();
         assert_eq!(a.name, "R");
         assert_eq!(a.anime_status, "Currently Airing");

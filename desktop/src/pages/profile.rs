@@ -66,7 +66,8 @@ pub fn js_number(v: f64) -> String {
     if v.fract() == 0.0 { format!("{v:.0}") } else { format!("{v:.1}") }
 }
 
-const MONTHS_LONG: [&str; 12] = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+const MONTHS_LONG: [&str; 12] =
+    ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
 const MONTHS_SHORT: [&str; 12] = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
 
 /// Sunucu zamanı (ISO ya da SQLite "YYYY-MM-DD HH:MM:SS", UTC) → yerel saat
@@ -120,7 +121,7 @@ pub fn genre_options(pool: &[Anime]) -> Vec<(String, usize)> {
             }
         }
     }
-    counts.sort_by(|a, b| b.1.cmp(&a.1));
+    counts.sort_by_key(|c| std::cmp::Reverse(c.1));
     counts
 }
 
@@ -360,7 +361,12 @@ pub fn ProfilePage(user: User, offline: bool) -> Element {
 }
 
 #[component]
-fn SectionTitle(icon: Option<IconName>, #[props(default, into)] tone: String, #[props(into)] title: String, #[props(default)] extra: Option<Element>) -> Element {
+fn SectionTitle(
+    icon: Option<IconName>,
+    #[props(default, into)] tone: String,
+    #[props(into)] title: String,
+    #[props(default)] extra: Option<Element>,
+) -> Element {
     rsx! {
         div { class: "pf-section-title",
             if let Some(i) = icon {
@@ -586,7 +592,13 @@ fn DiscoverRecommendations(catalog: Signal<Option<Vec<Anime>>>, user_id: i64) ->
 }
 
 #[component]
-fn DiscoveryCard(d: Discovery, added: bool, on_add: EventHandler<Discovery>, on_watched: EventHandler<Discovery>, on_hide: EventHandler<Discovery>) -> Element {
+fn DiscoveryCard(
+    d: Discovery,
+    added: bool,
+    on_add: EventHandler<Discovery>,
+    on_watched: EventHandler<Discovery>,
+    on_hide: EventHandler<Discovery>,
+) -> Element {
     let m = &d.media;
     let cover = m.cover();
     let title = m.display_title();
@@ -651,7 +663,9 @@ fn RewatchWheel(catalog: Signal<Option<Vec<Anime>>>) -> Element {
     let prefs: Signal<LocalPrefs> = use_context();
     let mut nav = use_nav();
     let auth = use_auth();
-    let pool = use_memo(move || catalog.read().as_ref().map(|c| c.iter().filter(|a| finished(a)).cloned().collect::<Vec<_>>()).unwrap_or_default());
+    let pool = use_memo(move || {
+        catalog.read().as_ref().map(|c| c.iter().filter(|a| finished(a)).cloned().collect::<Vec<_>>()).unwrap_or_default()
+    });
     let mut selected = use_signal(Vec::<String>::new);
     let mut segments = use_signal(Vec::<Anime>::new);
     let mut rotation = use_signal(|| 0.0_f64);
@@ -734,7 +748,11 @@ fn RewatchWheel(catalog: Signal<Option<Vec<Anime>>>) -> Element {
     let filtered_len = filtered.read().len();
     let pool_len = pool.read().len();
     let sel = selected();
-    let summary = if sel.is_empty() { format!("Bitirdiğin {pool_len} animenin hepsi çarkta") } else { format!("{filtered_len} anime seçili türlerde") };
+    let summary = if sel.is_empty() {
+        format!("Bitirdiğin {pool_len} animenin hepsi çarkta")
+    } else {
+        format!("{filtered_len} anime seçili türlerde")
+    };
     let half = WHEEL_SIZE / 2.0;
     let view_box = format!("{} {} {WHEEL_SIZE} {WHEEL_SIZE}", -half, -half);
     let label_w = 104.0;
@@ -887,14 +905,20 @@ fn ProfileForm(profile: Signal<User>) -> Element {
     });
 
     let p = profile();
-    let dirty = first() != p.first_name || last() != p.last_name || username() != p.username || email() != p.email || bio() != p.bio || avatar() != p.avatar_url;
+    let dirty = first() != p.first_name
+        || last() != p.last_name
+        || username() != p.username
+        || email() != p.email
+        || bio() != p.bio
+        || avatar() != p.avatar_url;
     let name_preview = {
         let full = format!("{} {}", first().trim(), last().trim()).trim().to_string();
         if full.is_empty() { p.username.clone() } else { full }
     };
 
     let pick_avatar = move |_| {
-        let file = rfd::FileDialog::new().set_title("Avatar görseli seç").add_filter("Görsel", &["png", "jpg", "jpeg", "webp", "gif"]).pick_file();
+        let file =
+            rfd::FileDialog::new().set_title("Avatar görseli seç").add_filter("Görsel", &["png", "jpg", "jpeg", "webp", "gif"]).pick_file();
         let Some(path) = file else { return };
         match std::fs::read(&path).map_err(|_| "Görsel okunamadı".to_string()).and_then(|b| avatar_data_url(&b)) {
             Ok(url) => avatar.set(url),
@@ -977,7 +1001,15 @@ fn ProfileForm(profile: Signal<User>) -> Element {
 // ---------- bildirimler ----------
 
 #[component]
-fn SwitchRow(#[props(into)] label: String, #[props(into)] hint: String, checked: bool, disabled: bool, tone: &'static str, #[props(into)] id: String, on_change: EventHandler<bool>) -> Element {
+fn SwitchRow(
+    #[props(into)] label: String,
+    #[props(into)] hint: String,
+    checked: bool,
+    disabled: bool,
+    tone: &'static str,
+    #[props(into)] id: String,
+    on_change: EventHandler<bool>,
+) -> Element {
     rsx! {
         div { class: "pf-switch-row",
             span { class: "pf-section-icon {tone}", Icon { name: IconName::Bell, class: "icon".to_string() } }
@@ -1282,7 +1314,8 @@ fn PasswordCard(profile: Signal<User>) -> Element {
             status.set(Some(Status::Err(msg.into())));
             return;
         }
-        let update = ProfileUpdate { password: Some(next.peek().clone()), current_password: Some(current.peek().clone()), ..Default::default() };
+        let update =
+            ProfileUpdate { password: Some(next.peek().clone()), current_password: Some(current.peek().clone()), ..Default::default() };
         saving.set(true);
         let auth = save_auth.clone();
         spawn(async move {
@@ -1498,12 +1531,27 @@ mod tests {
     use super::*;
 
     fn a(id: i64, in_list: bool, watched: i64, total: i64, score: f64, genre: &str) -> Anime {
-        Anime { id, name: format!("A{id}"), in_my_list: in_list, watch_status: watched, total_episodes: total, score, genre: genre.into(), ..Default::default() }
+        Anime {
+            id,
+            name: format!("A{id}"),
+            in_my_list: in_list,
+            watch_status: watched,
+            total_episodes: total,
+            score,
+            genre: genre.into(),
+            ..Default::default()
+        }
     }
 
     #[test]
     fn stats_like_web() {
-        let cat = vec![a(1, true, 12, 12, 90.0, ""), a(2, true, 3, 12, 0.0, ""), a(3, true, 0, 12, 81.0, ""), a(4, false, 12, 12, 70.0, ""), a(5, true, 0, 0, 0.0, "")];
+        let cat = vec![
+            a(1, true, 12, 12, 90.0, ""),
+            a(2, true, 3, 12, 0.0, ""),
+            a(3, true, 0, 12, 81.0, ""),
+            a(4, false, 12, 12, 70.0, ""),
+            a(5, true, 0, 0, 0.0, ""),
+        ];
         let s = profile_stats(&cat);
         assert_eq!(s, ProfileStats { total: 3, completed: 1, avg: 85.5 });
         assert_eq!(js_number(85.5), "85.5");
@@ -1513,7 +1561,12 @@ mod tests {
 
     #[test]
     fn wheel_pool_and_genre_filter() {
-        let cat = vec![a(1, true, 12, 12, 0.0, "Action, Drama"), a(2, true, 5, 12, 0.0, "Action"), a(3, true, 24, 24, 0.0, "Comedy, Action"), a(4, false, 1, 1, 0.0, "Comedy")];
+        let cat = [
+            a(1, true, 12, 12, 0.0, "Action, Drama"),
+            a(2, true, 5, 12, 0.0, "Action"),
+            a(3, true, 24, 24, 0.0, "Comedy, Action"),
+            a(4, false, 1, 1, 0.0, "Comedy"),
+        ];
         let pool: Vec<Anime> = cat.iter().filter(|x| finished(x)).cloned().collect();
         assert_eq!(pool.iter().map(|x| x.id).collect::<Vec<_>>(), vec![1, 3]);
         let opts = genre_options(&pool);

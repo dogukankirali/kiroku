@@ -81,13 +81,19 @@ Anime arşivi (sanal ızgara + tablo, sunucu tarafı filtre/sıralama), ayrınt�
 ![Komut paleti](img/faz4-komut-paleti.png)
 ![Ayrıntı sayfası](img/faz4-ayrinti.png)
 
+Ek (kullanıcı isteğiyle Faz 6'dan öne alındı): **Profil sayfası** web ile birebir. Başlık ve sayaçlar, en yüksek puanlı 10, sana özel öneriler (`src/discover.rs`, web `lib/discover.ts` algoritması), rewatch çarkı, profil bilgileri ve avatar, bildirim tercihi ve yayın takibi (admin), eklenti anahtarları, görünüm (karanlık/aydınlık + 20 vurgu rengi), şifre değiştirme ve "Şifremi unuttum". Yerel Worker ve sahte AniList ile gerçek pencerede denendi.
+
+![Profil: öneriler](img/faz4-profil-oneriler.png)
+![Profil: rewatch çarkı](img/faz4-profil-cark.png)
+![Profil: aydınlık tema](img/faz4-profil-aydinlik.png)
+
 ## Faz 5 — Diğer medya
 
 Diziler, filmler (OMDb), kitaplar (Open Library doğrudan, Google Books Worker), Manga (liste, bölüm kaynakları, MangaDex okuyucu, CBZ), Kitaplığım (fiziksel ciltler), Readlist (sıralama), ortak medya bileşenleri. Manga indirici eklentide kalır.
 
 ## Faz 6 — Profil ve istatistik
 
-Profil/şifre/avatar, anahtar yönetimi, Top 10, öneriler, istatistik sayfası (grafik çözümü), bildirim merkezi (yoklama), görünüm ayarları.
+İstatistik sayfası (grafik çözümü), bildirim merkezi (yoklama, Windows yerel bildirimi). Profil sayfası, anahtar yönetimi, Top 10, öneriler ve görünüm ayarları Faz 4'te tamamlandı.
 
 ## Faz 7 — Salon
 
