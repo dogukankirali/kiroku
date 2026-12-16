@@ -71,6 +71,8 @@ roxmltree = "0.21"
 # Salon: libmpv çalışma anında yüklenir; kareler Blitz'in özel bileşen (`<object>`) API'siyle çizilir
 libloading = "0.8"
 regex = "1"
+# Altyazı dosyaları: Türkçe altyazılar çoğu zaman Windows-1254
+encoding_rs = "0.8"
 unicode-normalization = "0.1"
 blitz-dom = "=0.3.0-beta.6"
 anyrender = "0.15"

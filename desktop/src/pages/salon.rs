@@ -426,7 +426,12 @@ pub fn SalonPage(id: i64) -> Element {
                         }
                         div { class: "sl-now",
                             span { class: "sl-now-title", "{cur.label}" }
-                            span { class: "t-meta muted", "{cur.file_name()}" }
+                            span { class: "t-meta muted ellipsis", "{cur.file_name()}" }
+                            div { class: "pf-fill" }
+                            if sub_info().is_some() {
+                                Button { id: "salon-find-subs-button", label: "Altyazı bul", icon: IconName::Captions, variant: ButtonVariant::Ghost,
+                                    onclick: move |_| finder_open.set(true) }
+                            }
                         }
                     }
                     if !is_theater {
@@ -637,8 +642,9 @@ fn provider_label(p: &str) -> String {
     }
 }
 
-/// Web `SubtitleFinder`: kütüphane sunucusu (--writable) altyazı sağlayıcılarında arar ve seçileni
-/// bölümün videosunun yanına kaydeder. Anahtarlar sunucuda durur.
+/// Web `SubtitleFinder`: altyazı sağlayıcılarında arar ve seçileni bölümün videosunun yanına
+/// kaydeder. HTTP kütüphanesinde sunucu (--writable, anahtarlar sunucuda), yerel klasörde
+/// uygulamanın kendisi (Podnapisi).
 #[component]
 fn SubtitleFinder(
     info: SubtitleInfo,
@@ -787,7 +793,7 @@ pub const CSS: &str = r#"
 .sl-layout { display: flex; gap: var(--space-4); align-items: flex-start; }
 .sl-player-host { width: 100%; }
 .sl-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-3); }
-.sl-now { display: flex; align-items: baseline; gap: var(--space-2); }
+.sl-now { display: flex; align-items: center; gap: var(--space-2); min-height: 36px; }
 .sl-now-title { font-weight: 700; }
 .sl-episodes { width: 320px; flex-shrink: 0; padding: 12px; max-height: 720px; overflow-y: auto; gap: 2px; }
 .sl-ep-head { padding: 0 8px 8px; align-items: center; }

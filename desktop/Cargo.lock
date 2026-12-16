@@ -3035,6 +3035,7 @@ dependencies = [
  "dioxus-native",
  "dioxus-native-dom",
  "directories",
+ "encoding_rs",
  "fastrand",
  "futures-channel",
  "futures-util",

@@ -205,11 +205,18 @@ impl VideoLibrary {
         }
     }
 
-    // ---- Altyazı bul (yalnızca --writable kütüphane sunucusu; anahtarlar sunucuda kalır) ----
+    // ---- Altyazı bul: HTTP'de kütüphane sunucusu (--writable; anahtarlar sunucuda kalır),
+    // yerel klasörde uygulamanın kendisi (Podnapisi, `subtitle_search`) ----
 
-    /// Sunucunun altyazı özelliği (yoksa `None`: eski sunucu, Caddy ya da yerel klasör)
+    /// Altyazı özelliği (yoksa `None`: eski sunucu ya da Caddy)
     pub async fn subtitle_info(&self) -> Option<SubtitleInfo> {
-        if self.config.kind != VideoLibraryKind::Http || self.config.url.trim().is_empty() {
+        if self.config.kind == VideoLibraryKind::Local {
+            return self
+                .local_root()
+                .ok()
+                .map(|_| SubtitleInfo { writable: true, providers: vec![crate::subtitle_search::PODNAPISI.into()] });
+        }
+        if self.config.url.trim().is_empty() {
             return None;
         }
         let res = http().ok()?.get(self.http_url("__subs/providers", false, &[])).send().await.ok()?;
@@ -228,6 +235,9 @@ impl VideoLibrary {
     }
 
     pub async fn search_subtitles(&self, q: &SubtitleQuery) -> Result<Vec<SubtitleHit>, VideoLibraryError> {
+        if self.config.kind == VideoLibraryKind::Local {
+            return crate::subtitle_search::search(q).await;
+        }
         let mut extra = vec![("provider", q.provider.clone()), ("q", q.query.clone()), ("lang", q.lang.clone())];
         if !q.season.is_empty() {
             extra.push(("season", q.season.clone()));
@@ -248,6 +258,10 @@ impl VideoLibrary {
         file: &str,
         episode: &str,
     ) -> Result<String, VideoLibraryError> {
+        if self.config.kind == VideoLibraryKind::Local {
+            let video = PathBuf::from(self.media_url(file)?);
+            return crate::subtitle_search::save_next_to(&video, id, lang, episode.parse().unwrap_or(0)).await;
+        }
         let mut extra =
             vec![("provider", provider.to_string()), ("id", id.to_string()), ("lang", lang.to_string()), ("file", file.to_string())];
         if !episode.is_empty() {

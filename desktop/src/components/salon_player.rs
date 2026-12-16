@@ -916,7 +916,12 @@ pub fn SalonPlayer(
             },
             onmouseleave: move |_| idle.set(true),
 
-            div { class: "sp-video", id: "salon-video",
+            div { class: "sp-video",
+                VideoSurface { player: PlayerRef(p.clone()), playing: !paused() && ready() }
+            }
+            // Özel çizim bileşeni (`object`) fare olaylarını üst öğelere iletmiyor: tıklama
+            // ve çift tıklama videonun üstündeki saydam katmanda yakalanır
+            div { class: "sp-click", id: "salon-video",
                 onclick: move |e: MouseEvent| {
                     e.stop_propagation();
                     if *menu.peek() { menu.set(false); return; }
@@ -924,7 +929,6 @@ pub fn SalonPlayer(
                     ui.focus_shell();
                 },
                 ondoubleclick: move |_| video_fs(),
-                VideoSurface { player: PlayerRef(p.clone()), playing: !paused() && ready() }
             }
 
             if busy() && error().is_empty() {
@@ -1093,14 +1097,14 @@ pub fn SalonPlayer(
                         CtlButton { icon: IconName::SkipPrev, label: "Önceki bölüm (p)", id: "salon-prev", disabled: prev.is_none(),
                             onclick: move |_| if let Some(h) = prev { h.call(()) } }
                     }
-                    CtlButton { icon: if paused() { IconName::Play } else { IconName::Pause }, label: if paused() { "Oynat (k)" } else { "Duraklat (k)" }, id: "salon-play",
+                    CtlButton { icon: if paused() { IconName::Play } else { IconName::Pause }, label: if paused() { "Oynat (k / boşluk)" } else { "Duraklat (k / boşluk)" }, id: "salon-play",
                         onclick: move |_| btn_toggle() }
                     if let Some(next) = on_next {
                         CtlButton { icon: IconName::SkipNext, label: "Sonraki bölüm (n)", id: "salon-next", disabled: next.is_none(),
                             onclick: move |_| if let Some(h) = next { h.call(()) } }
                     }
                     div { class: "sp-volume",
-                        CtlButton { icon: vol_icon, label: "Sesi kapat (m)", id: "salon-mute",
+                        CtlButton { icon: vol_icon, label: if muted() { "Sesi aç (m) · ses ↑/↓" } else { "Sesi kapat (m) · ses ↑/↓" }, id: "salon-mute",
                             onclick: move |_| { let v = *volume.peek(); let m = !*muted.peek(); mute_vol(v, m) } }
                         div { class: "sp-volume-slider", id: "salon-volume",
                             onmounted: move |e: MountedEvent| volume_el.set(Some(e.data())),
@@ -1129,29 +1133,32 @@ pub fn SalonPlayer(
                     }
                     div { class: "pf-fill" }
                     if has_subs {
-                        CtlButton { icon: IconName::Captions, label: "Altyazıyı aç/kapat (c)", id: "salon-captions", active: sub_active,
+                        CtlButton { icon: IconName::Captions, label: "Altyazıyı aç/kapat (c)", id: "salon-captions", active: sub_active, tip_end: true,
                             onclick: move |_| btn_caps() }
                     }
                     if has_menu {
-                        CtlButton { icon: IconName::Settings, label: "Ses ve altyazı seç", id: "salon-menu", active: menu(),
+                        CtlButton { icon: IconName::Settings, label: "Ses ve altyazı ayarları", id: "salon-menu", active: menu(), tip_end: true,
                             onclick: move |_| { let m = !*menu.peek(); menu.set(m) } }
                     }
-                    button {
-                        class: "sp-btn sp-speed",
-                        id: "salon-speed",
-                        title: "Oynatma hızı (< / >)",
-                        onclick: move |e: MouseEvent| { e.stop_propagation(); btn_speed_up(1); ui.focus_shell() },
-                        oncontextmenu: move |e: MouseEvent| { e.prevent_default(); e.stop_propagation(); btn_speed_down(-1) },
-                        "{speed_label}"
+                    div { class: "sp-tip-host end sp-speed-host",
+                        button {
+                            class: "sp-btn sp-speed",
+                            id: "salon-speed",
+                            "aria-label": "Oynatma hızı",
+                            onclick: move |e: MouseEvent| { e.stop_propagation(); btn_speed_up(1); ui.focus_shell() },
+                            oncontextmenu: move |e: MouseEvent| { e.prevent_default(); e.stop_propagation(); btn_speed_down(-1) },
+                            "{speed_label}"
+                        }
+                        span { class: "sp-tip", "Oynatma hızı (< / >) · sağ tık: yavaşlat" }
                     }
                     if window.is_some() {
-                        CtlButton { icon: IconName::MiniPlayer, label: "Mini oynatıcı (i)", id: "salon-mini", active: is_mini, onclick: move |_| btn_mini() }
+                        CtlButton { icon: IconName::MiniPlayer, label: if is_mini { "Mini oynatıcıdan çık (i / Esc)" } else { "Mini oynatıcı (i)" }, id: "salon-mini", active: is_mini, tip_end: true, onclick: move |_| btn_mini() }
                     }
                     if !is_full {
-                        CtlButton { icon: if theater { IconName::TheaterExit } else { IconName::Theater }, label: "Sinema modu (t)", id: "salon-theater",
+                        CtlButton { icon: if theater { IconName::TheaterExit } else { IconName::Theater }, label: if theater { "Sinema modundan çık (t)" } else { "Sinema modu (t)" }, id: "salon-theater", tip_end: true,
                             onclick: move |_| on_theater.call(!theater) }
                     }
-                    CtlButton { icon: if is_full { IconName::FullscreenExit } else { IconName::Fullscreen }, label: "Tam ekran (f)", id: "salon-fullscreen",
+                    CtlButton { icon: if is_full { IconName::FullscreenExit } else { IconName::Fullscreen }, label: if is_full { "Tam ekrandan çık (f / Esc)" } else { "Tam ekran (f) · çift tık" }, id: "salon-fullscreen", tip_end: true,
                         onclick: move |_| btn_fs() }
                 }
             }
@@ -1178,6 +1185,9 @@ fn CtlButton(
     #[props(default, into)] id: Option<String>,
     #[props(default)] disabled: bool,
     #[props(default)] active: bool,
+    /// İpucu düğmenin sağ kenarına hizalanır (sağdaki düğmeler oynatıcının dışına taşmasın)
+    #[props(default)]
+    tip_end: bool,
     onclick: EventHandler<()>,
 ) -> Element {
     let ui = crate::state::ui::use_ui();
@@ -1186,22 +1196,25 @@ fn CtlButton(
         (true, _) => "sp-btn active",
         _ => "sp-btn",
     };
+    // Blitz `title` ipucu göstermiyor: üzerine gelince düğmenin üstünde kısayollu açıklama
     rsx! {
-        button {
-            class,
-            id,
-            title: "{label}",
-            "aria-label": "{label}",
-            disabled,
-            onclick: move |e: MouseEvent| {
-                // Tıklanan düğme odağı alır; kısayollar oynatıcıda kalsın (L18)
-                e.stop_propagation();
-                if !disabled {
-                    onclick.call(())
-                }
-                ui.focus_shell();
-            },
-            Icon { name: icon }
+        div { class: if tip_end { "sp-tip-host end" } else { "sp-tip-host" },
+            button {
+                class,
+                id,
+                "aria-label": "{label}",
+                disabled,
+                onclick: move |e: MouseEvent| {
+                    // Tıklanan düğme odağı alır; kısayollar oynatıcıda kalsın (L18)
+                    e.stop_propagation();
+                    if !disabled {
+                        onclick.call(())
+                    }
+                    ui.focus_shell();
+                },
+                Icon { name: icon }
+            }
+            span { class: "sp-tip", "{label}" }
         }
     }
 }
@@ -1210,9 +1223,10 @@ pub const CSS: &str = r#"
 .sp-root { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-l); overflow: hidden; outline: none; color: #fff; }
 .sp-root.theater { border-radius: 0; }
 .sp-root.full-screen, .sp-root.mini-player { position: fixed; left: 0; top: 0; right: 0; bottom: 0; width: auto; height: auto; aspect-ratio: auto; border-radius: 0; z-index: 900; }
-.sp-root.mini-player .sp-title, .sp-root.mini-player .sp-volume-slider, .sp-root.mini-player .sp-speed, .sp-root.mini-player #salon-theater, .sp-root.mini-player #salon-prev, .sp-root.mini-player #salon-next { display: none; }
+.sp-root.mini-player .sp-title, .sp-root.mini-player .sp-volume-slider, .sp-root.mini-player .sp-speed-host, .sp-root.mini-player #salon-theater, .sp-root.mini-player #salon-prev, .sp-root.mini-player #salon-next { display: none; }
 .sp-root.mini-player .sp-controls-wrap { padding: 18px 6px 2px; }
 .sp-video { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.sp-click { position: absolute; left: 0; top: 0; right: 0; bottom: 0; z-index: 1; }
 .sp-missing { display: flex; align-items: center; justify-content: center; }
 .sp-center-msg { position: absolute; left: 10%; right: 10%; top: 40%; text-align: center; font-size: 14px; line-height: 1.5; color: #fff; background: rgba(0,0,0,0.6); padding: 12px 16px; border-radius: var(--radius-m); }
 .sp-missing .sp-center-msg { position: static; }
@@ -1239,6 +1253,10 @@ pub const CSS: &str = r#"
 .sp-btn.active { color: var(--accent); opacity: 1; }
 .sp-btn.disabled { opacity: 0.35; cursor: default; }
 .sp-btn .icon { width: 22px; height: 22px; }
+.sp-tip-host { position: relative; display: flex; flex-shrink: 0; }
+.sp-tip { display: none; position: absolute; bottom: 100%; left: 0; margin-bottom: 8px; white-space: nowrap; padding: 5px 9px; border-radius: var(--radius-s); background: rgba(18,18,24,0.95); border: 1px solid rgba(255,255,255,0.12); color: #fff; font-size: 12px; font-weight: 500; pointer-events: none; z-index: 4; }
+.sp-tip-host.end .sp-tip { left: auto; right: 0; }
+.sp-tip-host:hover .sp-tip { display: block; animation: k-fade-in var(--motion-fast) ease-out; }
 .sp-speed { width: auto; padding: 0 8px; font-size: 13px; font-weight: 700; }
 .sp-volume { display: flex; align-items: center; }
 .sp-volume-slider { width: 76px; height: 24px; display: flex; align-items: center; cursor: pointer; margin-right: 6px; }
