@@ -13,6 +13,7 @@ pub mod icon;
 pub mod input;
 pub mod media;
 pub mod menu;
+pub mod notifications;
 pub mod overlay;
 pub mod pagination;
 pub mod rating;
@@ -49,6 +50,7 @@ pub use tooltip::{Tooltip, TooltipPlacement};
 /// Sabit stil parçaları
 pub const STYLES: &[&str] = &[
     shell::CSS,
+    notifications::CSS,
     button::CSS,
     input::CSS,
     menu::CSS,

@@ -8,6 +8,7 @@ pub mod anime_detail;
 pub mod anime_form;
 pub mod books;
 pub mod design_system;
+pub mod home;
 pub mod library;
 pub mod manga;
 pub mod manga_detail;
@@ -42,6 +43,7 @@ pub const STYLES: &[&str] = &[
     profile::CSS,
     screen::CSS,
     books::CSS,
+    home::CSS,
     library::CSS,
     manga::CSS,
     manga_detail::CSS,
@@ -61,6 +63,7 @@ pub fn PageView(route: Route) -> Element {
                 anime_detail::AnimeDetailPage { key: "{i}", id: i }
             }
         },
+        Route::Home => rsx! { home::HomePage {} },
         Route::Watchlist => rsx! { watchlist::WatchlistPage {} },
         Route::Readlist => rsx! { readlist::ReadlistPage {} },
         Route::Waitlist => rsx! { waitlist::WaitlistPage {} },

@@ -54,6 +54,8 @@ rfd = { version = "0.17", default-features = false, features = ["xdg-portal"] }
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
 # Oturum anahtarı: Windows Kimlik Bilgileri Yöneticisi (Linux geliştirmede çekirdek anahtarlığı)
 keyring = { version = "3.6", default-features = false, features = ["windows-native", "linux-native"] }
+# İşletim sistemi bildirimi (Windows: WinRT toast, Linux: D-Bus). WebView içermez.
+notify-rust = { version = "4.19", default-features = false, features = ["z-with-tokio"] }
 # Profil: avatar görselini 256 px kareye kırpıp JPEG yapmak (Blitz zaten aynı sürümü kullanıyor)
 image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp", "gif"] }
 # Profil: öneri karıştırma ve rewatch çarkı için rastgelelik (ağaçta zaten var)

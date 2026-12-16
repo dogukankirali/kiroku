@@ -9,6 +9,7 @@ use std::path::PathBuf;
 use dioxus::prelude::*;
 
 use crate::api::ApiClient;
+use crate::components::notifications::NotificationBell;
 use crate::components::{AccountMenu, SearchInput, Sidebar, ToastHost, TopBar};
 use crate::config::AppConfig;
 use crate::models::User;
@@ -153,7 +154,12 @@ pub fn App(props: AppProps) -> Element {
     let logout_auth = auth.clone();
     let account = signed_user.as_ref().map(|user| {
         let auth = logout_auth.clone();
+        let bell_user = user.username.clone();
         rsx! {
+            // Kullanıcı değişince zil sıfırdan kurulsun (eski kullanıcının bildirimleri kalmasın)
+            for u in [bell_user] {
+                NotificationBell { key: "{u}", on_new: move |fresh: Vec<crate::api::notifications::AppNotification>| crate::native::notify::show_new(&fresh) }
+            }
             AccountMenu {
                 name: user.username.clone(),
                 email: user.email.clone(),

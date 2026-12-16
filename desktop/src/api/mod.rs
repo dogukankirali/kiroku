@@ -13,6 +13,7 @@ pub mod books;
 pub mod library;
 pub mod lists;
 pub mod manga;
+pub mod notifications;
 pub mod profile;
 pub mod screen;
 pub mod showcase;

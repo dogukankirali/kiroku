@@ -10,6 +10,11 @@ use serde::{Deserialize, Serialize};
 
 use crate::router::Route;
 
+fn route_or_home<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Route, D::Error> {
+    let v = serde_json::Value::deserialize(d)?;
+    Ok(serde_json::from_value(v).unwrap_or(Route::Home))
+}
+
 pub const PREFS_VERSION: u32 = 1;
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -21,6 +26,8 @@ pub struct LocalPrefs {
     pub window_height: f64,
     pub window_maximized: bool,
     pub sidebar_collapsed: bool,
+    /// Kaldırılmış bir sayfa (ör. eski "İstatistikler") kayıtlıysa Ana Sayfa'ya döner, diğer tercihler korunur
+    #[serde(deserialize_with = "route_or_home")]
     pub last_route: Route,
     /// Animasyonları kapat (erişilebilirlik)
     pub reduce_motion: bool,
@@ -194,6 +201,15 @@ impl LocalPrefs {
 
 #[cfg(test)]
 mod tests {
+
+    #[test]
+    fn removed_route_falls_back_to_home() {
+        let mut v = serde_json::to_value(LocalPrefs { sidebar_collapsed: true, ..LocalPrefs::default() }).unwrap();
+        v["last_route"] = serde_json::json!("Stats");
+        let p: LocalPrefs = serde_json::from_value(v).unwrap();
+        assert_eq!(p.last_route, Route::Home);
+        assert!(p.sidebar_collapsed);
+    }
     use super::*;
 
     #[test]

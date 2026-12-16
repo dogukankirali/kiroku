@@ -27,8 +27,9 @@ fn test_user() -> User {
     User { id: 1, username: "dogukan".into(), first_name: "Doğukan".into(), ..Default::default() }
 }
 
+/// Sunucu olarak kapalı yerel bir port verilir ki açılışta istek atan sayfalar üretime gitmesin
 fn signed_in() -> AppProps {
-    AppProps { signed_in: Some(test_user()), ..Default::default() }
+    AppProps { signed_in: Some(test_user()), config: AppConfig::with_origin("http://127.0.0.1:9").unwrap(), ..Default::default() }
 }
 
 fn props(route: Route) -> AppProps {
@@ -48,7 +49,15 @@ fn build(props: AppProps) -> DioxusDocument {
     build_vdom(VirtualDom::new_with_props(App, props))
 }
 
+/// Açılışta sunucuya istek atan sayfalar (Ana Sayfa, bildirim zili) Tokio bağlamı ister. Testlerde
+/// sunucu yok: istekler başarısız olur ve sayfalar boş/yükleniyor durumunda kalır.
+fn runtime() -> &'static tokio::runtime::Runtime {
+    static RT: std::sync::OnceLock<tokio::runtime::Runtime> = std::sync::OnceLock::new();
+    RT.get_or_init(|| tokio::runtime::Runtime::new().unwrap())
+}
+
 fn build_vdom(vdom: VirtualDom) -> DioxusDocument {
+    let _guard = runtime().enter();
     let config = DocumentConfig { viewport: Some(Viewport::new(W, H, 1.0, ColorScheme::Dark)), ..Default::default() };
     let mut doc = DioxusDocument::new(vdom, config);
     doc.initial_build();
@@ -149,9 +158,10 @@ fn shell_lays_out_sidebar_topbar_and_page() {
         "Anime",
         "Watchlist",
         "Salon",
-        "İstatistikler",
+        "Ayarlar",
         "Tasarım sistemi",
-        "Ana Sayfa henüz bağlanmadı",
+        "Sıradaki izlemeler",
+        "Arşivdeki anime",
         "dogukan",
         "Kullanıcı",
         "v0.1.0",
@@ -165,7 +175,7 @@ fn shell_lays_out_sidebar_topbar_and_page() {
     assert_eq!((tx, ty, th), (232.0, 0.0, 68.0));
     assert_eq!(tw, W as f32 - 232.0);
     // Sayfa içeriği üst çubuğun altından pencerenin dibine kadar uzanır (iç içe kaydırma yok)
-    let (_, cy, _, ch) = element_rect(&doc, "content");
+    let (_, cy, _, ch) = element_rect(&doc, "home-page");
     assert_eq!(cy, 68.0);
     assert_eq!(cy + ch, H as f32);
 
@@ -259,7 +269,6 @@ fn every_route_renders() {
         Route::Library,
         Route::Readlist,
         Route::Salon,
-        Route::Stats,
         Route::Settings,
         Route::DesignSystem,
     ] {

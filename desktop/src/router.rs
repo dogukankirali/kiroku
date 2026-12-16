@@ -21,7 +21,6 @@ pub enum Route {
     Library,
     Readlist,
     Salon,
-    Stats,
     Settings,
     DesignSystem,
     /// Giriş / kayıt / şifre sıfırlama ve hesap özeti (kenar çubuğundaki profil alanından açılır)
@@ -49,7 +48,7 @@ pub struct NavSection {
 pub const NAV: &[NavSection] = &[
     NavSection { title: "Kütüphane", routes: &[Route::Home, Route::Anime, Route::Watchlist, Route::Waitlist, Route::Readlist] },
     NavSection { title: "Medya", routes: &[Route::Series, Route::Movies, Route::Books, Route::Manga, Route::Library] },
-    NavSection { title: "Sen", routes: &[Route::Salon, Route::Stats, Route::Settings] },
+    NavSection { title: "Sen", routes: &[Route::Salon, Route::Settings] },
 ];
 
 impl Route {
@@ -66,7 +65,6 @@ impl Route {
             Route::Library => "Kitaplığım",
             Route::Readlist => "Readlist",
             Route::Salon => "Salon",
-            Route::Stats => "İstatistikler",
             Route::Settings => "Ayarlar",
             Route::DesignSystem => "Tasarım sistemi",
             Route::Account => "Profil",
@@ -83,7 +81,7 @@ impl Route {
         match self {
             Route::Home | Route::Anime | Route::Watchlist | Route::Waitlist | Route::Readlist => "Kütüphane",
             Route::Series | Route::Movies | Route::Books | Route::Manga | Route::Library => "Medya",
-            Route::Salon | Route::Stats => "Sen",
+            Route::Salon => "Sen",
             Route::Settings | Route::DesignSystem => "Ayarlar",
             Route::Account => "Sen",
             Route::AnimeDetail(_) => "Kütüphane",
@@ -104,7 +102,6 @@ impl Route {
             Route::Library => IconName::Shelf,
             Route::Readlist => IconName::Readlist,
             Route::Salon => IconName::Salon,
-            Route::Stats => IconName::Stats,
             Route::Settings => IconName::Settings,
             Route::DesignSystem => IconName::Palette,
             Route::Account => IconName::User,

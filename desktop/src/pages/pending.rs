@@ -21,7 +21,6 @@ pub fn page_plan(route: Route) -> (&'static str, u8) {
         Route::Library => ("Fiziksel ciltlerin (Kitaplığım)", 5),
         Route::Readlist => ("Sıradaki okumalar ve sürükle-bırak sıralama", 5),
         Route::Salon => ("Yerel video kütüphanesi ve oynatıcı", 7),
-        Route::Stats => ("İzleme ve okuma istatistikleri", 6),
         Route::Settings | Route::DesignSystem | Route::Account => ("", 2),
         Route::AnimeDetail(_) => ("Anime ayrıntı sayfası", 4),
         Route::SeriesDetail(_) | Route::MovieDetail(_) | Route::BookDetail(_) | Route::MangaDetail(_) | Route::MangaRead(..) => {

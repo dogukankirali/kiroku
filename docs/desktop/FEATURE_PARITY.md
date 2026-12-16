@@ -16,7 +16,7 @@ Kaynak: `frontend/src/app/**` (sayfalar), `frontend/src/components/**`, `fronten
 | Üst çubuk araması (`SearchBox`): 2+ karakterde 200 ms sonra ilk 8 anime, kapak ve "Film / N bölüm · durum", ↑/↓, Enter, "Tüm sonuçları göster" | `Navbar.tsx`, `CommandPalette.tsx` `useAnimeSearch` | Aynı (`pages/search.rs`), her sayfada. Enter seçili animenin ayrıntı sayfasını açar, seçim yoksa Anime sayfası aramayla süzülür | 4 | ✅ |
 | Komut paleti (`Ctrl K`) | `CommandPalette.tsx` (cmdk) | `pages/palette.rs`: Ctrl+K aç/kapat, üst çubuktaki "Ctrl K" ipucu da açar; Animeler (2+ harf, 200 ms, ilk 8; seçince Anime sayfasında aranır), İşlemler (yönetici: "Yeni anime ekle"), Sayfalar (+ Profil), Hesap ("Çıkış yap"); cmdk gibi bulanık süzme, ↑/↓ döngülü, Enter, Esc. "CSV ile toplu içe aktar" içe aktarma gelince eklenecek | 4 | 🟡 |
 | Tema: aydınlık/karanlık, 20 vurgu rengi | `profile/AppearanceSettings.tsx`, `theme/customTheme.ts`, `localStorage` | Karanlık öncelikli; vurgu seçimi yerel tercih | 6 | ⬜ |
-| Ana sayfa (sayaçlar, watchlist önizleme) | `app/page.tsx` | Ev ekranı | 4 | ⬜ |
+| Ana sayfa (sayaçlar, watchlist önizleme) | `app/page.tsx` | `pages/home.rs`: tarihli karşılama, iki sayaç, sıradaki ilk 6 izleme, Kütüphane kısayolları | 6 | ✅ |
 
 ## Anime
 
@@ -83,9 +83,9 @@ Kaynak: `frontend/src/app/**` (sayfalar), `frontend/src/components/**`, `fronten
 | Sana özel öneriler | `DiscoverRecommendations.tsx`, `lib/discover.ts` | `src/discover.rs`: aynı algoritma (zevk profili, tohumlar, tür keşfi, devam sezonu kuralı, ağırlıklı rastgele seçim, son iki seçki cezası); Karıştır, İzleneceklere ekle, İzledim, İlgilenmiyorum (bu bilgisayarda saklanır), AniList'te aç | 4 | ✅ |
 | Rewatch çarkı | `RewatchWheel.tsx` | SVG dilimler, kare kare dönen çark (4,6 s, aynı eğri), tür filtresi, kazanan kartı; "Hareketi azalt" açıksa çark anında durur | 4 | ✅ |
 | Görünüm (tema, 20 vurgu rengi) | `AppearanceSettings.tsx` | Karanlık/Aydınlık ve aynı 20 renk; seçim bu bilgisayarda saklanır, yeniden başlatmadan uygulanır ("Mor" masaüstünün kendi tonu) | 4 | ✅ |
-| İstatistikler | Profil ve ana sayfada sayaçlar | Ayrı İstatistik sayfası; grafikler Rust'ta (ör. `plotters` → SVG ya da custom paint) | 6 |
-| Uygulama içi bildirimler | `NotificationBell.tsx` → `/notifications` | Bildirim merkezi + yoklama | 6 |
-| Web Push | `lib/push.ts`, `public/sw.js` | **Yok** (tarayıcıya özgü); yerine yoklama + Windows yerel bildirimi | 8 |
+| İstatistikler | Profil ve ana sayfada sayaçlar (ayrı sayfa yok) | Web gibi: sayaçlar Ana Sayfa'da ve Profil'de. Ayrı İstatistikler sayfası **yapılmadı** (Doğukan, 16 Aralık 2026: "web ile birebir kalsın"); menüden kaldırıldı | 6 | ✅ |
+| Uygulama içi bildirimler | `NotificationBell.tsx` → `/notifications` | `components/notifications.rs`: üst çubukta zil, okunmamış sayısı (99+), son 30 bildirim, açınca hepsi okundu, 5 dakikada bir yoklama, bildirime tıklayınca ilgili sayfa (web adresi uygulama içi sayfaya çevrilir) | 6 | ✅ |
+| Web Push | `lib/push.ts`, `public/sw.js` | **Yok** (tarayıcıya özgü); yerine yoklamada yeni bildirim gelince işletim sistemi bildirimi (`native/notify.rs`, `notify-rust`: Windows'ta WinRT toast). Uygulama kapalıyken bildirim gelmez; tepside çalışma Faz 8 | 6 | ✅ (Windows'ta ekranda görünmesi elle denenecek) |
 | Bildirim tercihi, yayın takibi (admin) | `/profile`, `/admin/airing` | Aynı anahtarlar ve "Deneme bildirimi gönder" (kayıtlı tarayıcılara gider). "Bu cihazı ekle" yok: masaüstü tarayıcı değil, yerel bildirim Faz 6 | 4 | ✅ |
 
 ## Salon

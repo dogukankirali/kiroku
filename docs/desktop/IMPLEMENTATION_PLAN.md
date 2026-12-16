@@ -120,6 +120,17 @@ Diziler, filmler (OMDb), kitaplar (Open Library doğrudan, Google Books Worker),
 
 İstatistik sayfası (grafik çözümü), bildirim merkezi (yoklama, Windows yerel bildirimi). Profil sayfası, anahtar yönetimi, Top 10, öneriler ve görünüm ayarları Faz 4'te tamamlandı.
 
+İlerleme:
+
+- ✅ Ana Sayfa (`pages/home.rs`, web `app/page.tsx`): tarihli karşılama, "Arşivdeki anime" ve "Watchlist'te bekleyen" sayaçları, sıradaki ilk 6 izleme, Kütüphane kısayolları.
+- ✅ Bildirim zili (`components/notifications.rs`): okunmamış sayısı, liste, açınca okundu, 5 dakikada bir yoklama, tıklayınca ilgili sayfa. Yerel Worker ve D1'e eklenen bildirimlerle gerçek pencerede denendi.
+- ✅ Yeni bildirim gelince işletim sistemi bildirimi (`native/notify.rs`). Bu ortamda D-Bus olmadığından akış günlükten doğrulandı; Windows'ta ekranda görünmesi elle denenecek.
+- ➖ Ayrı İstatistikler sayfası yapılmadı: web'de yok, karar "web ile birebir" (16 Aralık 2026). Menüden kaldırıldı; kayıtlı son sayfa o ise Ana Sayfa açılır.
+- Headless testler artık kapalı yerel bir porta bağlanır (açılışta istek atan sayfalar üretime gitmez).
+
+![Ana Sayfa](img/faz6-ana-sayfa.png)
+![Bildirimler](img/faz6-bildirimler.png)
+
 ## Faz 7 — Salon
 
 Teknik deneme önce: libmpv alt pencere (`wid`) ve render API → `use_wgpu` karşılaştırması. Sonra yerel kütüphane, klasör eşleme, bölüm algılama, oynatma, izler, altyazılar, %90 kuralı, devam etme, sonraki bölüm, kısayollar, mini oynatıcı. Biçim destek tablosu gerçek dosyalarla. mpv/FFmpeg LGPL dağıtımı.
