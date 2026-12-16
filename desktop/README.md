@@ -2,7 +2,7 @@
 
 Kiroku'nun Rust ile yazılan, WebView kullanmayan masaüstü uygulaması. Arayüz Dioxus ile yazılır ve **Dioxus Native** (Blitz + Vello, wgpu) ile doğrudan GPU'da çizilir: Electron, Tauri, WebView2, Chromium ya da JavaScript yok. Web uygulamasıyla aynı Cloudflare Worker'ı kullanır.
 
-Durum: **Faz 7** (Salon) tamamlandı; sırada Faz 8 (tepsi, otomatik başlatma, güncelleme, kurulum paketi). Plan: [docs/desktop/IMPLEMENTATION_PLAN.md](../docs/desktop/IMPLEMENTATION_PLAN.md), renderer kararı: [RENDERER_EVALUATION.md](../docs/desktop/RENDERER_EVALUATION.md).
+Durum: **Faz 8** (tepsi, Windows ile başlat, güncelleme, kurulum paketi). Plan: [docs/desktop/IMPLEMENTATION_PLAN.md](../docs/desktop/IMPLEMENTATION_PLAN.md), renderer kararı: [RENDERER_EVALUATION.md](../docs/desktop/RENDERER_EVALUATION.md).
 
 ## Gereksinimler
 
@@ -82,6 +82,18 @@ Headless testler ekran görüntülerini `target/tmp/screenshots/` altına yazar.
 rustup target add x86_64-pc-windows-gnu    # + apt install gcc-mingw-w64-x86-64 g++-mingw-w64-x86-64
 cargo build --release --target x86_64-pc-windows-gnu
 ```
+
+## Kurulum paketi ve yayın
+
+```bash
+# apt install nsis   (Windows'ta: choco install nsis)
+scripts/build-installer.sh 0.1.0 kiroku-gpu.exe kiroku-cpu.exe libmpv-2.dll out/
+# → out/Kiroku-Setup-0.1.0.exe ve .sha256
+```
+
+Yayın: `desktop/Cargo.toml` sürümünü artır, birleştir, `git tag desktop-vX.Y.Z && git push origin desktop-vX.Y.Z`. `.github/workflows/desktop-release.yml` paketi üretip GitHub Release açar; kurulu uygulamalar yeni sürümü kendileri bulur.
+
+Komut satırı: `--hidden` (tepside gizli başla), `--register` / `--unregister` (Başlat menüsü kısayolu; kurulum paketi çağırır), `--quit` (çalışan Kiroku'yu kapat). Testlerde `KIROKU_UPDATE_URL` (yayın listesi) ve `KIROKU_PODNAPISI_URL` sahte sunucuya çevrilebilir.
 
 ## Sürüm sabitleme
 

@@ -1,6 +1,6 @@
-//! Ayarlar: yalnızca bu bilgisayara ait tercihler (kenar çubuğu, hareket, pencere) ve
-//! uygulama bilgileri. Hesap ayarları (profil, avatar, şifre) Faz 6'da web'deki Profil
-//! sayfasıyla aynı uç noktalara bağlanır.
+//! Ayarlar: yalnızca bu bilgisayara ait tercihler (kenar çubuğu, hareket, pencere), masaüstü
+//! (tepsi, Windows ile başlat, güncellemeler) ve uygulama bilgileri. Hesap ayarları Profil
+//! sayfasındadır (web ile aynı).
 
 use dioxus::prelude::*;
 
@@ -11,6 +11,7 @@ use crate::router::Route;
 use crate::state::prefs::LocalPrefs;
 use crate::state::session::use_auth;
 use crate::state::ui::{use_nav, use_ui};
+use crate::updater::UpdateStatus;
 
 #[component]
 pub fn SettingsPage() -> Element {
@@ -23,6 +24,20 @@ pub fn SettingsPage() -> Element {
     let mut nav = use_nav();
     let account = auth.user();
     let p = prefs();
+    let mut update = use_context::<Signal<UpdateStatus>>();
+    let mut autostart = use_signal(crate::native::desktop::autostart_enabled);
+    let tray = crate::native::desktop::tray_supported();
+    let check_now = move |_| {
+        update.set(UpdateStatus::Checking);
+        spawn(async move {
+            match crate::updater::check().await {
+                Ok(Some(info)) => update.set(UpdateStatus::Available(info)),
+                Ok(None) => update.set(UpdateStatus::UpToDate),
+                Err(err) => update.set(UpdateStatus::Failed(err)),
+            }
+        });
+    };
+    let installed = crate::native::desktop::is_installed();
 
     rsx! {
         div { class: "content settings-page", id: "content",
@@ -40,7 +55,54 @@ pub fn SettingsPage() -> Element {
                         }
                     }
                 }
-                SettingsPanel { title: "Hesap", description: "Profil, avatar ve şifre ayarları web'deki Profil sayfasıyla aynı uçlara Faz 6'da bağlanır.",
+                SettingsPanel { title: "Masaüstü", description: "Bu bilgisayara özgü; web'de karşılığı yok.",
+                    if tray {
+                        SettingsRow { label: "Kapatınca tepside kal", description: "Pencereyi kapatınca Kiroku tepside çalışmaya devam eder, bildirimler gelir. Çıkmak için tepsi simgesine sağ tıkla.",
+                            Toggle { id: "pref-tray", label: "Kapatınca tepside kal", checked: p.desktop.close_to_tray, on_change: move |v| prefs.write().desktop.close_to_tray = v }
+                        }
+                        SettingsRow { label: "Windows ile başlat", description: "Oturum açınca Kiroku tepside gizli başlar.",
+                            Toggle { id: "pref-autostart", label: "Windows ile başlat", checked: autostart(),
+                                on_change: move |v| match crate::native::desktop::set_autostart(v) {
+                                    Ok(()) => autostart.set(v),
+                                    Err(err) => ui.error(err),
+                                } }
+                        }
+                    }
+                    SettingsRow { label: "Güncellemeleri otomatik denetle", description: "Açılışta ve 6 saatte bir yeni sürüm aranır; kurmadan önce sorulur.",
+                        Toggle { id: "pref-updates", label: "Güncellemeleri otomatik denetle", checked: p.desktop.check_updates, on_change: move |v| prefs.write().desktop.check_updates = v }
+                    }
+                    SettingsRow { label: "Güncellemeler",
+                        description: match update() {
+                            UpdateStatus::Idle => format!("Kiroku Masaüstü {APP_VERSION}"),
+                            UpdateStatus::Checking => "Denetleniyor…".to_string(),
+                            UpdateStatus::UpToDate => format!("En son sürümü kullanıyorsun ({APP_VERSION})"),
+                            UpdateStatus::Available(i) if i.version == p.desktop.skipped_version => format!("{} atlandı", i.version),
+                            UpdateStatus::Available(i) => format!("Yeni sürüm: {} (şu an {APP_VERSION})", i.version),
+                            UpdateStatus::Downloading(f) => format!("İndiriliyor… %{:.0}", f * 100.0),
+                            UpdateStatus::Installing => "Kuruluyor; Kiroku kapanıp yeniden açılacak".to_string(),
+                            UpdateStatus::Failed(e) => e,
+                        },
+                        div { class: "row gap-2", id: "update-actions",
+                            match update() {
+                                UpdateStatus::Available(info) => rsx! {
+                                    if info.version != p.desktop.skipped_version {
+                                        Button { id: "update-skip", label: "Bu sürümü atla", variant: ButtonVariant::Ghost,
+                                            onclick: { let v = info.version.clone(); move |_| prefs.write().desktop.skipped_version = v.clone() } }
+                                    }
+                                    Button { id: "update-install", label: if installed { "İndir ve kur" } else { "İndirme sayfası" }, variant: ButtonVariant::Primary,
+                                        onclick: { let info = info.clone(); move |_| { let info = info.clone(); spawn(crate::updater::install(info, update)); } } }
+                                },
+                                UpdateStatus::Checking | UpdateStatus::Downloading(_) | UpdateStatus::Installing => rsx! {
+                                    Button { id: "update-check", label: "Şimdi denetle", loading: true }
+                                },
+                                _ => rsx! {
+                                    Button { id: "update-check", label: "Şimdi denetle", onclick: check_now }
+                                },
+                            }
+                        }
+                    }
+                }
+                SettingsPanel { title: "Hesap", description: "Profil, avatar ve şifre ayarları Profil sayfasında.",
                     SettingsRow { label: "Oturum",
                         description: match &account { Some(u) => format!("{} olarak giriş yapıldı", u.username), None => "Giriş yapılmadı".to_string() },
                         Button { id: "settings-account", label: if account.is_some() { "Hesabı aç" } else { "Giriş yap" }, onclick: move |_| nav.go(Route::Account) }

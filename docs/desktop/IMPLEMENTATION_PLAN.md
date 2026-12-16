@@ -154,6 +154,21 @@ Teknik deneme önce: libmpv alt pencere (`wid`) ve render API → `use_wgpu` kar
 
 Tepsi, Windows ile başlat, yerel bildirimler, otomatik güncelleme, kurulum paketi (MSI/MSIX ya da Velopack), ikonlar, sürümleme, imzalama, regresyon testleri.
 
+İlerleme:
+
+- ✅ İkon ve exe bilgileri: web'deki uygulama simgesi (`frontend/src/app/icon.svg`) exe'ye, pencereye ve tepsiye; sürüm bilgisi ve Windows manifesti (Per-Monitor v2 DPI, UTF-8, Common Controls 6) `build.rs` ile gömülür.
+- ✅ Tek örnek: ikinci açılış çalışan pencereyi öne getirir (`native/desktop`).
+- ✅ Sistem tepsisi (`tray-icon`, WebView değil): tıklayınca pencere açılır, menüde "Kiroku'yu aç" ve "Çıkış". "Kapatınca tepside kal" (varsayılan açık): pencere kapatılınca uygulama tepside çalışır, bildirimler gelmeye devam eder; ilk seferinde bilgi bildirimi gösterilir.
+- ✅ Windows ile başlat: Ayarlar → Masaüstü; `HKCU\...\Run` kaydı, pencere tepside gizli açılır (`--hidden`).
+- ✅ Bildirim kimliği (AUMID `Kiroku.Desktop`): işlem kimliği ve Başlat menüsü kısayolu; Windows toast'ları "Kiroku" adıyla görünür. Taşınabilir exe'de kısayol olmadığından Windows'un varsayılan kimliği kullanılır.
+- ✅ Kurulum paketi (NSIS, `desktop/installer/kiroku.nsi`): kullanıcı başına (`%LOCALAPPDATA%\Programs\Kiroku`), yönetici izni istemez; GPU ve CPU exe'leri, `libmpv-2.dll`, lisans metni; Başlat menüsünde "Kiroku" ve "Kiroku (uyumluluk modu)"; Programlar ve Özellikler'den kaldırılır, kullanıcı verisi silinmez. `scripts/build-installer.sh` ile Linux'ta ya da Windows'ta üretilir.
+- ✅ Otomatik güncelleme (`src/updater.rs`): deponun GitHub Releases'ından `desktop-vX.Y.Z` yayınları (depo herkese açık, anahtar gerekmez). Açılışta ve 6 saatte bir denetlenir; Ayarlar'da "İndir ve kur" / "Bu sürümü atla". İndirilen dosya SHA-256 ile doğrulanır, sessiz kurulum çalışır ve Kiroku yeniden açılır. Sahte yayın sunucusuyla denendi.
+- ✅ Yayın iş akışı (`.github/workflows/desktop-release.yml`): `desktop-vX.Y.Z` etiketi gönderilince test, GPU+CPU derlemesi, libmpv indirme (SHA-256 sabit), kurulum paketi ve GitHub Release.
+- ⚠️ Lisans: paketlenen `libmpv-2.dll` x264 ve x265 içerir, yani GPL. Kurulumda lisans metni ve kaynak bağlantıları gösterilir (`installer/LICENSES.txt`).
+- ➖ İmzalama yapılmadı: kod imzalama sertifikası gerekir (kişiye ait karar ve maliyet). İmzasız exe ve kurulum SmartScreen uyarısı verir; güncellemenin SHA-256 doğrulaması bütünlüğü sağlar, yayıncı kimliğini değil.
+- ➖ Yapılmayanlar: global kısayollar, dosya ilişkilendirme, çökme raporu gönderme (çökme yerel günlüğe yazılıyor). Web'de karşılıkları olmadığı için kapsam dışı bırakıldı.
+- Bu ortamda Windows yok: tepsi, tek örnek, Windows ile başlat, kısayol, bildirim kimliği ve kurulum yalnızca derlendi (MinGW ve `clippy --target x86_64-pc-windows-gnu`); Windows'ta elle denenecek.
+
 ## Bu PR'da yapılmayanlar
 
 Ürün özelliklerinin hiçbiri (giriş, gerçek veri, düzenleme) yok: Faz 1 renderer'ı ölçer, Faz 2 temeli ve bileşenleri kurar. `fixtures.rs` yalnızca Tasarım sistemi sayfasında ve testlerde kullanılır, üretim verisi olarak kullanılmayacak.

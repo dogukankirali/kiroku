@@ -1,0 +1,74 @@
+name: Desktop release
+
+# `desktop-vX.Y.Z` etiketi gönderilince Windows kurulum paketi derlenir ve GitHub Release
+# olarak yayınlanır. Masaüstü uygulamasının otomatik güncellemesi bu yayınları okur
+# (desktop/src/updater.rs): Kiroku-Setup-X.Y.Z.exe ve Kiroku-Setup-X.Y.Z.exe.sha256.
+on:
+  push:
+    tags: ["desktop-v*"]
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    working-directory: desktop
+    shell: bash
+
+env:
+  # libmpv (mpv-winbuild-cmake hazır derlemesi; GPL, bkz. desktop/installer/LICENSES.txt)
+  LIBMPV_URL: https://sourceforge.net/projects/mpv-player-windows/files/libmpv/mpv-dev-x86_64-20261108-git-55d3feb45c.7z/download
+  LIBMPV_SHA256: 7c147cb7ceaba717414e782ef4398de728f679db6e86daaa8aeb175670cb7994
+
+jobs:
+  release:
+    name: Windows kurulum paketi
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Etiket ve Cargo sürümü aynı mı
+        id: version
+        run: |
+          tag=${GITHUB_REF_NAME#desktop-v}
+          cargo_version=$(grep -m1 '^version = ' Cargo.toml | cut -d'"' -f2)
+          if [ "$tag" != "$cargo_version" ]; then
+            echo "::error::Etiket $tag, desktop/Cargo.toml $cargo_version; önce sürümü güncelle"; exit 1
+          fi
+          echo "version=$tag" >> "$GITHUB_OUTPUT"
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop
+      - name: Testler
+        run: cargo test --locked
+      - name: Sürüm derlemesi (GPU ve CPU)
+        run: |
+          cargo build --release --locked
+          cp target/release/kiroku-desktop.exe "$RUNNER_TEMP/gpu.exe"
+          cargo build --release --locked --no-default-features --features cpu
+          cp target/release/kiroku-desktop.exe "$RUNNER_TEMP/cpu.exe"
+      - name: libmpv indir ve doğrula
+        run: |
+          curl -fsSL --retry 5 -o "$RUNNER_TEMP/mpv-dev.7z" "$LIBMPV_URL"
+          echo "$LIBMPV_SHA256  $RUNNER_TEMP/mpv-dev.7z" | sha256sum -c -
+          7z e -y -o"$RUNNER_TEMP/mpv" "$RUNNER_TEMP/mpv-dev.7z" libmpv-2.dll
+      - name: NSIS
+        run: |
+          if ! command -v makensis >/dev/null && [ ! -x "/c/Program Files (x86)/NSIS/makensis.exe" ]; then
+            choco install nsis -y --no-progress
+          fi
+      - name: Kurulum paketi
+        run: |
+          export MAKENSIS="$(command -v makensis || echo '/c/Program Files (x86)/NSIS/makensis.exe')"
+          scripts/build-installer.sh "${{ steps.version.outputs.version }}" \
+            "$RUNNER_TEMP/gpu.exe" "$RUNNER_TEMP/cpu.exe" "$RUNNER_TEMP/mpv/libmpv-2.dll" "$RUNNER_TEMP/out"
+      - name: GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="${{ steps.version.outputs.version }}"
+          gh release create "$GITHUB_REF_NAME" \
+            "$RUNNER_TEMP/out/Kiroku-Setup-$v.exe" "$RUNNER_TEMP/out/Kiroku-Setup-$v.exe.sha256" \
+            --title "Kiroku Masaüstü $v" \
+            --notes "Windows 10/11 kurulum paketi. Kurulumdan sonra uygulama yeni sürümleri kendisi bulur. İmzasız olduğu için SmartScreen \"Ek bilgi → Yine de çalıştır\" isteyebilir."

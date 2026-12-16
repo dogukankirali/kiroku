@@ -17,13 +17,31 @@ pub fn summary(fresh: &[AppNotification]) -> Option<(String, String)> {
 pub fn show_new(fresh: &[AppNotification]) {
     let Some((title, body)) = summary(fresh) else { return };
     let count = fresh.len();
+    std::thread::spawn(move || match build(&title, &body).show() {
+        Ok(_) => tracing::info!(count, "sistem bildirimi gösterildi"),
+        Err(err) => tracing::warn!(%err, "sistem bildirimi gösterilemedi"),
+    });
+}
+
+/// Tek bir bilgi bildirimi (ör. "tepside çalışıyor"); çağıranı bekletmez
+pub fn show_text(title: &str, body: &str) {
+    let (title, body) = (title.to_string(), body.to_string());
     std::thread::spawn(move || {
-        let result = notify_rust::Notification::new().summary(&title).body(&body).appname("Kiroku").show();
-        match result {
-            Ok(_) => tracing::info!(count, "sistem bildirimi gösterildi"),
-            Err(err) => tracing::warn!(%err, "sistem bildirimi gösterilemedi"),
+        if let Err(err) = build(&title, &body).show() {
+            tracing::warn!(%err, "sistem bildirimi gösterilemedi");
         }
     });
+}
+
+fn build(title: &str, body: &str) -> notify_rust::Notification {
+    let mut n = notify_rust::Notification::new();
+    n.summary(title).body(body).appname("Kiroku");
+    // Windows: Başlat menüsü kısayolundaki uygulama kimliği (yoksa Windows'un varsayılanı)
+    #[cfg(windows)]
+    if let Some(id) = crate::native::desktop::toast_app_id() {
+        n.app_id(id);
+    }
+    n
 }
 
 #[cfg(test)]

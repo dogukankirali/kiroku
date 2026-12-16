@@ -57,6 +57,7 @@ pub struct AppProps {
 pub fn App(props: AppProps) -> Element {
     let mut ui = use_context_provider(Ui::new);
     use_context_provider(crate::state::sync::SyncRun::new);
+    use_context_provider(|| Signal::new(crate::updater::UpdateStatus::default()));
     let initial_prefs = props.prefs.clone();
     let mut prefs = use_context_provider(move || Signal::new(initial_prefs));
     let start = props.start.unwrap_or(props.prefs.last_route);

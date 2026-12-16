@@ -22,5 +22,6 @@ pub mod router;
 pub mod state;
 pub mod subtitle_search;
 pub mod theme;
+pub mod updater;
 pub mod utils;
 pub mod video_library;

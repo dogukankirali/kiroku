@@ -129,7 +129,16 @@ Hepsi uygulamanın kendi mpv yolundan (`examples/format_probe.rs`) Linux'ta libm
 
 ## Masaüstüne özgü (web'de yok)
 
-Sistem tepsisi, Windows ile başlat, global kısayollar, yerel bildirimler, dosya ilişkilendirme, otomatik güncelleme, kurulum paketi, çökme raporu → Faz 8. Kullanılabilecek crate'ler (WebView'siz, Tauri eklentisi değil): `tray-icon`, `global-hotkey`, `notify-rust`/`winrt-notification`, `rfd`, `keyring`, `auto-launch`, `self_update` ya da `velopack`. Hepsi Faz 8'de ayrıca doğrulanacak.
+| Özellik | Masaüstü | Faz | Durum |
+| --- | --- | --- | --- |
+| Sistem tepsisi, kapatınca tepside kal | `tray-icon` (WebView değil); pencere alt sınıfı WM_CLOSE'u yakalar | 8 | ⚠️ Windows için derlendi, elle denenecek |
+| Tek örnek | Adlandırılmış muteks; ikinci açılış pencereyi öne getirir | 8 | ⚠️ Windows'ta denenecek |
+| Windows ile başlat | `HKCU\...\Run`, tepside gizli açılış | 8 | ⚠️ Windows'ta denenecek |
+| Yerel bildirimler | WinRT toast, AUMID `Kiroku.Desktop` + Başlat menüsü kısayolu | 6, 8 | ⚠️ Windows'ta denenecek |
+| Otomatik güncelleme | GitHub Releases, SHA-256 doğrulama, sessiz kurulum | 8 | ✅ Denetim sahte sunucuyla denendi; kurulum adımı Windows'ta denenecek |
+| Kurulum paketi | NSIS, kullanıcı başına, kaldırıcı | 8 | ✅ Üretildi; kurulum Windows'ta denenecek |
+| Kod imzalama | Sertifika gerekiyor | 8 | ➖ Yapılmadı |
+| Global kısayollar, dosya ilişkilendirme, çökme raporu gönderme | Kapsam dışı (web'de karşılığı yok) | — | ➖ |
 
 ## Karar bekleyen kapsam
 

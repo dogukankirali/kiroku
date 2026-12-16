@@ -2,6 +2,7 @@
 
 pub mod clipboard;
 pub mod credentials;
+pub mod desktop;
 pub mod mpv;
 pub mod notify;
 pub mod paths;

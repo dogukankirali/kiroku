@@ -122,7 +122,7 @@ FFmpeg/mpv dağıtımı: LGPL derlemesi dinamik bağlanır (`mpv-2.dll`), kaynak
 
 **Faz 7'de seçilen yol: libmpv yazılım çizimi + Blitz özel bileşeni.** `libmpv2` crate'i yerine kendi küçük bağlayıcımız (`native/mpv.rs`) var: libmpv çalışma anında `libloading` ile yüklenir (Windows'ta exe'nin yanındaki `libmpv-2.dll`), derleme sırasında mpv gerekmez. mpv `MPV_RENDER_API_TYPE_SW` ile `rgb0` biçiminde bir arabelleğe çizer; arabellek `blitz_dom::Widget` olarak (`object` öğesi) Vello sahnesine resim olarak verilir. mpv'nin güncelleme geri çağrısı pencereye yeniden çizim isteği gönderir; duraklatılmışken sarma gibi komutlardan sonra birkaç kare zorla çizilir. Alt pencere (`wid`) yolu seçilmedi, çünkü denetimler, ayar menüsü ve altyazı videonun üstünde normal arayüz olarak durmalı (web ile aynı deneyim); OpenGL↔wgpu doku paylaşımı Windows'ta riskli. Bedeli CPU: sanal makinede (GPU yok) 1080p24'te bir çekirdeğin ~%120'si, düşen kare 90 sn'de 1/2. Gerçek GPU'lu Windows'ta ölçülecek; yetersiz kalırsa önce mpv donanım çözme (`hwdec`), sonra GPU doku yolu denenecek.
 
-Denenen biçimler FEATURE_PARITY "Denenen biçimler" tablosunda. PGS/VobSub, Windows DLL'i ve ses çıkışı denenmedi. Paketteki `libmpv-2.dll` (shinchiro derlemesi) büyük olasılıkla GPL'dir; Faz 8 kurulum paketinden önce LGPL derlemesi ya da lisans incelemesi gerekir.
+Denenen biçimler FEATURE_PARITY "Denenen biçimler" tablosunda. PGS/VobSub, Windows DLL'i ve ses çıkışı denenmedi. Paketteki `libmpv-2.dll` (shinchiro derlemesi) x264 ve x265 içerdiği için GPL'dir; kurulum paketi lisans metnini ve kaynak bağlantılarını gösterir (`desktop/installer/LICENSES.txt`).
 
 ## 6. Windows 10/11'de yapılacak doğrulama (bekliyor)
 

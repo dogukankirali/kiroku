@@ -113,7 +113,7 @@ Yerel tercihler bulut verisinden ayrı tutulur; bulut verisi yalnızca API'den g
 
 Dioxus Native: Dioxus VirtualDom → `dioxus-native-dom` mutasyon yazıcısı → Blitz DOM (Stylo stil, Taffy yerleşim, Parley metin) → anyrender → Vello (wgpu) ya da Vello CPU. Pencere ve girdi winit. Ayrıntı ve karar: RENDERER_EVALUATION.md.
 
-- Renderer derleme özelliğiyle seçilir: `gpu` (varsayılan) ya da `cpu`. Faz 8'de kurulum paketi GPU sürümünü kurar; açılışta wgpu bağdaştırıcısı bulunamazsa CPU sürümüne geçiş (tek ikili içinde iki renderer) ayrıca araştırılacak.
+- Renderer derleme özelliğiyle seçilir: `gpu` (varsayılan) ya da `cpu`. Kurulum paketi iki sürümü de kurar: "Kiroku" (GPU) ve "Kiroku (uyumluluk modu)" (CPU). Açılışta otomatik geçiş (tek ikili içinde iki renderer) yapılmadı.
 - WebView yasağı CI'da denetlenir: `cargo tree -e normal | grep -iE "wry|webview|tao|webkit"` boş olmalı (Faz 2'de CI adımı).
 
 ## 5. Riskler

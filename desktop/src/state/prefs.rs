@@ -68,6 +68,26 @@ pub struct LocalPrefs {
     pub salon_folders: std::collections::BTreeMap<i64, String>,
     /// Oynatıcı tercihleri: ses, altyazı, dil seçimleri ve altyazı görünümü (web `kirokuSalon`)
     pub salon: SalonPrefs,
+    /// Masaüstüne özgü: tepsi ve güncelleme tercihleri (web'de karşılığı yok)
+    pub desktop: DesktopPrefs,
+}
+
+/// Masaüstüne özgü tercihler. "Windows ile başlat" kayıt defterinde tutulur, burada değil.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct DesktopPrefs {
+    /// Pencereyi kapatınca uygulama tepside çalışmaya devam eder (bildirimler gelmeye devam eder)
+    pub close_to_tray: bool,
+    /// Açılışta ve 6 saatte bir yeni sürüm denetlenir
+    pub check_updates: bool,
+    /// "Bu sürümü atla" denen sürüm
+    pub skipped_version: String,
+}
+
+impl Default for DesktopPrefs {
+    fn default() -> Self {
+        Self { close_to_tray: true, check_updates: true, skipped_version: String::new() }
+    }
 }
 
 /// Web `Prefs` (SalonPlayer): ses düzeyi, altyazı açık mı, tercih edilen ses/altyazı dili ve
@@ -170,6 +190,7 @@ impl Default for LocalPrefs {
             video_library: Default::default(),
             salon_folders: Default::default(),
             salon: SalonPrefs::default(),
+            desktop: DesktopPrefs::default(),
         }
     }
 }
