@@ -52,8 +52,9 @@ jobs:
       - name: WebView kontrolü
         shell: bash
         run: |
-          # Bağımlılık ağacında WebView/tarayıcı motoru olmamalı
-          if cargo tree --locked -e normal | grep -Ei '\b(wry|tao|webview2|webkit2gtk|tauri|cef)\b'; then
+          # Bağımlılık ağacında WebView/tarayıcı motoru olmamalı. Crate adı tam eşleşir:
+          # `tauri-winrt-notification` (notify-rust'ın WinRT bildirimi) WebView değildir.
+          if cargo tree --locked -e normal | grep -Ei ' (wry|tao|webview2[a-z-]*|webkit2gtk[a-z0-9-]*|tauri|tauri-runtime[a-z-]*|cef[a-z-]*) v[0-9]'; then
             echo "::error::WebView bağımlılığı bulundu"; exit 1
           fi
           # Çalıştırılabilir dosya WebView2 yükleyicisine bağlanmamalı
