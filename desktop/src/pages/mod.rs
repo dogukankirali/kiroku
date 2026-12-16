@@ -8,12 +8,14 @@ pub mod anime_detail;
 pub mod anime_form;
 pub mod books;
 pub mod design_system;
+pub mod library;
 pub mod manga;
 pub mod manga_detail;
 pub mod manga_reader;
 pub mod palette;
 pub mod pending;
 pub mod profile;
+pub mod readlist;
 pub mod screen;
 pub mod search;
 pub mod settings;
@@ -40,6 +42,7 @@ pub const STYLES: &[&str] = &[
     profile::CSS,
     screen::CSS,
     books::CSS,
+    library::CSS,
     manga::CSS,
     manga_detail::CSS,
     manga_reader::CSS,
@@ -59,6 +62,7 @@ pub fn PageView(route: Route) -> Element {
             }
         },
         Route::Watchlist => rsx! { watchlist::WatchlistPage {} },
+        Route::Readlist => rsx! { readlist::ReadlistPage {} },
         Route::Waitlist => rsx! { waitlist::WaitlistPage {} },
         // Tek kökte `key` farklı match kollarında bileşeni yeniden kurmuyor (Diziler → Filmler
         // eski listeyi gösteriyordu); tek elemanlı anahtarlı liste kök değişince yeniden kurar.
@@ -77,6 +81,7 @@ pub fn PageView(route: Route) -> Element {
             }
         },
         Route::Manga => rsx! { manga::MangaLibraryPage {} },
+        Route::Library => rsx! { library::ShelfLibraryPage {} },
         Route::MangaDetail(id) => rsx! {
             for i in [id] {
                 manga_detail::MangaDetailPage { key: "{i}", id: i }

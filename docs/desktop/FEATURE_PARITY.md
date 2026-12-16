@@ -43,14 +43,21 @@ Kaynak: `frontend/src/app/**` (sayfalar), `frontend/src/components/**`, `fronten
 | Trigger'larla PTW senkronu | D1 trigger'ları | Değişmez; istemci yalnızca yeniler | 4 | ✅ |
 | Waitlist, yayın bilgisi | `app/waitlist/page.tsx`, `NextEpisodeAt` | `pages/waitlist.rs`: yayın durumu ve "N. bölüm · tarih" / "Başlangıç: …" / "Tarih belli değil"; AniList'te yayınlanmamışlarda arama (boşsa en çok beklenenler) ve "Ekle"; "Watchlist'e taşı", "Waitlist'ten çıkar" | 4 | ✅ |
 
-## Diziler, filmler, kitaplar
+## Diziler, filmler, kitaplar, manga
 
-| Özellik | Web'de | Masaüstü | Faz |
-| --- | --- | --- | --- |
-| Dizi/film grid+tablo, filtre, puan, durum, bölüm, notlar, tarihler | `components/screen/*`, `ScreenService.ts` | Ortak medya bileşenleri | 5 |
-| OMDb araması (IMDb) | Worker `/imdb/*` | Aynı uçlar | 5 |
-| Kitaplar: başlık/yazar/ISBN, sayfa ilerlemesi | `components/book/*`, `BookService.ts` | Aynı | 5 |
-| Open Library (tarayıcıdan), Google Books (Worker) | `BookService.ts` | Open Library doğrudan Rust'tan, Google Books Worker'dan | 5 |
+| Özellik | Web'de | Masaüstü | Faz | Durum |
+| --- | --- | --- | --- | --- |
+| Dizi/film grid+tablo, filtre, puan, durum, bölüm, notlar, tarihler | `components/screen/*`, `ScreenService.ts` | `pages/screen.rs` | 5 | ✅ |
+| OMDb araması (IMDb) | Worker `/imdb/*` | Aynı uçlar | 5 | ✅ |
+| Kitaplar: başlık/yazar/ISBN, sayfa ilerlemesi | `components/book/*`, `BookService.ts` | `pages/books.rs` | 5 | ✅ |
+| Open Library (tarayıcıdan), Google Books (Worker) | `BookService.ts` | Open Library doğrudan Rust'tan, Google Books Worker'dan | 5 | ✅ |
+| Manga listesi, filtreler, tablo, AniList araması, yönetici AniList Sync | `app/manga/*`, `components/manga/*` | `pages/manga.rs`, `anilist_manga.rs` | 5 | ✅ |
+| Manga ayrıntısı, bölüm listesi, bölüm ekleme, MangaDex bağlama/içe aktarma (yönetici) | `components/manga/MangaDetail*` | `pages/manga_detail.rs` | 5 | ✅ (MangaDex uçtan uca denenmedi: bu ortamdan erişim yok) |
+| Bölüm kaynakları: WebDAV / HTTP dizini / yerel klasör, kütüphane senkronu | `lib/chapterPages.ts`, `lib/cbz.ts` | `manga_library.rs` (`zip`, `roxmltree`); parola işletim sisteminin kimlik deposunda | 5 | ✅ (yerel klasör gerçek pencerede, WebDAV/HTTP ayrıştırıcıları birim testleriyle) |
+| Okuyucu: CBZ ve MangaDex, dikey/sayfa sayfa, RTL, konum hafızası, ilerleme kaydı | `components/manga/Reader*` | `pages/manga_reader.rs` | 5 | ✅ CBZ içinde yalnızca JPEG, PNG, WebP, GIF sayfalar |
+| "Güncele gel" (eklentiyle bölüm yakalama) | `lib/extensionBridge.ts` | Yok: tarayıcı eklentisine bağlı | — | ➖ |
+| Kitaplığım: seri/cilt takibi, istek listesi, aralıkla ekleme | `components/library/ShelfLibrary.tsx`, `/library/*` | `pages/library.rs`, `api/library.rs` | 5 | ✅ |
+| Readlist: Plan to Read kuyruğu, sürükle-bırak sıralama | `app/readlist/page.tsx` | `pages/readlist.rs` (Watchlist'in `SortableList`'i) | 5 | ✅ |
 
 ## Kimlik
 
@@ -102,8 +109,8 @@ Sistem tepsisi, Windows ile başlat, global kısayollar, yerel bildirimler, dosy
 
 | Modül | Web'de | Not |
 | --- | --- | --- |
-| **Manga** (liste, readlist, bölüm kaynakları, MangaDex okuyucu, CBZ) | `app/manga/*`, `components/manga/*`, `lib/cbz.ts`, `lib/mangadex.ts`, `lib/chapterPages.ts` | **Dahil (Doğukan, 15 Aralık 2026: "birebir olsun").** Kenar çubuğunda Medya altında; Faz 5'te web'le aynı özelliklerle. |
-| **Kitaplığım** (fiziksel ciltler) | `app/library`, `components/library/ShelfLibrary.tsx`, `/library/*` | **Dahil**, Faz 5 (Medya altında). Readlist de dahil (Kütüphane altında, Watchlist gibi sürükle-bırak sıralama). |
+| **Manga** (liste, readlist, bölüm kaynakları, MangaDex okuyucu, CBZ) | `app/manga/*`, `components/manga/*`, `lib/cbz.ts`, `lib/mangadex.ts`, `lib/chapterPages.ts` | **Dahil (Doğukan, 15 Aralık 2026: "birebir olsun").** Kenar çubuğunda Medya altında; Faz 5'te web'le aynı özelliklerle. ✅ Tamamlandı. |
+| **Kitaplığım** (fiziksel ciltler) | `app/library`, `components/library/ShelfLibrary.tsx`, `/library/*` | **Dahil**, Faz 5 (Medya altında). Readlist de dahil (Kütüphane altında, Watchlist gibi sürükle-bırak sıralama). ✅ Tamamlandı. |
 | **Manga indirici** | Eklentide (`extension/manga/*`); tarayıcıda çalışması bilinçli (siteler normal ziyaretçi görsün) | Masaüstüne taşınması önerilmez; eklentide kalır. |
 | Eklenti köprüsü (manga catch-up) | `lib/extensionBridge.ts`, `window.postMessage` | Masaüstünde karşılığı yok |
 

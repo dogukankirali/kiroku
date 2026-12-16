@@ -106,6 +106,8 @@ Faz 2 kabuğuyla (kenar çubuğu, üst çubuk, sayfa başlığı, sekmeler, ara�
 | L17 | Hata ayıklama derlemesi + yazılım çizimi (lavapipe) sürekli animasyonda (giriş ekranı mozaiği) girdiyi geciktiriyor | Yalnızca geliştirme ortamı | Sürüm derlemesi akıcı; e2e betikleri sürüm ikilisiyle çalıştırılır. "Hareketi azalt" tercihi animasyonu kapatır |
 | L18 | Odaklanamayan bir öğeye tıklamak odağı boşa düşürür; tıklama yayılımı durdurulmuşsa kabuk odağı geri alamaz ve klavye kısayolları ölür | Orta | Satır/kart işlem düğmelerinin kapsayıcısı yayılımı kendisi durdurur ve odağı kabuğa geri verir (`cell-actions`, `acard-actions`) |
 | L19 | Çok satırlı `<textarea>` düzenleyicisi ilk kurulurken metni `value` niteliğinden değil içerikten alıyor; sonradan gelen `value` değişiklikleri işleniyor | Var olan not/özet düzenleme penceresi açılınca boş görünürdü (Faz 5'te bulundu) | `TextField { multiline }` ilk değeri ayrıca içerik olarak da yazar; sonraki güncellemeler `value` ile |
+| L20 | Boş, `position: fixed` bir kap (bildirim alanı `.toast-host`) yüksekliği sıfır olsa da alt kenarı boyunca tıklamaları yutuyor | Manga okuyucunun alt çubuğunda kaydırıcının sağ yarısı tıklanmıyordu (Faz 5'te bulundu); uygulamanın her yerinde aynı bölge etkiliydi | `.toast-host { pointer-events: none }`, bildirimlerin kendisi `pointer-events: auto` |
+| L21 | `blitz_dom` yüklenen her görselin adresini INFO düzeyinde yazıyor, `data:` adresleri dahil (satır başına onlarca KB) | Okuyucuda günlük dosyası dakikada MB'larca büyüyordu | Varsayılan günlük süzgecinde `blitz_dom=warn` |
 
 ## 5. Native oynatma seçenekleri (Salon, Faz 7)
 

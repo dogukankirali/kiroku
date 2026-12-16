@@ -91,6 +91,31 @@ Ek (kullanıcı isteğiyle Faz 6'dan öne alındı): **Profil sayfası** web ile
 
 Diziler, filmler (OMDb), kitaplar (Open Library doğrudan, Google Books Worker), Manga (liste, bölüm kaynakları, MangaDex okuyucu, CBZ), Kitaplığım (fiziksel ciltler), Readlist (sıralama), ortak medya bileşenleri. Manga indirici eklentide kalır.
 
+İlerleme (hepsi yerel Worker'a karşı gerçek pencerede denendi):
+
+- ✅ Diziler ve Filmler (`pages/screen.rs`): kart/tablo, filtreler, OMDb araması, sezon/bölüm takibi, ayrıntı sayfası.
+- ✅ Kitaplar (`pages/books.rs`): Open Library (doğrudan) ve Google Books (Worker) birlikte arama, ISBN, sayfa ilerlemesi, ayrıntı.
+- ✅ Manga (`pages/manga.rs`, `manga_detail.rs`, `manga_reader.rs`):
+  - Liste: kart/11 sütunlu tablo, Durumum/Yayın/Tür filtreleri, Listemdekiler, Plan to Read, 7 sıralama; AniList araması ve elle giriş; yönetici "AniList Sync" (10'arlık gruplar, hız sınırında bekler).
+  - Ayrıntı: AniList ayrıntısı (MAL kimliğiyle de), devam et/başla, dil süzgeçli bölüm listesi, bölüm ekleme ("CBZ'den doldur"), yönetici MangaDex paneli.
+  - Bölüm kaynakları: yerel klasör, WebDAV (PROPFIND) ya da HTTP dizin listesi; "Kütüphane sync" seri/bölüm dosyalarını ve `series.json`'ı okur. WebDAV parolası Windows Kimlik Bilgisi Yöneticisi'nde.
+  - Okuyucu: CBZ (JPEG/PNG/WebP/GIF sayfalar, ComicInfo.xml) ve MangaDex; dikey ya da sayfa sayfa, sağdan sola, genişliğe sığdır, konum hafızası, son sayfada ilerleme kaydı, kaydırıcı, klavye (oklar, PageUp/Down, Space, `[`/`]`, Esc).
+  - MangaDex bu ortamdan erişilemediği için uçtan uca denenmedi; eşleme birim testleriyle doğrulandı.
+  - "Güncele gel (eklenti)" tarayıcı eklentisine bağlı olduğu için masaüstünde yok.
+- ✅ Kitaplığım (`pages/library.rs`): seri kartları (sahip/toplam, istek sayısı), Hepsi/Manga/Kitap sekmeleri, arama; seri penceresinde cilt ızgarası (boş → sende var → istiyorum → boş), "1-12, 14" aralığıyla toplu ekleme, silme onayı.
+- ✅ Readlist (`pages/readlist.rs`): Plan to Read kuyruğu, sürükle-bırak ve Alt+↑/↓ sıralama (yalnızca değişenler tek `PUT`), iyimser çıkarma, ad/kapaktan manga ayrıntısına geçiş.
+
+![Diziler: tablo](img/faz5-diziler-tablo.png)
+![Dizi ayrıntısı](img/faz5-dizi-detay.png)
+![Kitap araması](img/faz5-kitap-arama.png)
+![Kitap ayrıntısı](img/faz5-kitap-detay.png)
+![Manga kartları](img/faz5-manga-kartlar.png)
+![Manga ayrıntısı](img/faz5-manga-detay.png)
+![Manga okuyucu](img/faz5-manga-okuyucu.png)
+![Kitaplığım](img/faz5-kitapligim.png)
+![Kitaplığım: seri ve ciltler](img/faz5-kitapligim-seri.png)
+![Readlist](img/faz5-readlist.png)
+
 ## Faz 6 — Profil ve istatistik
 
 İstatistik sayfası (grafik çözümü), bildirim merkezi (yoklama, Windows yerel bildirimi). Profil sayfası, anahtar yönetimi, Top 10, öneriler ve görünüm ayarları Faz 4'te tamamlandı.
