@@ -135,6 +135,21 @@ Diziler, filmler (OMDb), kitaplar (Open Library doğrudan, Google Books Worker),
 
 Teknik deneme önce: libmpv alt pencere (`wid`) ve render API → `use_wgpu` karşılaştırması. Sonra yerel kütüphane, klasör eşleme, bölüm algılama, oynatma, izler, altyazılar, %90 kuralı, devam etme, sonraki bölüm, kısayollar, mini oynatıcı. Biçim destek tablosu gerçek dosyalarla. mpv/FFmpeg LGPL dağıtımı.
 
+İlerleme:
+
+- ✅ Teknik deneme: alt pencere (`wid`) yerine mpv yazılım çizimi seçildi, kare Blitz'in özel bileşenine (`components/video.rs`) resim olarak çiziliyor. Böylece denetimler, menüler ve altyazı katmanı videonun üstünde normal arayüz olarak duruyor. libmpv çalışma anında yükleniyor (`native/mpv.rs`, `libloading`); bulunamazsa Salon anlaşılır bir hata gösterir, uygulamanın geri kalanı etkilenmez.
+- ✅ Video kütüphanesi (`src/video_library.rs`): HTTP sunucusu ya da yerel klasör, web ile aynı eşleme ve bölüm kuralları, anahtar kimlik kasasında.
+- ✅ Salon sayfası (`pages/salon.rs`) ve oynatıcı (`components/salon_player.rs`): bölüm listesi, otomatik sonraki bölüm, %90'da izlendi kaydı, kaldığın yerden devam, ses/altyazı seçimi ve görünümü, sinema modu, tam ekran, mini oynatıcı, web'deki tüm kısayollar, altyazı bulucu, tanı bilgisi.
+- ✅ Salon kenar çubuğundan kaldırıldı, web'deki gibi anime ayrıntısından açılır (`Route::Salon(id)`).
+- ✅ Biçim tablosu gerçek dosyalarla (FEATURE_PARITY "Denenen biçimler").
+- Yerel Worker, sahte AniList ve `scripts/manga-library.mjs` ile gerçek pencerede denendi: bölüm 1 → 2 → 3 otomatik geçiş ve D1'de izlenen sayısı, ses izi değişimi, Türkçe altyazının varsayılan seçilmesi, tercihin yeniden açılışta kalması, yanlış/doğru erişim anahtarı, kaldığı yerden devam.
+- Performans (sanal makine, GPU yok, lavapipe): 1080p24'te bir çekirdeğin ~%120'si, 60 sn'de bellek 350 MB'ta sabit. Gerçek GPU'lu Windows'ta daha düşük olmalı; ölçülecek.
+- Lisans: paketteki `libmpv-2.dll` (shinchiro derlemesi) büyük olasılıkla GPL bileşenli. Deneme için yeterli; Faz 8 kurulum paketinde LGPL derlemesi kullanılacak ya da lisans ayrıca incelenecek.
+
+![Salon](img/faz7-salon.png)
+![Salon ayarları](img/faz7-salon-ayarlar.png)
+![Mini oynatıcı](img/faz7-mini-oynatici.png)
+
 ## Faz 8 — Masaüstü cilası
 
 Tepsi, Windows ile başlat, yerel bildirimler, otomatik güncelleme, kurulum paketi (MSI/MSIX ya da Velopack), ikonlar, sürümleme, imzalama, regresyon testleri.

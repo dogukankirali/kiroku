@@ -122,7 +122,7 @@ Dioxus Native: Dioxus VirtualDom → `dioxus-native-dom` mutasyon yazıcısı �
 | --- | --- | --- | --- |
 | Blitz/Dioxus 0.8 alfa API değişimi | Yüksek | Orta | `=` sürüm, yükseltme PR'ı, headless + e2e testleri |
 | Windows'a özgü renderer hatası (DX12 sürücüsü, DPI, IME) | Orta | Yüksek | Faz 1 Windows kontrol listesi; CPU yedeği |
-| Video entegrasyonu (mpv ↔ wgpu) | Orta | Yüksek | Faz 7 başında ayrı teknik deneme; alt pencere (wid) yolu |
+| Video entegrasyonu (mpv ↔ wgpu) | Orta | Yüksek | Faz 7: mpv yazılım çizimi + Blitz özel bileşeni seçildi (RENDERER_EVALUATION §5); CPU maliyeti Windows'ta ölçülecek, gerekirse donanım çözme ya da GPU doku yolu |
 | Uygulama içi sürükle-bırak | Orta | Orta | Faz 4 başında küçük deneme |
 | `update-anime-table` tam kayıt gereksinimi | Düşük | Yüksek (veri kaybı) | Her zaman tam kayıt + yazmadan önce tazeleme (API_COMPATIBILITY §11) |
 | Google girişi | Kesin | Düşük | Şifreli giriş; Google için ayrı karar |

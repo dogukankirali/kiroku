@@ -17,6 +17,7 @@ pub mod notifications;
 pub mod overlay;
 pub mod pagination;
 pub mod rating;
+pub mod salon_player;
 pub mod settings;
 pub mod shell;
 pub mod sortable;
@@ -24,6 +25,7 @@ pub mod table;
 pub mod tabs;
 pub mod toast;
 pub mod tooltip;
+pub mod video;
 
 pub use anime_grid::AnimeGrid;
 pub use anime_panel::AnimeDetailPanel;
@@ -51,6 +53,8 @@ pub use tooltip::{Tooltip, TooltipPlacement};
 pub const STYLES: &[&str] = &[
     shell::CSS,
     notifications::CSS,
+    video::CSS,
+    salon_player::CSS,
     button::CSS,
     input::CSS,
     menu::CSS,

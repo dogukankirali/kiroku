@@ -14,9 +14,9 @@ pub mod manga;
 pub mod manga_detail;
 pub mod manga_reader;
 pub mod palette;
-pub mod pending;
 pub mod profile;
 pub mod readlist;
+pub mod salon;
 pub mod screen;
 pub mod search;
 pub mod settings;
@@ -31,7 +31,6 @@ pub const STYLES: &[&str] = &[
     crate::app::CSS,
     design_system::CSS,
     settings::CSS,
-    pending::CSS,
     account::CSS,
     anime::CSS,
     anime_form::CSS,
@@ -48,6 +47,7 @@ pub const STYLES: &[&str] = &[
     manga::CSS,
     manga_detail::CSS,
     manga_reader::CSS,
+    salon::CSS,
     crate::state::sync::CSS,
 ];
 
@@ -64,6 +64,7 @@ pub fn PageView(route: Route) -> Element {
             }
         },
         Route::Home => rsx! { home::HomePage {} },
+        Route::Salon(id) => rsx! { salon::SalonPage { id } },
         Route::Watchlist => rsx! { watchlist::WatchlistPage {} },
         Route::Readlist => rsx! { readlist::ReadlistPage {} },
         Route::Waitlist => rsx! { waitlist::WaitlistPage {} },
@@ -107,6 +108,5 @@ pub fn PageView(route: Route) -> Element {
                 }
             }
         }
-        other => rsx! { pending::PendingPage { route: other } },
     }
 }

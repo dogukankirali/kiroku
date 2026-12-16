@@ -68,6 +68,14 @@ zip = { version = "9", default-features = false, features = ["deflate-flate2"] }
 # WebDAV PROPFIND yanıtı ve ComicInfo.xml (usvg zaten aynı sürümü kullanıyor)
 roxmltree = "0.21"
 
+# Salon: libmpv çalışma anında yüklenir; kareler Blitz'in özel bileşen (`<object>`) API'siyle çizilir
+libloading = "0.8"
+regex = "1"
+unicode-normalization = "0.1"
+blitz-dom = "=0.3.0-beta.6"
+anyrender = "0.15"
+peniko = "0.6"
+
 [dev-dependencies]
 # Headless testler: aynı Dioxus bileşen ağacı pencere açmadan Blitz ile yerleşimlenir ve CPU'da PNG'ye çizilir.
 dioxus-native-dom = "=0.8.0-alpha.4"

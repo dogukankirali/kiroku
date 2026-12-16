@@ -20,6 +20,8 @@ pub fn WindowBridge(prefs: Signal<LocalPrefs>, nav: Nav, prefs_file: Option<Path
     let mut prefs = prefs;
     let ui = crate::state::ui::use_ui();
     use_window_event(move |event, _| match event {
+        // Mini oynatıcının küçük penceresi kalıcı boyut sayılmaz
+        WindowEvent::SurfaceResized(_) if crate::components::salon_player::MINI_ACTIVE.load(std::sync::atomic::Ordering::Acquire) => {}
         WindowEvent::SurfaceResized(size) => {
             let scale = window.scale_factor().max(0.5);
             let maximized = window.is_maximized();

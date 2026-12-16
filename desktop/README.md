@@ -2,13 +2,14 @@
 
 Kiroku'nun Rust ile yazılan, WebView kullanmayan masaüstü uygulaması. Arayüz Dioxus ile yazılır ve **Dioxus Native** (Blitz + Vello, wgpu) ile doğrudan GPU'da çizilir: Electron, Tauri, WebView2, Chromium ya da JavaScript yok. Web uygulamasıyla aynı Cloudflare Worker'ı kullanır.
 
-Durum: **Faz 2** (temel ve tasarım sistemi). Kabuk, gezinme, ayarlar ve 28 bileşenlik kütüphane hazır; giriş ve gerçek veri Faz 3'te. Plan: [docs/desktop/IMPLEMENTATION_PLAN.md](../docs/desktop/IMPLEMENTATION_PLAN.md), renderer kararı: [RENDERER_EVALUATION.md](../docs/desktop/RENDERER_EVALUATION.md).
+Durum: **Faz 7** (Salon) tamamlandı; sırada Faz 8 (tepsi, otomatik başlatma, güncelleme, kurulum paketi). Plan: [docs/desktop/IMPLEMENTATION_PLAN.md](../docs/desktop/IMPLEMENTATION_PLAN.md), renderer kararı: [RENDERER_EVALUATION.md](../docs/desktop/RENDERER_EVALUATION.md).
 
 ## Gereksinimler
 
 - Rust 1.88+ (`rustup`)
 - Windows: Visual Studio Build Tools 2022, "C++ ile masaüstü geliştirme" (rustls'in `aws-lc-sys` bağımlılığı C derler)
 - Linux: `libxkbcommon-x11-0`, Vulkan sürücüsü ya da CPU renderer
+- Salon (video) için libmpv, çalışma anında yüklenir, derlemede gerekmez. Windows: `libmpv-2.dll` exe'nin yanında ([mpv-player-windows/libmpv](https://sourceforge.net/projects/mpv-player-windows/files/libmpv/), `mpv-dev-x86_64-*.7z`). Linux: `libmpv2` paketi. Bulunamazsa yalnızca Salon hata gösterir
 
 ## Çalıştırma
 
@@ -46,6 +47,8 @@ Dosyalar (Windows): tercihler `%APPDATA%\Kiroku\Kiroku\config\prefs.json`, logla
 | `Shift F10`, Menü tuşu, sağ tık | Bağlam menüsü |
 | `Alt ↑/↓` | Sıralanabilir listede taşı |
 | `Esc` | Menü/modal kapat, aramadan çık |
+
+Salon oynatıcısı web ile aynı tuşları kullanır: `Boşluk`/`K` oynat/duraklat, `J`/`L` ve `←/→` sar, `↑/↓` ses, `M` sessiz, `C` altyazı, `F` tam ekran, `T` sinema modu, `I` mini oynatıcı, `<`/`>` hız, `N`/`P` sonraki/önceki bölüm, `0…9` yüzde konuma git.
 
 ## Kod yapısı
 

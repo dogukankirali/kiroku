@@ -157,7 +157,6 @@ fn shell_lays_out_sidebar_topbar_and_page() {
         "Ana Sayfa",
         "Anime",
         "Watchlist",
-        "Salon",
         "Ayarlar",
         "Tasarım sistemi",
         "Sıradaki izlemeler",
@@ -268,7 +267,7 @@ fn every_route_renders() {
         Route::Manga,
         Route::Library,
         Route::Readlist,
-        Route::Salon,
+        Route::Salon(1),
         Route::Settings,
         Route::DesignSystem,
     ] {
@@ -276,7 +275,7 @@ fn every_route_renders() {
         let inner = doc.inner.borrow();
         assert!(inner.get_element_by_id(&format!("page-{route:?}")).is_some(), "{route:?} sayfası yok");
         assert!(text_of(&inner).contains(route.label()), "{route:?} başlığı yok");
-        let active = inner.get_element_by_id(&format!("nav-{route:?}")).unwrap();
+        let active = inner.get_element_by_id(&format!("nav-{:?}", route.nav_root())).unwrap();
         assert!(inner.get_node(active).unwrap().attr(blitz_dom::local_name!("class")).unwrap().contains("active"));
     }
 }

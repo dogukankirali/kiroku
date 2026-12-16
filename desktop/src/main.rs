@@ -20,6 +20,9 @@ fn main() {
         AppConfig::default()
     });
     let prefs = paths.as_ref().map(|p| LocalPrefs::load(&p.prefs_file())).unwrap_or_default();
+    if let Some(p) = &paths {
+        kiroku_desktop::state::salon_positions::init(p.config_dir.join("salon-positions.json"));
+    }
     if paths.is_none() {
         tracing::warn!("kullanıcı klasörü bulunamadı; tercihler ve loglar diske yazılmayacak");
     }

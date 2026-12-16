@@ -61,6 +61,50 @@ pub struct LocalPrefs {
     pub reader: ReaderSettings,
     /// Bölüm kimliğine göre kalınan sayfa (web `kirokuReaderPos:<id>`); en fazla 500 kayıt
     pub reader_positions: std::collections::BTreeMap<i64, usize>,
+    /// Salon video kütüphanesi: tür, adres, yerel klasör (anahtar kimlik deposunda; web
+    /// `localStorage.kirokuVideoLibrary`)
+    pub video_library: crate::video_library::VideoLibraryConfig,
+    /// Anime kimliğine göre seçilen kütüphane klasörü (web `kirokuSalonFolders`)
+    pub salon_folders: std::collections::BTreeMap<i64, String>,
+    /// Oynatıcı tercihleri: ses, altyazı, dil seçimleri ve altyazı görünümü (web `kirokuSalon`)
+    pub salon: SalonPrefs,
+}
+
+/// Web `Prefs` (SalonPlayer): ses düzeyi, altyazı açık mı, tercih edilen ses/altyazı dili ve
+/// altyazı görünümü
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct SalonPrefs {
+    /// 0–1
+    pub volume: f64,
+    pub captions: bool,
+    /// Son seçilen ses izinin dili (ISO 639-2, ör. "jpn"); boşsa dosyanın varsayılanı
+    pub audio_lang: String,
+    /// Son seçilen altyazı dili; "off" kapalı, boşsa "tur"
+    pub sub_lang: String,
+    pub sub_style: SubStyle,
+}
+
+impl Default for SalonPrefs {
+    fn default() -> Self {
+        Self { volume: 1.0, captions: true, audio_lang: String::new(), sub_lang: String::new(), sub_style: SubStyle::default() }
+    }
+}
+
+/// Altyazı görünümü (web `SubStyle`): boyut çarpanı, alttan uzaklık (%), arka plan saydamlığı, renk
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct SubStyle {
+    pub size: f64,
+    pub bottom: f64,
+    pub bg: f64,
+    pub color: String,
+}
+
+impl Default for SubStyle {
+    fn default() -> Self {
+        Self { size: 1.0, bottom: 6.0, bg: 0.6, color: "#ffffff".into() }
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -123,6 +167,9 @@ impl Default for LocalPrefs {
             manga_library: Default::default(),
             reader: ReaderSettings::default(),
             reader_positions: Default::default(),
+            video_library: Default::default(),
+            salon_folders: Default::default(),
+            salon: SalonPrefs::default(),
         }
     }
 }

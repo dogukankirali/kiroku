@@ -26,7 +26,7 @@ Kaynak: `frontend/src/app/**` (sayfalar), `frontend/src/components/**`, `fronten
 | Sonsuz kaydırma / sayfalama | `get-anime-table` `page/count` | Izgarada 24'lük sayfalarla sonsuz kaydırma, tabloda sayfalama; ikisi de `get-anime-table` | 4 | ✅ |
 | Arama, filtre (tür, format, durum, puan, bölüm, seri), sıralama | `TableFilters/*`; filtreler sunucuda (`filterArray`) | Aynı `filterArray` sözleşmesi (`api/anime.rs`); filtre paneli (yayın durumu, format, watchlist, puan, bölüm sayısı, türler); üst çubuk araması (Enter) ad filtresine bağlı. Seri filtresi henüz yok | 4 | 🟡 |
 | Sütun gizleme / satır sayısı | `TableViewSettings.tsx`, `localStorage` | Yerel tercih | 4 | ✅ |
-| Ayrıntı, düzenleme, silme (admin) | `anime/detail`, `AnimeDetailPanel/Modal`, `AnimeEditorDialog`, `AnimeForm` | Ayrıntı modalı; düzenleyici web `AnimeForm` ile aynı alanlarda (kapak yükleme/URL, yayın durumu, TV/Film, bölüm ve "Tamamlandı", 0–100 puan, çoklu tür, seri, MAL puanı, Watchlist/Waitlist, linkler, notlar); tam kayıtla `update-anime-table`; yönetici değilse katalog alanları kilitli; yöneticiye "Sil" ve onay. Ayrıntı sayfası (`pages/anime_detail.rs`): AniList'ten konu, bilgiler, sıralamalar, bağlantılar, ilişkili animeler (arşivdeyse kendi sayfası), karakterler, spoiler'lı etiketler, öneriler. Fragman gömülmez (WebView yok): küçük resim, tıklayınca tarayıcıda açılır. "Salon'da izle" Salon gelince | 4 | ✅ |
+| Ayrıntı, düzenleme, silme (admin) | `anime/detail`, `AnimeDetailPanel/Modal`, `AnimeEditorDialog`, `AnimeForm` | Ayrıntı modalı; düzenleyici web `AnimeForm` ile aynı alanlarda (kapak yükleme/URL, yayın durumu, TV/Film, bölüm ve "Tamamlandı", 0–100 puan, çoklu tür, seri, MAL puanı, Watchlist/Waitlist, linkler, notlar); tam kayıtla `update-anime-table`; yönetici değilse katalog alanları kilitli; yöneticiye "Sil" ve onay. Ayrıntı sayfası (`pages/anime_detail.rs`): AniList'ten konu, bilgiler, sıralamalar, bağlantılar, ilişkili animeler (arşivdeyse kendi sayfası), karakterler, spoiler'lı etiketler, öneriler. Fragman gömülmez (WebView yok): küçük resim, tıklayınca tarayıcıda açılır. "Salon'da izle" düğmesi (Faz 7) | 4 | ✅ |
 | İzleme tarihleri | `WatchDates.tsx` → `/my-anime/dates` | "Başladım" / "Bitirdim": GG.AA.YYYY yazarak ya da takvimden; ileri tarih ve başlamadan önce bitiş yok; 2000-01-01 "Eski kayıt" ipucu; kayıtla birlikte gider | 4 | ✅ |
 | Notlar, not içe aktarma | `NotesImportDialog.tsx`, `notesEvents.ts` | Notlar düzenleyicide çok satırlı alan (✅); notlardan içe aktarma: 6 | 4/6 | 🟡 |
 | Toplu içe aktarma (CSV), dışa aktarma (CSV/XLSX) | `BulkImportDialog`, `ExportMenu`, `lib/animeCsv.ts`, `write-excel-file` | Yerel dosya diyaloğu (`rfd`) + Rust CSV/XLSX | 6 | ⬜ |
@@ -90,16 +90,42 @@ Kaynak: `frontend/src/app/**` (sayfalar), `frontend/src/components/**`, `fronten
 
 ## Salon
 
-| Özellik | Web'de | Masaüstü | Faz |
-| --- | --- | --- | --- |
-| Kütüphane kaynağı | HTTP dosya sunucusu (`scripts/manga-library.mjs`, Caddy) ya da File System Access API (`lib/videoLibrary.ts`) | Doğrudan yerel klasör (izin istemi yok) + mevcut HTTP sunucusu | 7 |
-| Klasör ↔ anime eşleme | Ad eşleşmesi, seçim `localStorage` (`kirokuSalonFolders`) | Yerel tercih dosyası | 7 |
-| Oynatıcı: sarma, hız, tam ekran, sinema modu, mini oynatıcı, kısayollar | `SalonPlayer.tsx` (`<video>`) | libmpv (bkz. RENDERER_EVALUATION §6) | 7 |
-| Ses/altyazı izleri | ffprobe/ffmpeg sunucuda; tarayıcı yalnızca ilk sesi çalar | mpv tüm izleri doğrudan seçer; ffmpeg dönüştürme gerekmez | 7 |
-| Altyazı: VTT, SRT, gömülü metin; ASS stilleri | Tarayıcıda dönüştürülüyor, PGS/VobSub yok | mpv/libass: SRT, VTT, ASS/SSA, PGS dahil (Windows'ta **test edilecek**) | 7 |
-| Altyazı arama (Podnapisi/OpenSubtitles) | `SubtitleFinder.tsx` + sunucu `/__subs/` | Aynı sunucu ya da doğrudan Rust | 7 |
-| %90 izlenince bölüm sayısı artar | `app/salon/page.tsx` (`WATCHED_AT = 0.9`, `update-anime-table` tam kayıtla) | Aynı eşik, tam kayıtla güncelleme | 7 |
-| Kaldığın yer, sonraki bölüm, dil tercihi | `localStorage` (`kirokuSalon`) | Yerel tercih dosyası | 7 |
+| Özellik | Web'de | Masaüstü | Faz | Durum |
+| --- | --- | --- | --- | --- |
+| Giriş noktası | Anime ayrıntısındaki "Salon'da izle" (`/salon?anime=`); kenar çubuğunda yok | Aynı: ayrıntı sayfasındaki düğme (`SalonButton`), menüde Salon yok, açıkken Anime seçili | 7 | ✅ |
+| Kütüphane kaynağı | HTTP dosya sunucusu (`scripts/manga-library.mjs`, Caddy) ya da File System Access API (`lib/videoLibrary.ts`) | Aynı HTTP sunucusu (adres + erişim anahtarı; anahtar işletim sistemi kimlik kasasında, günlükte `key=***`) ya da doğrudan yerel klasör (izin istemi yok) | 7 | ✅ |
+| Klasör ↔ anime eşleme | Ad eşleşmesi (NFKD), seçim `localStorage` (`kirokuSalonFolders`) | Aynı eşleşme kuralları (`video_library::match_folder`), seçim `prefs.json`; tek alt klasöre iniş, "Başka klasör", "Klasörü değiştir" | 7 | ✅ |
+| Bölüm algılama | `parseEpisodeFile` düzenli ifadeleri, doğal sıralama | Aynı düzenli ifadeler ve sıralama; yan altyazı (Türkçe önce) | 7 | ✅ |
+| Oynatıcı: oynat/duraklat, sarma, hız, ses, tam ekran, sinema modu, mini oynatıcı | `SalonPlayer.tsx` (`<video>`) | libmpv (yazılım çizimi → Blitz özel bileşeni, bkz. RENDERER_EVALUATION §5). Mini oynatıcı: pencere 480×318, her zaman üstte; Esc ya da düğmeyle geri döner | 7 | ✅ |
+| Klavye kısayolları | Boşluk/K, F, T, I, M, C, J/L, ←/→, ↑/↓, <, >, N, P, 0–9, Esc | Aynı tuşlar; yazı alanındayken ve Ctrl/Alt ile devre dışı | 7 | ✅ |
+| Ses izleri | ffprobe/ffmpeg sunucuda; tarayıcı yalnızca ilk sesi çalar | mpv tüm izleri doğrudan seçer, ffmpeg dönüştürme gerekmez; dil tercihi saklanır | 7 | ✅ |
+| Altyazı seçimi ve görünümü | Dönüştürülmüş VTT, boyut/konum/arka plan/renk | Aynı seçenekler (mpv `sub-scale`, `sub-pos`, `sub-color`, `sub-back-color`); denetimler görünürken altyazı yukarı kalkar; ASS stilleri korunur | 7 | ✅ |
+| Altyazı arama (Podnapisi/OpenSubtitles) | `SubtitleFinder.tsx` + sunucu `/__subs/` | Aynı sunucu uçları; yazılabilir sunucuda "İndir" klasöre kaydeder | 7 | ⚠️ Pencere ve hata yolu denendi; bu ortamda internet olmadığından arama sonucu ve kaydetme denenmedi |
+| %90 izlenince bölüm sayısı artar | `app/salon/page.tsx` (`WATCHED_AT = 0.9`, `update-anime-table` tam kayıtla) | Aynı eşik, tam kayıtla güncelleme, bildirim | 7 | ✅ |
+| Kaldığın yer, sonraki bölüm | `localStorage` (`kirokuSalon`) | `config/salon-positions.json` (4 sn'de bir, %90'da silinir, en çok 1000 kayıt); bitince sonraki bölüm | 7 | ✅ |
+| Tanı bilgisi | Yok (tarayıcı) | Ayarlar → "Tanı bilgisi…": mpv sürümü, codec'ler, düşen kare, adres anahtarı gizli; "Kopyala" | 7 | ✅ (masaüstüne özgü) |
+
+### Denenen biçimler
+
+Hepsi uygulamanın kendi mpv yolundan (`examples/format_probe.rs`) Linux'ta libmpv 0.37 ile denendi: kare çizildi, ses izi seçildi, altyazı çizildi. Gerçek pencerede 1080p24 H.264 + SRT 90 sn'de 1/2 düşen kare.
+
+| Dosya | Video | Ses | Altyazı | Sonuç |
+| --- | --- | --- | --- | --- |
+| MKV | H.264 8-bit | AAC | SRT (yan dosya) | ✅ |
+| MKV | HEVC 10-bit | E-AC-3 ×2 (jpn, eng) | SRT + ASS (gömülü) | ✅ |
+| MKV | HEVC | AC-3 | — | ✅ |
+| MKV | AV1 10-bit | Opus | — | ✅ |
+| MKV | H.264 10-bit | FLAC | — | ✅ |
+| MKV | H.264 | TrueHD | — | ✅ |
+| MKV | MPEG-2 | DTS | — | ✅ |
+| MP4 | H.264 | AAC | mov_text (gömülü) | ✅ |
+| MOV | H.264 | AAC | — | ✅ |
+| WebM | VP8 | Vorbis | — | ✅ |
+| WebM | VP9 | Opus | WebVTT (gömülü) | ✅ |
+| AVI | Xvid | AC-3 | — | ✅ |
+| Yan altyazı | — | — | `.srt`, `.vtt`, `.ass` | ✅ |
+
+**Denenmedi:** resim altyazılar (PGS, VobSub; elde örnek yok), Windows'taki `libmpv-2.dll` (bu ortamda Windows/Wine yok), ses çıkışı (konteynerde ses aygıtı yok; ses izi seçimi ve çözme denendi). Bunlar desteklenir diye yazılmaz, Windows'ta elle denenecek.
 
 ## Masaüstüne özgü (web'de yok)
 

@@ -20,7 +20,6 @@ pub enum Route {
     Manga,
     Library,
     Readlist,
-    Salon,
     Settings,
     DesignSystem,
     /// Giriş / kayıt / şifre sıfırlama ve hesap özeti (kenar çubuğundaki profil alanından açılır)
@@ -37,6 +36,8 @@ pub enum Route {
     MangaDetail(i64),
     /// Manga okuyucu (web `/manga/read?id=&ch=`): manga ve bölüm kimliği; kabuk olmadan tam pencere
     MangaRead(i64, i64),
+    /// Salon (web `/salon?id=`): animenin kütüphanedeki bölümlerini oynatır; bölüm sayfa içinde seçilir
+    Salon(i64),
 }
 
 pub struct NavSection {
@@ -48,7 +49,7 @@ pub struct NavSection {
 pub const NAV: &[NavSection] = &[
     NavSection { title: "Kütüphane", routes: &[Route::Home, Route::Anime, Route::Watchlist, Route::Waitlist, Route::Readlist] },
     NavSection { title: "Medya", routes: &[Route::Series, Route::Movies, Route::Books, Route::Manga, Route::Library] },
-    NavSection { title: "Sen", routes: &[Route::Salon, Route::Settings] },
+    NavSection { title: "Sen", routes: &[Route::Settings] },
 ];
 
 impl Route {
@@ -64,7 +65,7 @@ impl Route {
             Route::Manga => "Manga",
             Route::Library => "Kitaplığım",
             Route::Readlist => "Readlist",
-            Route::Salon => "Salon",
+            Route::Salon(_) => "Salon",
             Route::Settings => "Ayarlar",
             Route::DesignSystem => "Tasarım sistemi",
             Route::Account => "Profil",
@@ -81,10 +82,9 @@ impl Route {
         match self {
             Route::Home | Route::Anime | Route::Watchlist | Route::Waitlist | Route::Readlist => "Kütüphane",
             Route::Series | Route::Movies | Route::Books | Route::Manga | Route::Library => "Medya",
-            Route::Salon => "Sen",
             Route::Settings | Route::DesignSystem => "Ayarlar",
             Route::Account => "Sen",
-            Route::AnimeDetail(_) => "Kütüphane",
+            Route::AnimeDetail(_) | Route::Salon(_) => "Kütüphane",
             Route::SeriesDetail(_) | Route::MovieDetail(_) | Route::BookDetail(_) | Route::MangaDetail(_) | Route::MangaRead(..) => "Medya",
         }
     }
@@ -101,7 +101,7 @@ impl Route {
             Route::Manga => IconName::Manga,
             Route::Library => IconName::Shelf,
             Route::Readlist => IconName::Readlist,
-            Route::Salon => IconName::Salon,
+            Route::Salon(_) => IconName::Salon,
             Route::Settings => IconName::Settings,
             Route::DesignSystem => IconName::Palette,
             Route::Account => IconName::User,
@@ -116,7 +116,7 @@ impl Route {
     /// Kenar çubuğunda seçili görünecek sayfa (ayrıntı sayfası → Anime)
     pub fn nav_root(self) -> Route {
         match self {
-            Route::AnimeDetail(_) => Route::Anime,
+            Route::AnimeDetail(_) | Route::Salon(_) => Route::Anime,
             Route::SeriesDetail(_) => Route::Series,
             Route::MovieDetail(_) => Route::Movies,
             Route::BookDetail(_) => Route::Books,
@@ -218,9 +218,9 @@ mod tests {
         h.back();
         h.push(Route::Home); // aynı sayfa: değişmez
         assert!(h.can_go_forward());
-        h.push(Route::Salon);
+        h.push(Route::Salon(1));
         assert!(!h.can_go_forward());
-        assert_eq!(h.current(), Route::Salon);
+        assert_eq!(h.current(), Route::Salon(1));
     }
 
     #[test]

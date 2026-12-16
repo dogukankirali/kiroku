@@ -6,6 +6,7 @@
 //! Faz 3+: `auth`, `archive` (sayfa önbelleği), `filters`, `player`, `notifications`.
 
 pub mod prefs;
+pub mod salon_positions;
 pub mod session;
 pub mod sync;
 pub mod ui;

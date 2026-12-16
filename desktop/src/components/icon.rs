@@ -76,6 +76,19 @@ pub enum IconName {
     Sun,
     Shuffle,
     Camera,
+    Play,
+    Pause,
+    SkipPrev,
+    SkipNext,
+    VolumeHigh,
+    VolumeLow,
+    VolumeMute,
+    Captions,
+    MiniPlayer,
+    Theater,
+    TheaterExit,
+    Fullscreen,
+    FullscreenExit,
 }
 
 #[component]
@@ -197,6 +210,25 @@ pub fn Icon(name: IconName, #[props(default = "icon".to_string())] class: String
         IconName::Camera => {
             rsx! { path { d: "M4 8.5A1.5 1.5 0 0 1 5.5 7h2.5l1.5-2h5l1.5 2h2.5A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z" } circle { cx: "12", cy: "13", r: "3.5" } }
         }
+        IconName::Play => rsx! { path { d: "M8 5.5v13l10.5-6.5z", fill: "currentColor" } },
+        IconName::Pause => rsx! { path { d: "M7 5h3.5v14H7zM13.5 5H17v14h-3.5z", fill: "currentColor" } },
+        IconName::SkipPrev => rsx! { path { d: "M6.5 6v12" } path { d: "M18 6v12l-9-6z", fill: "currentColor" } },
+        IconName::SkipNext => rsx! { path { d: "M17.5 6v12" } path { d: "M6 6v12l9-6z", fill: "currentColor" } },
+        IconName::VolumeHigh => {
+            rsx! { path { d: "M4 9.5h3.5L12 5.5v13l-4.5-4H4z" } path { d: "M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" } }
+        }
+        IconName::VolumeLow => rsx! { path { d: "M4 9.5h3.5L12 5.5v13l-4.5-4H4z" } path { d: "M15.5 9a4 4 0 0 1 0 6" } },
+        IconName::VolumeMute => rsx! { path { d: "M4 9.5h3.5L12 5.5v13l-4.5-4H4z" } path { d: "M15.5 9.5l5 5M20.5 9.5l-5 5" } },
+        IconName::Captions => {
+            rsx! { rect { x: "3", y: "5.5", width: "18", height: "13", rx: "2.5" } path { d: "M10.5 10.2a2.2 2.2 0 1 0 0 3.6M17 10.2a2.2 2.2 0 1 0 0 3.6" } }
+        }
+        IconName::MiniPlayer => {
+            rsx! { rect { x: "3", y: "5", width: "18", height: "14", rx: "2" } rect { x: "12", y: "11.5", width: "6.5", height: "5", rx: "1" } }
+        }
+        IconName::Theater => rsx! { rect { x: "3", y: "6.5", width: "18", height: "11", rx: "2" } },
+        IconName::TheaterExit => rsx! { rect { x: "5", y: "7.5", width: "14", height: "9", rx: "1.5" } },
+        IconName::Fullscreen => rsx! { path { d: "M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" } },
+        IconName::FullscreenExit => rsx! { path { d: "M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5" } },
         IconName::BookmarkAdd => rsx! { path { d: "M6 3.5h7M6 3.5v17l6-4 6 4v-8M18 2.5v6M15 5.5h6" } },
         IconName::EyeOff => {
             rsx! { path { d: "M4 4l16 16M10.6 6A9.6 9.6 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-2.9 3.7M6.6 7.5A16.6 16.6 0 0 0 2.5 12S6 18.5 12 18.5c1.6 0 3-.4 4.2-1" } path { d: "M9.9 9.9a3 3 0 0 0 4.2 4.2" } }

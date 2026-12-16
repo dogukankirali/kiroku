@@ -5,7 +5,8 @@
 //! Masaüstü farkları:
 //! - Fragman sayfaya gömülmez (WebView yok): YouTube küçük resmi gösterilir, tıklayınca
 //!   tarayıcıda açılır.
-//! - "Salon'da izle" düğmesi Salon sayfası geldiğinde eklenecek.
+//! - "Salon'da izle" düğmesi kütüphane kökünü okuyarak klasör eşleşmesini denetler; yerel klasör
+//!   masaüstünde kalıcı olduğu için web'deki "her sekmede yeniden seç" durumu yok.
 //! - İlişkili/önerilen animelerin arşivde olup olmadığını bulmak için katalog sayfa sayfa alınır
 //!   (web tek istekte en fazla 1000 kayıt alabiliyor).
 
@@ -283,6 +284,9 @@ pub fn AnimeDetailPage(id: i64) -> Element {
                                 if let Some(f) = m_ref.and_then(|m| m.favourites).filter(|f| *f > 0) {
                                     DetailStat { label: "Favori", value: thousands(f), icon: Some(IconName::Heart), tone: "danger" }
                                 }
+                            }
+                            if let Some(a) = a.clone() {
+                                crate::pages::salon::SalonButton { anime: a }
                             }
                         }
                     }
