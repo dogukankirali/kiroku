@@ -394,7 +394,14 @@ impl Player {
 
     /// Zorunlu yenilemeden bir adım tüketir; kalmışsa `true`
     pub fn take_refresh(&self) -> bool {
-        self.refresh.fetch_update(Ordering::AcqRel, Ordering::Acquire, |n| n.checked_sub(1)).is_ok()
+        let mut n = self.refresh.load(Ordering::Acquire);
+        while n > 0 {
+            match self.refresh.compare_exchange_weak(n, n - 1, Ordering::AcqRel, Ordering::Acquire) {
+                Ok(_) => return true,
+                Err(now) => n = now,
+            }
+        }
+        false
     }
 
     pub fn refreshing(&self) -> bool {
@@ -488,8 +495,8 @@ impl SoftwareRenderer {
             return Err(MpvError::Command(err_text(self.mpv.api, rc)));
         }
         // "rgb0"ın dördüncü baytı tanımsız: opak yap
-        for px in buf.chunks_exact_mut(4) {
-            px[3] = 255;
+        for a in buf.iter_mut().skip(3).step_by(4) {
+            *a = 255;
         }
         Ok(stride)
     }

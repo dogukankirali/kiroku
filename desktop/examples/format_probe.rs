@@ -75,13 +75,19 @@ fn force_frame(p: &Player) -> Option<Vec<u8>> {
 
 fn lit(buf: &[u8]) -> f64 {
     let n = buf.len() / 4;
-    let bright = buf.chunks_exact(4).filter(|p| p[0] as u32 + p[1] as u32 + p[2] as u32 > 60).count();
+    let bright = buf.as_chunks::<4>().0.iter().filter(|p| p[0] as u32 + p[1] as u32 + p[2] as u32 > 60).count();
     bright as f64 / n.max(1) as f64
 }
 
 fn diff(a: &[u8], b: &[u8]) -> f64 {
     let n = a.len().min(b.len()) / 4;
-    let changed = a.chunks_exact(4).zip(b.chunks_exact(4)).filter(|(x, y)| (0..3).any(|i| (x[i] as i32 - y[i] as i32).abs() > 40)).count();
+    let changed = a
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .zip(b.as_chunks::<4>().0)
+        .filter(|(x, y)| (0..3).any(|i| (x[i] as i32 - y[i] as i32).abs() > 40))
+        .count();
     changed as f64 / n.max(1) as f64
 }
 
