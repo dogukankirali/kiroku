@@ -36,7 +36,7 @@ Otomatik test script'i (`npm test`) tanımlı değil.
 
 ## Bilgi Grafiği (Graphify)
 
-Kod haritası `graphify-out/` altındadır (`graph.json`, `graph.html`, `GRAPH_REPORT.md`).
+Kod haritası yerel `graphify-out/` altındadır (`graph.json`, `graph.html`, `GRAPH_REPORT.md`, `wiki/` — gitignored).
 - Önce `graphify-out/wiki/index.md` veya `graphify-out/GRAPH_REPORT.md` üzerinden başla.
 - Değişiklik sonrası grafiği güncelle: `graphify update .`
 - Wiki yeniden üret (gitignored): `graphify export wiki` → `graphify-out/wiki/`
