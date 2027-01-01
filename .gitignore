@@ -29,5 +29,5 @@ yarn-error.log*
 
 /.env
 
-# graphify generated wiki
-graphify-out/wiki/
+# graphify generated output
+graphify-out/
