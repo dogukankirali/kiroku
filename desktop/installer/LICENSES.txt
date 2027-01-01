@@ -1,0 +1,39 @@
+KIROKU MASAÜSTÜ - LİSANS VE ÜÇÜNCÜ TARAF BİLEŞENLER
+====================================================
+
+Kiroku Masaüstü'nün kaynak kodu herkese açıktır:
+  https://github.com/dogukankirali/kiroku  (desktop/ klasörü)
+
+Kiroku, Rust ile yazılmıştır ve açık kaynak kütüphaneler kullanır (Dioxus, Blitz, Vello,
+wgpu, winit, reqwest, rustls ve diğerleri; çoğu MIT ve/veya Apache-2.0 lisanslıdır). Tam
+liste kaynak koddaki desktop/Cargo.lock dosyasındadır.
+
+
+VİDEO OYNATICI: libmpv-2.dll (mpv + FFmpeg)
+-------------------------------------------
+
+Salon'daki video oynatıcı libmpv'dir. Bu pakette gelen libmpv-2.dll, mpv-winbuild-cmake
+projesinin hazır Windows derlemesidir:
+
+  Kaynak paket : mpv-dev-x86_64-20261108-git-55d3feb45c.7z
+  SHA-256      : 7c147cb7ceaba717414e782ef4398de728f679db6e86daaa8aeb175670cb7994
+  Derleme      : https://github.com/shinchiro/mpv-winbuild-cmake
+  İndirme      : https://sourceforge.net/projects/mpv-player-windows/files/libmpv/
+
+Bu derleme GPL lisanslı bileşenler içerir (ör. x264, x265), bu yüzden DLL bir bütün olarak
+GNU General Public License sürüm 2 ya da sonrası (GPL-2.0-or-later) koşullarıyla dağıtılır.
+Lisans metni: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
+
+Kaynak kodlar:
+  mpv     : https://github.com/mpv-player/mpv  (commit 55d3feb45c)
+  FFmpeg  : https://ffmpeg.org/download.html
+  Derleme betikleri ve tüm bağımlılıkların sürümleri: https://github.com/shinchiro/mpv-winbuild-cmake
+
+DLL değiştirilmeden dağıtılır. Kiroku, DLL'i çalışma anında yükler; DLL'i kendi derlediğiniz
+bir libmpv ile değiştirebilirsiniz (aynı klasöre libmpv-2.dll adıyla koyun).
+
+
+GARANTİ YOKTUR
+--------------
+
+Bu yazılım "olduğu gibi" sunulur; açık ya da örtük hiçbir garanti verilmez.
