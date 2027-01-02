@@ -17,6 +17,8 @@ export type Env = {
   OMDB_API_KEY?: string;
   /** Kitap ayrıntıları için Google Books API anahtarı (ücretsiz); yoksa yalnızca Open Library kullanılır */
   GOOGLE_BOOKS_API_KEY?: string;
+  /** Çizgi roman ayrıntıları için Comic Vine API anahtarı (ücretsiz); yoksa Comic Vine araması kapalıdır */
+  COMICVINE_API_KEY?: string;
   /** Tarayıcı bildirimleri (Web Push): ortak anahtar vars'ta, özel anahtar secret (P-256 "d", base64url) */
   VAPID_PUBLIC_KEY?: string;
   VAPID_PRIVATE_KEY?: string;

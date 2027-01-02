@@ -497,3 +497,70 @@ comics.delete("/comics/issues/:iid{[0-9]+}", requireAuth, async (c) => {
   await c.env.DB.prepare("DELETE FROM comic_issue WHERE id = ?").bind(ch.id).run();
   return c.json({ message: "OK" });
 });
+
+// ---- Comic Vine proxy (COMICVINE_API_KEY stays in the Worker) ----
+
+const CV_BASE = "https://comicvine.gamespot.com/api";
+const CV_HEADERS = { "User-Agent": "Kiroku/1.0 (+https://app.dogukankirali.com)", Accept: "application/json" };
+
+const stripHtml = (s: string | null | undefined) =>
+  (s ?? "").replace(/<[^>]+>/g, " ").replace(/&nbsp;/gi, " ").replace(/&amp;/gi, "&").replace(/&quot;/gi, '"').replace(/&#39;/gi, "'").replace(/\s+/g, " ").trim();
+
+type CvVolume = {
+  id: number;
+  name?: string;
+  start_year?: string | number | null;
+  count_of_issues?: number | null;
+  publisher?: { name?: string } | null;
+  image?: { medium_url?: string; super_url?: string; small_url?: string } | null;
+  deck?: string | null;
+  description?: string | null;
+  people?: { name?: string; count?: string }[] | null;
+};
+
+const toCvHit = (v: CvVolume) => ({
+  id: v.id,
+  name: v.name ?? "",
+  year: int(v.start_year, 0),
+  totalIssues: Math.max(0, int(v.count_of_issues, 0)),
+  publisher: v.publisher?.name ?? "",
+  cover: v.image?.super_url || v.image?.medium_url || v.image?.small_url || "",
+  description: stripHtml(v.deck || v.description).slice(0, 1200),
+});
+
+comics.get("/comics/comicvine/search", requireAuth, async (c) => {
+  const key = c.env.COMICVINE_API_KEY;
+  if (!key) return c.json({ message: "Comic Vine API anahtarı ayarlanmamış (COMICVINE_API_KEY)" }, 503);
+  const q = (c.req.query("q") ?? "").trim();
+  if (q.length < 2) return c.json([]);
+  const p = new URLSearchParams({
+    api_key: key,
+    format: "json",
+    resources: "volume",
+    query: q,
+    limit: "15",
+    field_list: "id,name,start_year,count_of_issues,publisher,image,deck",
+  });
+  const res = await fetch(`${CV_BASE}/search/?${p}`, { headers: CV_HEADERS });
+  if (!res.ok) return c.json({ message: `Comic Vine hatası (${res.status})` }, 502);
+  const data = (await res.json()) as { status_code?: number; error?: string; results?: CvVolume[] };
+  if (data.status_code !== 1) return c.json({ message: data.error || "Comic Vine yanıt hatası" }, 502);
+  return c.json((data.results ?? []).map(toCvHit));
+});
+
+comics.get("/comics/comicvine/volume/:vid{[0-9]+}", requireAuth, async (c) => {
+  const key = c.env.COMICVINE_API_KEY;
+  if (!key) return c.json({ message: "Comic Vine API anahtarı ayarlanmamış (COMICVINE_API_KEY)" }, 503);
+  const p = new URLSearchParams({
+    api_key: key,
+    format: "json",
+    field_list: "id,name,start_year,count_of_issues,publisher,image,deck,description,people",
+  });
+  const res = await fetch(`${CV_BASE}/volume/4050-${c.req.param("vid")}/?${p}`, { headers: CV_HEADERS });
+  if (!res.ok) return c.json({ message: `Comic Vine hatası (${res.status})` }, 502);
+  const data = (await res.json()) as { status_code?: number; error?: string; results?: CvVolume };
+  if (data.status_code !== 1 || !data.results) return c.json({ message: data.error || "Bulunamadı" }, 404);
+  const v = data.results;
+  const creators = (v.people ?? []).slice(0, 6).map((x) => x.name).filter(Boolean).join(", ");
+  return c.json({ ...toCvHit(v), description: stripHtml(v.description || v.deck).slice(0, 2000), creators });
+});
