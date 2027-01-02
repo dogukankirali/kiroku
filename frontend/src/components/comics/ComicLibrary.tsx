@@ -46,6 +46,7 @@ import { palette } from "../../theme/customTheme";
 import { useDelayedFlag } from "../../lib/useDelayedFlag";
 import ComicEditorDialog from "./ComicEditorDialog";
 import ComicLibrarySyncDialog from "./ComicLibrarySyncDialog";
+import ComicVineSyncDialog, { type PendingComicMatch } from "./ComicVineSyncDialog";
 import { COMIC_FORMAT_LABEL, PUB_STATUS_LABEL, READ_STATUS_COLOR, READ_STATUS_LABEL, progressText } from "./comicLabels";
 
 type View = "grid" | "table";
@@ -143,6 +144,7 @@ export default function ComicLibrary() {
   const [editing, setEditing] = useState<Comic | null | undefined>(undefined);
   const [librarySync, setLibrarySync] = useState(false);
   const [syncing, setSyncing] = useState<{ done: number; total: number } | null>(null);
+  const [pendingMatches, setPendingMatches] = useState<PendingComicMatch[]>([]);
 
   useEffect(() => {
     try {
@@ -211,14 +213,17 @@ export default function ComicLibrary() {
       if (!all.length) return;
       setSyncing({ done: 0, total: all.length });
       let updated = 0;
+      const queued: PendingComicMatch[] = [];
       for (const [i, c] of all.entries()) {
         try {
           const hits = await ComicVineService.search(c.name);
-          const lower = c.name.trim().toLowerCase();
-          const hit = hits.find((h) => h.name.trim().toLowerCase() === lower) ?? hits[0];
-          if (hit) {
+          if (hits.length > 3) {
+            queued.push({ comic: c, hits });
+          } else if (hits.length > 0) {
+            const lower = c.name.trim().toLowerCase();
+            const hit = hits.find((h) => h.name.trim().toLowerCase() === lower) ?? hits[0];
             const full = await ComicVineService.volume(hit.id).catch(() => hit);
-            const patchData = {
+            await ComicService.update(c.id, {
               name: c.name,
               publisher: c.publisher || full.publisher || "",
               writer: c.writer || full.creators || "",
@@ -226,8 +231,7 @@ export default function ComicLibrary() {
               totalIssues: c.totalIssues || full.totalIssues || 0,
               cover: c.cover || full.cover || "",
               description: c.description || full.description || "",
-            };
-            await ComicService.update(c.id, patchData);
+            });
             updated++;
           }
         } catch {
@@ -236,7 +240,12 @@ export default function ComicLibrary() {
         setSyncing({ done: i + 1, total: all.length });
         if (i < all.length - 1) await new Promise((r) => setTimeout(r, 700));
       }
-      setToast({ severity: "success", text: `Comic Vine Sync tamamlandı: ${updated}/${all.length} çizgi roman güncellendi` });
+      if (queued.length) {
+        setPendingMatches(queued);
+        setToast({ severity: "info", text: `${updated} otomatik güncellendi, ${queued.length} çizgi roman için seçim bekleniyor` });
+      } else {
+        setToast({ severity: "success", text: `Comic Vine Sync tamamlandı: ${updated}/${all.length} çizgi roman güncellendi` });
+      }
       load();
     } catch (e) {
       setToast({ severity: "error", text: `Sync başarısız: ${errorText(e)}` });
@@ -383,6 +392,18 @@ export default function ComicLibrary() {
       />
 
       <ComicLibrarySyncDialog open={librarySync} onClose={() => setLibrarySync(false)} onDone={() => { load(); ComicService.genres().then(setGenres).catch(() => {}); }} />
+
+      {pendingMatches.length > 0 && (
+        <ComicVineSyncDialog
+          items={pendingMatches}
+          onClose={() => { setPendingMatches([]); load(); }}
+          onSaved={(count) => {
+            setPendingMatches([]);
+            setToast({ severity: "success", text: `${count} çizgi roman onaylanarak güncellendi` });
+            load();
+          }}
+        />
+      )}
 
       <Snackbar open={Boolean(toast)} autoHideDuration={4000} onClose={() => setToast(null)} anchorOrigin={{ vertical: "bottom", horizontal: "right" }}>
         {toast ? <Alert onClose={() => setToast(null)} severity={toast.severity} variant="filled">{toast.text}</Alert> : undefined}
