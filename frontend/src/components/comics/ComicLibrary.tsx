@@ -31,6 +31,7 @@ import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
 import GridViewRoundedIcon from "@mui/icons-material/GridViewRounded";
 import TableRowsRoundedIcon from "@mui/icons-material/TableRowsRounded";
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
+import SyncRoundedIcon from "@mui/icons-material/SyncRounded";
 import EditRoundedIcon from "@mui/icons-material/EditRounded";
 import BookmarkRoundedIcon from "@mui/icons-material/BookmarkRounded";
 import BookmarkBorderRoundedIcon from "@mui/icons-material/BookmarkBorderRounded";
@@ -39,12 +40,13 @@ import ImportContactsOutlinedIcon from "@mui/icons-material/ImportContactsOutlin
 import FolderSyncRoundedIcon from "@mui/icons-material/FolderCopyOutlined";
 import SortMenu from "../ui/SortMenu";
 import { useAuth } from "../../contexts/AuthContext";
-import { ComicService, errorText, type Comic, type ComicQuery } from "../../Services/ComicService";
+import { ComicService, ComicVineService, errorText, type Comic, type ComicQuery } from "../../Services/ComicService";
 import { GenreChips } from "../Common/GenreChip";
 import { palette } from "../../theme/customTheme";
 import { useDelayedFlag } from "../../lib/useDelayedFlag";
 import ComicEditorDialog from "./ComicEditorDialog";
 import ComicLibrarySyncDialog from "./ComicLibrarySyncDialog";
+import ComicVineSyncDialog, { type PendingComicMatch } from "./ComicVineSyncDialog";
 import { COMIC_FORMAT_LABEL, PUB_STATUS_LABEL, READ_STATUS_COLOR, READ_STATUS_LABEL, progressText } from "./comicLabels";
 
 type View = "grid" | "table";
@@ -141,6 +143,8 @@ export default function ComicLibrary() {
   const [toast, setToast] = useState<Toast>(null);
   const [editing, setEditing] = useState<Comic | null | undefined>(undefined);
   const [librarySync, setLibrarySync] = useState(false);
+  const [syncing, setSyncing] = useState<{ done: number; total: number } | null>(null);
+  const [pendingMatches, setPendingMatches] = useState<PendingComicMatch[]>([]);
 
   useEffect(() => {
     try {
@@ -197,6 +201,59 @@ export default function ComicLibrary() {
     }
   };
 
+  // Admin: fill missing metadata/covers for all comics from Comic Vine
+  const syncAll = async () => {
+    try {
+      const all: Comic[] = [];
+      for (let page = 1; ; page++) {
+        const res = await ComicService.list({ page, count: 500 });
+        all.push(...res.data);
+        if (page >= res.pagination.pages) break;
+      }
+      if (!all.length) return;
+      setSyncing({ done: 0, total: all.length });
+      let updated = 0;
+      const queued: PendingComicMatch[] = [];
+      for (const [i, c] of all.entries()) {
+        try {
+          const hits = await ComicVineService.search(c.name);
+          if (hits.length > 3) {
+            queued.push({ comic: c, hits });
+          } else if (hits.length > 0) {
+            const lower = c.name.trim().toLowerCase();
+            const hit = hits.find((h) => h.name.trim().toLowerCase() === lower) ?? hits[0];
+            const full = await ComicVineService.volume(hit.id).catch(() => hit);
+            await ComicService.update(c.id, {
+              name: c.name,
+              publisher: c.publisher || full.publisher || "",
+              writer: c.writer || full.creators || "",
+              year: c.year || full.year || 0,
+              totalIssues: c.totalIssues || full.totalIssues || 0,
+              cover: c.cover || full.cover || "",
+              description: c.description || full.description || "",
+            });
+            updated++;
+          }
+        } catch {
+          // Skip failed item and continue syncing the rest
+        }
+        setSyncing({ done: i + 1, total: all.length });
+        if (i < all.length - 1) await new Promise((r) => setTimeout(r, 700));
+      }
+      if (queued.length) {
+        setPendingMatches(queued);
+        setToast({ severity: "info", text: `${updated} otomatik güncellendi, ${queued.length} çizgi roman için seçim bekleniyor` });
+      } else {
+        setToast({ severity: "success", text: `Comic Vine Sync tamamlandı: ${updated}/${all.length} çizgi roman güncellendi` });
+      }
+      load();
+    } catch (e) {
+      setToast({ severity: "error", text: `Sync başarısız: ${errorText(e)}` });
+    } finally {
+      setSyncing(null);
+    }
+  };
+
   const open = (c: Comic) => router.push(`/comics/detail?id=${c.id}`);
   const sortLabel = (col: (typeof COLUMNS)[number]) =>
     col.sort ? (
@@ -216,6 +273,11 @@ export default function ComicLibrary() {
           <Typography sx={{ fontSize: "0.8rem", color: palette.textMuted }}>{loading ? "Yükleniyor…" : `${total} çizgi roman`}</Typography>
         </Box>
         <Box sx={{ display: "flex", gap: 1, alignItems: "center", flexWrap: "wrap" }}>
+          {isAdmin && (
+            <Button variant="outlined" startIcon={<SyncRoundedIcon />} disabled={Boolean(syncing)} onClick={syncAll}>
+              {syncing ? `Sync ${syncing.done}/${syncing.total}` : "Comic Vine Sync"}
+            </Button>
+          )}
           <Button variant="outlined" startIcon={<FolderSyncRoundedIcon />} onClick={() => setLibrarySync(true)}>Kütüphane sync</Button>
           <Button variant="contained" startIcon={<AddRoundedIcon />} onClick={() => setEditing(null)}>Çizgi roman ekle</Button>
           <ToggleButtonGroup size="small" exclusive value={view} onChange={(_, v) => changeView(v)}>
@@ -250,6 +312,7 @@ export default function ComicLibrary() {
         <SortMenu options={SORT_OPTIONS} sort={query.sort ?? "name"} order={query.order ?? "asc"} onChange={(sort, order) => patch({ sort, order })} />
       </Box>
 
+      {syncing && <LinearProgress variant="determinate" value={(syncing.done / Math.max(1, syncing.total)) * 100} sx={{ mb: 2 }} />}
       {error && <Alert severity="error" sx={{ mb: 2 }} action={<Button color="inherit" size="small" onClick={load}>Tekrar dene</Button>}>{error}</Alert>}
       {!isAuthenticated && <Alert severity="info" sx={{ mb: 2 }}>Çizgi roman listesini görmek için giriş yap.</Alert>}
 
@@ -329,6 +392,18 @@ export default function ComicLibrary() {
       />
 
       <ComicLibrarySyncDialog open={librarySync} onClose={() => setLibrarySync(false)} onDone={() => { load(); ComicService.genres().then(setGenres).catch(() => {}); }} />
+
+      {pendingMatches.length > 0 && (
+        <ComicVineSyncDialog
+          items={pendingMatches}
+          onClose={() => { setPendingMatches([]); load(); }}
+          onSaved={(count) => {
+            setPendingMatches([]);
+            setToast({ severity: "success", text: `${count} çizgi roman onaylanarak güncellendi` });
+            load();
+          }}
+        />
+      )}
 
       <Snackbar open={Boolean(toast)} autoHideDuration={4000} onClose={() => setToast(null)} anchorOrigin={{ vertical: "bottom", horizontal: "right" }}>
         {toast ? <Alert onClose={() => setToast(null)} severity={toast.severity} variant="filled">{toast.text}</Alert> : undefined}
