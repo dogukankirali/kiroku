@@ -50,6 +50,14 @@ const root = resolve(rootArg ?? join(homedir(), "Downloads", "Kiroku", "Manga"))
 
 const TYPES = {
   ".cbz": "application/vnd.comicbook+zip",
+  ".cbr": "application/vnd.comicbook-rar",
+  ".cb7": "application/x-cb7",
+  ".cbt": "application/x-cbt",
+  ".zip": "application/zip",
+  ".rar": "application/vnd.rar",
+  ".7z": "application/x-7z-compressed",
+  ".tar": "application/x-tar",
+  ".pdf": "application/pdf",
   ".json": "application/json; charset=utf-8",
   ".jpg": "image/jpeg",
   ".jpeg": "image/jpeg",
@@ -117,7 +125,7 @@ const cors = {
 
 // ---- Yazma: PUT ile dosya yükleme ----
 
-const WRITE_TYPES = new Set([".cbz", ".json", ".xml", ".jpg", ".jpeg", ".png", ".webp", ".srt", ".vtt", ".ass"]);
+const WRITE_TYPES = new Set([".cbz", ".cbr", ".cb7", ".cbt", ".pdf", ".json", ".xml", ".jpg", ".jpeg", ".png", ".webp", ".srt", ".vtt", ".ass"]);
 const MAX_UPLOAD = 1024 * 1024 * 1024;
 
 /** Kök içinde kalan mutlak yol; dışına çıkıyorsa null */

@@ -1,57 +1,72 @@
-// The user's own manga library (outside Kiroku). Chapters registered in Kiroku carry a file path relative to
-// the library root: '<Series Name>/<Chapter N - Title>.cbz'. The browser opens the CBZ directly from:
+// The user's own manga / comics library (outside Kiroku). Chapters/issues registered in Kiroku carry a file
+// path relative to the library root: '<Series Name>/<Issue 1>.cbr'. The browser opens the file directly from:
 //   http   — a plain HTTP file server with Caddy `file_server browse` JSON listings (GET dir with
 //            Accept: application/json → [{ name, is_dir, ... }]); files are read with GET like WebDAV.
 //   webdav — a WebDAV base URL (+ optional Basic auth user/password), configured per browser in localStorage.
 //            The server must allow CORS from the Kiroku origin (Authorization header, GET).
 //   local  — development / offline: a folder picked with the File System Access API (kept for this tab only),
-//            or a single CBZ picked with <input type=file> in the reader.
+//            or a single file picked with <input type=file> in the reader.
 // Credentials never leave the browser and are never sent to the Kiroku Worker.
 
+export type LibraryKind = "manga" | "comics";
 export type LibraryConfig = { kind: "webdav" | "http" | "local"; url: string; username: string; password: string };
 
-const KEY = "kirokuMangaLibrary";
+const KEYS: Record<LibraryKind, string> = {
+  manga: "kirokuMangaLibrary",
+  comics: "kirokuComicLibrary",
+};
+const PICKER_IDS: Record<LibraryKind, string> = {
+  manga: "kiroku-manga",
+  comics: "kiroku-comics",
+};
+export const COMIC_EXT_RE = /\.(cbz|cbr|cb7|cbt|zip|rar|7z|tar|pdf)$/i;
+const EXT_RE: Record<LibraryKind, RegExp> = {
+  manga: /\.cbz$/i,
+  comics: COMIC_EXT_RE,
+};
+
 const DEFAULT: LibraryConfig = { kind: "webdav", url: "", username: "", password: "" };
 
-export function loadLibrary(): LibraryConfig {
+export function loadLibrary(lib: LibraryKind = "manga"): LibraryConfig {
   try {
-    return { ...DEFAULT, ...JSON.parse(localStorage.getItem(KEY) ?? "{}") };
+    return { ...DEFAULT, ...JSON.parse(localStorage.getItem(KEYS[lib]) ?? "{}") };
   } catch {
     return DEFAULT;
   }
 }
 
-export function saveLibrary(cfg: LibraryConfig) {
+export function saveLibrary(cfg: LibraryConfig, lib: LibraryKind = "manga") {
   try {
-    localStorage.setItem(KEY, JSON.stringify(cfg));
+    localStorage.setItem(KEYS[lib], JSON.stringify(cfg));
   } catch {}
 }
 
 /** '<Series>/<Chapter N - Title>.cbz' with characters that are unsafe in file names replaced */
-export function libraryPath(series: string, number: number, title?: string) {
+export function libraryPath(series: string, number: number, title?: string, ext = "cbz", prefix = "Chapter") {
   const seg = (s: string) =>
     s.normalize("NFC").replace(/[\u0000-\u001f<>:"/\\|?*]+/g, " ").replace(/\s+/g, " ").trim().replace(/^\.+/, "").replace(/[. ]+$/, "").slice(0, 120) || "untitled";
-  return `${seg(series)}/${seg(`Chapter ${number}${title ? ` - ${title}` : ""}`)}.cbz`;
+  return `${seg(series)}/${seg(`${prefix} ${number}${title ? ` - ${title}` : ""}`)}.${ext.replace(/^\./, "")}`;
 }
 
 // ---- Local folder (File System Access API) ----
 
 type DirHandle = FileSystemDirectoryHandle & { getDirectoryHandle(n: string): Promise<DirHandle> };
-let localRoot: DirHandle | null = null;
+const localRoots: Record<LibraryKind, DirHandle | null> = { manga: null, comics: null };
 
 export const canPickFolder = () => typeof window !== "undefined" && "showDirectoryPicker" in window;
-export const localFolderName = () => localRoot?.name ?? "";
+export const localFolderName = (lib: LibraryKind = "manga") => localRoots[lib]?.name ?? "";
 
-export async function pickLocalFolder() {
+export async function pickLocalFolder(lib: LibraryKind = "manga") {
   const picker = (window as unknown as { showDirectoryPicker: (o?: object) => Promise<DirHandle> }).showDirectoryPicker;
-  localRoot = await picker({ id: "kiroku-manga", mode: "read" });
-  return localRoot.name;
+  localRoots[lib] = await picker({ id: PICKER_IDS[lib], mode: "read" });
+  return localRoots[lib]!.name;
 }
 
-async function readLocal(path: string): Promise<ArrayBuffer> {
-  if (!localRoot) throw new LibraryError("Yerel kütüphane klasörü seçilmedi", "pick");
+async function readLocal(path: string, lib: LibraryKind): Promise<ArrayBuffer> {
+  const root = localRoots[lib];
+  if (!root) throw new LibraryError("Yerel kütüphane klasörü seçilmedi", "pick");
   const parts = path.split("/");
-  let dir = localRoot;
+  let dir = root;
   try {
     for (const p of parts.slice(0, -1)) dir = await dir.getDirectoryHandle(p);
     const file = await (await dir.getFileHandle(parts[parts.length - 1])).getFile();
@@ -61,7 +76,7 @@ async function readLocal(path: string): Promise<ArrayBuffer> {
   }
 }
 
-// ---- WebDAV ----
+// ---- WebDAV / HTTP ----
 
 const davUrl = (cfg: LibraryConfig, path: string) =>
   `${cfg.url.replace(/\/+$/, "")}/${path.split("/").filter(Boolean).map(encodeURIComponent).join("/")}`;
@@ -71,7 +86,7 @@ function davHeaders(cfg: LibraryConfig): Record<string, string> {
 }
 
 async function readWebdav(cfg: LibraryConfig, path: string): Promise<ArrayBuffer> {
-  if (!cfg.url) throw new LibraryError("Kütüphane adresi (WebDAV) ayarlanmadı", "config");
+  if (!cfg.url) throw new LibraryError("Kütüphane adresi ayarlanmadı", "config");
   let res: Response;
   try {
     res = await fetch(davUrl(cfg, path), { headers: davHeaders(cfg), credentials: "omit" });
@@ -90,18 +105,18 @@ export class LibraryError extends Error {
   }
 }
 
-/** Reads a library CBZ: from the folder picked in this tab if any, else per the browser's library settings */
-export function readLibraryFile(path: string): Promise<ArrayBuffer> {
-  const cfg = loadLibrary();
-  return cfg.kind === "local" || localRoot ? readLocal(path) : readWebdav(cfg, path);
+/** Reads a library file: from the folder picked in this tab if any, else per the browser's library settings */
+export function readLibraryFile(path: string, lib: LibraryKind = "manga"): Promise<ArrayBuffer> {
+  const cfg = loadLibrary(lib);
+  return cfg.kind === "local" || localRoots[lib] ? readLocal(path, lib) : readWebdav(cfg, path);
 }
 
 // ---- Listing (library sync) ----
 
 export type LibraryEntry = { name: string; isDir: boolean };
 export type LibrarySeries = { series: string; files: string[]; meta: SeriesMeta };
-/** IDs from a folder's series.json (downloader / old scraper format: {"mal_id": 171196, "name": "...", ...}) */
-export type SeriesMeta = { anilistId?: number; malId?: number; name?: string };
+/** IDs/metadata from a folder's series.json */
+export type SeriesMeta = { anilistId?: number; malId?: number; name?: string; publisher?: string; writer?: string; year?: number };
 
 export function parseSeriesJson(text: string): SeriesMeta {
   try {
@@ -113,8 +128,20 @@ export function parseSeriesJson(text: string): SeriesMeta {
       }
       return undefined;
     };
-    const name = typeof j.name === "string" ? j.name.trim() : typeof j.title === "string" ? j.title.trim() : "";
-    return { anilistId: id("anilist_id", "al_id", "anilistId"), malId: id("mal_id", "malId"), name: name || undefined };
+    const strVal = (...keys: string[]) => {
+      for (const k of keys) {
+        if (typeof j[k] === "string" && (j[k] as string).trim()) return (j[k] as string).trim();
+      }
+      return undefined;
+    };
+    return {
+      anilistId: id("anilist_id", "al_id", "anilistId"),
+      malId: id("mal_id", "malId"),
+      name: strVal("name", "title"),
+      publisher: strVal("publisher"),
+      writer: strVal("writer", "author"),
+      year: id("year"),
+    };
   } catch {
     return {};
   }
@@ -170,9 +197,10 @@ async function listHttp(cfg: LibraryConfig, path: string): Promise<LibraryEntry[
     .filter((e) => e.name && !e.name.startsWith("."));
 }
 
-async function listLocal(path: string): Promise<LibraryEntry[]> {
-  if (!localRoot) throw new LibraryError("Yerel kütüphane klasörü seçilmedi", "pick");
-  let dir = localRoot;
+async function listLocal(path: string, lib: LibraryKind): Promise<LibraryEntry[]> {
+  const root = localRoots[lib];
+  if (!root) throw new LibraryError("Yerel kütüphane klasörü seçilmedi", "pick");
+  let dir = root;
   for (const p of path.split("/").filter(Boolean)) dir = await dir.getDirectoryHandle(p);
   const out: LibraryEntry[] = [];
   for await (const h of (dir as unknown as { values(): AsyncIterable<FileSystemHandle> }).values()) {
@@ -181,31 +209,39 @@ async function listLocal(path: string): Promise<LibraryEntry[]> {
   return out;
 }
 
-/** Series folders in the library root with the *.cbz files directly inside each */
-export async function listLibrary(onSeries?: (done: number, total: number) => void): Promise<LibrarySeries[]> {
-  const cfg = loadLibrary();
+/** Series folders in the library root with supported archive files directly inside each */
+export async function listLibrary(onSeries?: (done: number, total: number) => void, lib: LibraryKind = "manga"): Promise<LibrarySeries[]> {
+  const cfg = loadLibrary(lib);
   const list =
-    cfg.kind === "local" || localRoot ? listLocal : cfg.kind === "http" ? (p: string) => listHttp(cfg, p) : (p: string) => listWebdav(cfg, p);
+    cfg.kind === "local" || localRoots[lib]
+      ? (p: string) => listLocal(p, lib)
+      : cfg.kind === "http"
+        ? (p: string) => listHttp(cfg, p)
+        : (p: string) => listWebdav(cfg, p);
+  const extRe = EXT_RE[lib];
   const folders = (await list("")).filter((e) => e.isDir);
   const out: LibrarySeries[] = [];
   for (const [i, f] of folders.entries()) {
     const entries = await list(f.name);
-    const files = entries.filter((e) => !e.isDir && /\.cbz$/i.test(e.name)).map((e) => `${f.name}/${e.name}`);
+    const files = entries.filter((e) => !e.isDir && extRe.test(e.name)).map((e) => `${f.name}/${e.name}`);
     const json = entries.find((e) => !e.isDir && e.name.toLowerCase() === "series.json");
-    const meta = json ? parseSeriesJson(new TextDecoder().decode(await readLibraryFile(`${f.name}/${json.name}`).catch(() => new ArrayBuffer(0)))) : {};
+    const meta = json
+      ? parseSeriesJson(new TextDecoder().decode(await readLibraryFile(`${f.name}/${json.name}`, lib).catch(() => new ArrayBuffer(0))))
+      : {};
     out.push({ series: f.name, files, meta });
     onSeries?.(i + 1, folders.length);
   }
   return out;
 }
 
-/** Chapter number and title from a file name: 'Bölüm 12 - Title.cbz', 'Chapter 12.5.cbz', 'Series 012.cbz' */
+/** Chapter/issue number and title from a file name: 'Bölüm 12 - Title.cbz', 'Issue #005.cbr', 'Series 012.cb7' */
 export function parseChapterFile(fileName: string): { number: number; title: string } {
-  const base = fileName.split("/").pop()!.replace(/\.cbz$/i, "").trim();
+  const base = fileName.split("/").pop()!.replace(/\.(cbz|cbr|cb7|cbt|zip|rar|7z|tar|pdf)$/i, "").trim();
   const m =
-    /(?:b[öo]l[üu]m|chapter|chap|ch\.?|ep\.?)\s*#?\s*(\d+(?:[.,]\d+)?)/i.exec(base) ?? /(\d+(?:[.,]\d+)?)(?!.*\d)/.exec(base);
+    /(?:b[öo]l[üu]m|say[ıi]|chapter|chap|ch\.?|issue|iss\.?|ep\.?|#)\s*#?\s*(\d+(?:[.,]\d+)?)/i.exec(base) ??
+    /(\d+(?:[.,]\d+)?)(?!.*\d)/.exec(base);
   if (!m) return { number: 0, title: base };
   const number = Number(m[1].replace(",", "."));
-  const after = base.slice(m.index + m[0].length).replace(/^[\s\-–—:._]+/, "").trim();
+  const after = base.slice(m.index + m[0].length).replace(/^[\s\-–—:._)]+/, "").trim();
   return { number: Number.isFinite(number) ? number : 0, title: after };
 }
