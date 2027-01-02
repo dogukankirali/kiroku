@@ -149,6 +149,26 @@ export const ComicIssueService = {
   },
 };
 
+export interface ComicVineHit {
+  id: number;
+  name: string;
+  year: number;
+  totalIssues: number;
+  publisher: string;
+  cover: string;
+  description: string;
+  creators?: string;
+}
+
+export const ComicVineService = {
+  async search(q: string, signal?: AbortSignal): Promise<ComicVineHit[]> {
+    return (await axios.get<ComicVineHit[]>(`${base}/comicvine/search?q=${encodeURIComponent(q)}`, { signal })).data;
+  },
+  async volume(id: number): Promise<ComicVineHit> {
+    return (await axios.get<ComicVineHit>(`${base}/comicvine/volume/${id}`)).data;
+  },
+};
+
 export const errorText = (e: unknown) =>
   (e as { response?: { data?: { message?: string; error?: string } } })?.response?.data?.message ??
   (e as { response?: { data?: { error?: string } } })?.response?.data?.error ??
