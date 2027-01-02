@@ -3,6 +3,7 @@ import HomeOutlinedIcon from "@mui/icons-material/HomeOutlined";
 import MovieOutlinedIcon from "@mui/icons-material/MovieOutlined";
 import MenuBookOutlinedIcon from "@mui/icons-material/MenuBookOutlined";
 import AutoStoriesOutlinedIcon from "@mui/icons-material/AutoStoriesOutlined";
+import ImportContactsOutlinedIcon from "@mui/icons-material/ImportContactsOutlined";
 import LiveTvOutlinedIcon from "@mui/icons-material/LiveTvOutlined";
 import CollectionsBookmarkOutlinedIcon from "@mui/icons-material/CollectionsBookmarkOutlined";
 import TheatersOutlinedIcon from "@mui/icons-material/TheatersOutlined";
@@ -34,6 +35,7 @@ export const navSections: NavSection[] = [
       { label: "Anime", href: "/anime", icon: <MovieOutlinedIcon />, description: "İzlediğin ve izleyeceğin animeler" },
       { label: "Salon", href: "/salon", icon: <PlayCircleOutlineRoundedIcon />, description: "Video kütüphanenden izle" },
       { label: "Manga", href: "/manga", icon: <MenuBookOutlinedIcon />, description: "Okuma listen" },
+      { label: "Çizgi Roman", href: "/comics", icon: <ImportContactsOutlinedIcon />, description: "Çizgi roman arşivin" },
       { label: "Kitaplar", href: "/book", icon: <AutoStoriesOutlinedIcon />, description: "Kitap arşivin" },
       { label: "Diziler", href: "/series", icon: <LiveTvOutlinedIcon />, description: "Dizi takibi" },
       { label: "Filmler", href: "/movies", icon: <TheatersOutlinedIcon />, description: "Film arşivin" },

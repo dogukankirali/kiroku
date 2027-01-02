@@ -7,6 +7,7 @@ import { coverRoutes } from "./covers";
 import { titleRoutes } from "./titles";
 import { googleRoutes } from "./google";
 import { manga } from "./manga";
+import { comics } from "./comics";
 import { screen } from "./screen";
 import { books } from "./books";
 import { library } from "./library";
@@ -28,6 +29,7 @@ api.get("/healthcheck", async (c) => {
 api.route("/", anime);
 api.route("/", watchlist);
 api.route("/", manga);
+api.route("/", comics);
 api.route("/", screen);
 api.route("/", books);
 api.route("/", library);

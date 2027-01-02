@@ -6,7 +6,7 @@
 
 import axios from "axios";
 import type { Chapter } from "../Services/MangaService";
-import { openCbz, pageBlob } from "./cbz";
+import { openCbz, openComicArchive, pageBlob } from "./cbz";
 import { readLibraryFile } from "./library";
 import { mangaDexPages, proxyImageUrl } from "./mangadex";
 
@@ -29,6 +29,22 @@ async function blobUrl(url: string) {
 export async function cbzSource(buf: ArrayBuffer): Promise<PageSource> {
   const { pages } = await openCbz(buf);
   if (!pages.length) throw new Error("CBZ içinde sayfa yok");
+  const urls = new Map<number, string>();
+  return {
+    count: pages.length,
+    get: async (i) => {
+      if (!urls.has(i)) urls.set(i, URL.createObjectURL(pageBlob(pages[i])));
+      return urls.get(i)!;
+    },
+    fallback: async () => null,
+    dispose: () => urls.forEach((u) => URL.revokeObjectURL(u)),
+  };
+}
+
+/** Pages of any comic archive (CBZ/ZIP, CBR/RAR, CB7/7Z, CBT/TAR) */
+export async function comicArchiveSource(buf: ArrayBuffer, fileName = "issue.cbz"): Promise<PageSource> {
+  const { pages } = await openComicArchive(buf, fileName);
+  if (!pages.length) throw new Error("Arşiv içinde görsel sayfa yok");
   const urls = new Map<number, string>();
   return {
     count: pages.length,
